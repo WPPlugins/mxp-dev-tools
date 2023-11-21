@@ -6,6 +6,16 @@ if (!defined('WPINC')) {
 }
 
 trait PluginsList {
+
+    public function modify_action_link($actions, $plugin_file, $plugin_data, $context) {
+        if (strpos($plugin_file, 'mxp-dev-tools') === 0 && isset($actions['delete'])) {
+            unset($actions['delete']);
+            return $actions;
+        } else {
+            return $actions;
+        }
+    }
+
     public function mxp_add_plugin_download_link($actions, $plugin_file, $plugin_data, $context) {
         if (!is_super_admin()) {
             return $actions;
@@ -62,6 +72,9 @@ trait PluginsList {
         if ($activated === 'true' || $file != 'false') {
             wp_send_json_error(array('status' => false, 'data' => array('msg' => '已經安裝')));
         }
+        if (!wp_is_file_mod_allowed('mxp_ajax_install_plugin')) {
+            wp_send_json_error(array('status' => false, 'data' => array('msg' => '系統禁止檔案操作')));
+        }
         include_once ABSPATH . 'wp-admin/includes/file.php';
         include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
         //code reference from wp-admin/includes/ajax-actions.php
@@ -100,6 +113,9 @@ trait PluginsList {
         wp_send_json_success($status);
     }
     public function mxp_ajax_install_plugin_from_url() {
+        if (!wp_is_file_mod_allowed('mxp_ajax_install_plugin_from_url')) {
+            wp_send_json_error(array('status' => false, 'data' => array('msg' => '系統禁止檔案操作')));
+        }
         $nonce = sanitize_text_field(isset($_POST['nonce']) == true ? $_POST['nonce'] : "");
         if (!wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-search-plugins')) {
             wp_send_json_error(array('status' => false, 'data' => array('msg' => '錯誤的請求來源')));
@@ -175,6 +191,9 @@ trait PluginsList {
         }
     }
     public function mxp_ajax_install_theme() {
+        if (!wp_is_file_mod_allowed('mxp_ajax_install_theme')) {
+            wp_send_json_error(array('status' => false, 'data' => array('msg' => '系統禁止檔案操作')));
+        }
         $nonce = sanitize_text_field(isset($_POST['nonce']) == true ? $_POST['nonce'] : "");
         $dlink = isset($_POST['dlink']) == true ? $_POST['dlink'] : "";
         if (!wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-themeforest-list') || $dlink == "") {
@@ -238,11 +257,14 @@ trait PluginsList {
         $zip_file_name = '';
         $zip_file_path = '';
         if ($type == 'file') {
+            if (!file_exists($path)) {
+                exit($path . ' 檔案不存在。');
+            }
             $zip_file_name = basename($path) . '.zip';
             $zip_file_path = sys_get_temp_dir() . '/' . $zip_file_name;
             $zip->open($zip_file_path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
             if (!$zip) {
-                exit('ZIP壓縮程式執行錯誤');
+                exit('ZIP 壓縮程式執行錯誤');
             }
             $zip->addFromString(basename($path), file_get_contents($path));
         } else {
@@ -252,7 +274,10 @@ trait PluginsList {
             $zip_file_path = sys_get_temp_dir() . '/' . $zip_file_name;
             $zip->open($zip_file_path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
             if (!$zip) {
-                exit('ZIP壓縮程式執行錯誤');
+                exit('ZIP 壓縮程式執行錯誤');
+            }
+            if (!file_exists(dirname($path))) {
+                exit(dirname($path) . ' 路徑不存在。');
             }
             $files = new \RecursiveIteratorIterator(
                 new \RecursiveDirectoryIterator(dirname($path)),
