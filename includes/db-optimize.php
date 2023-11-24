@@ -22,9 +22,9 @@ trait DatabaseOptimize {
         $export_table    = sanitize_text_field($_REQUEST['table']);
         global $wpdb;
         $sql_name      = $export_database . '-' . $export_table . '-' . date('Y-m-d-H-i-s') . '.sql';
-        $sql_full_path = sys_get_temp_dir() . '/' . $sql_name;
+        $sql_full_path = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $sql_name;
         $zip_file_name = $sql_name . '.zip';
-        $zip_file_path = sys_get_temp_dir() . '/' . $zip_file_name;
+        $zip_file_path = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $zip_file_name;
         // error_log($sql_full_path);
         $fp = fopen($sql_full_path, 'w');
         fwrite($fp, '-- MXP MySQL Dump' . PHP_EOL);
@@ -164,7 +164,7 @@ trait DatabaseOptimize {
         if (file_exists($sql_full_path)) {
             $zip           = new \ZipArchive();
             $zip_file_name = $sql_name . '.zip';
-            $zip_file_path = sys_get_temp_dir() . '/' . $zip_file_name;
+            $zip_file_path = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $zip_file_name;
             $zip->open($zip_file_path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
             if ($zip) {
                 $zip->addFile($sql_full_path, $sql_name);
@@ -225,7 +225,7 @@ trait DatabaseOptimize {
         global $wpdb, $option_prefix, $dump_file_name, $dump_file_path, $database;
         $database       = sanitize_text_field($_REQUEST['database']);
         $dump_file_name = $database . '-' . date('Y-m-d-H-i-s') . '.sql';
-        $dump_file_path = sys_get_temp_dir() . '/' . $dump_file_name;
+        $dump_file_path = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $dump_file_name;
         $table          = $wpdb->options;
         $column         = 'option_name';
         $key_column     = 'option_id';
@@ -250,7 +250,7 @@ trait DatabaseOptimize {
                 echo json_encode(array('success' => false, 'data' => array(), 'msg' => '清除資料庫中 options 失敗，請再試一次。'));
                 exit;
             }
-            $mxpdev_folder = WP_CONTENT_DIR . '/uploads/MXPDEV/';
+            $mxpdev_folder = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR . '/uploads/MXPDEV/');
             // 清除超連結目錄中的檔案
             if (is_dir($mxpdev_folder)) {
                 $folder = opendir($mxpdev_folder);
@@ -433,12 +433,14 @@ trait DatabaseOptimize {
                             $q    = rand(1, 24);
                             $salt = $salt . $letters[$q];
                         }
-                        $new_file_name = $salt . '-' . $dump_file_name;
-                        $download_dir  = WP_CONTENT_DIR . '/uploads/MXPDEV/' . $new_file_name;
-                        if (!file_exists(WP_CONTENT_DIR . '/uploads/MXPDEV/') && !is_dir(WP_CONTENT_DIR . '/uploads/MXPDEV/')) {
-                            mkdir(WP_CONTENT_DIR . '/uploads/MXPDEV/', 0777, true);
+                        $new_file_name  = $salt . '-' . $dump_file_name;
+                        $mxpdev_folder  = str_replace('/', DIRECTORY_SEPARATOR, '/uploads/MXPDEV/');
+                        $wp_content_dir = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR);
+                        $download_dir   = $wp_content_dir . $mxpdev_folder . $new_file_name;
+                        if (!file_exists($wp_content_dir . $mxpdev_folder) && !is_dir($wp_content_dir . $mxpdev_folder)) {
+                            mkdir($wp_content_dir . $mxpdev_folder, 0777, true);
                         }
-                        $index_file = WP_CONTENT_DIR . '/uploads/MXPDEV/index.html';
+                        $index_file = $wp_content_dir . $mxpdev_folder . 'index.html';
                         if (!file_exists($index_file)) {
                             touch($index_file);
                         }
@@ -602,8 +604,8 @@ trait DatabaseOptimize {
             $zip_file_path    = '';
             $split_path       = explode(DIRECTORY_SEPARATOR, $path);
             $zip_file_name    = $split_path[count($split_path) - 2] . '.zip';
-            $relative_path    = dirname($path, 2);
-            $zip_file_path    = sys_get_temp_dir() . '/' . $zip_file_name;
+            $relative_path    = realpath(dirname($path) . '/..'); //for support php5.3 up | dirname($path, 2) php7.0 up;
+            $zip_file_path    = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $zip_file_name;
             //清除當前打包檔案
             if (file_exists($zip_file_path)) {
                 unlink($zip_file_path);
@@ -617,7 +619,8 @@ trait DatabaseOptimize {
                 update_site_option($step_0_option_name, array('success' => false, 'data' => array(), 'msg' => '清除資料庫中 options 失敗，請再試一次。'));
                 exit;
             }
-            $mxpdev_folder = WP_CONTENT_DIR . '/uploads/MXPDEV/';
+            $wp_content_dir = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR);
+            $mxpdev_folder  = $wp_content_dir . str_replace('/', DIRECTORY_SEPARATOR, '/uploads/MXPDEV/');
             // 清除超連結目錄中的檔案
             if (is_dir($mxpdev_folder)) {
                 $folder = opendir($mxpdev_folder);
@@ -640,6 +643,7 @@ trait DatabaseOptimize {
                 update_site_option($step_0_option_name, array('success' => false, 'data' => array(), 'msg' => 'ZIP壓縮程式執行錯誤'));
                 exit;
             }
+            $zip->addFromString('readme.txt', 'Created by Chun. https://tw.wordpress.org/plugins/mxp-dev-tools/');
             $zip->close();
             // error_log('total_file_count:' . $total_file_count);
             $split_num   = 500;
@@ -653,7 +657,7 @@ trait DatabaseOptimize {
                     if ($exclude_path != '' && strpos($file_path, $exclude_path) !== false) {
                         $add_flag = false;
                     }
-                    $zip_relative_path = str_replace($relative_path . '/', '', $file_path);
+                    $zip_relative_path = str_replace($relative_path . DIRECTORY_SEPARATOR, '', $file_path);
                     // 預設就排除打包進去的資料夾（快取、備份類型）
                     $default_exclude_dirs = apply_filters(
                         'mxp_dev_default_exclude_dirs',
@@ -676,6 +680,9 @@ trait DatabaseOptimize {
                             'wp-content/plugins/akeebabackupwp',
                         )
                     );
+                    $default_exclude_dirs = array_map(function ($path) {
+                        return str_replace('/', DIRECTORY_SEPARATOR, $path);
+                    }, $default_exclude_dirs);
                     if (!empty($default_exclude_dirs)) {
                         foreach ($default_exclude_dirs as $default_exclude_dir) {
                             if (strpos($zip_relative_path, $default_exclude_dir) === 0) {
@@ -694,6 +701,9 @@ trait DatabaseOptimize {
                                 'file_paths'    => $batch_array,
                                 'status'        => 'addfile',
                             );
+                            $key        = $option_prefix . $zip_file_name . '_%';
+                            $sql        = 'SELECT count(*) FROM ' . $table . ' WHERE ' . $column . ' LIKE %s';
+                            $save_times = $wpdb->get_var($wpdb->prepare($sql, $key));
                             update_site_option($option_prefix . $zip_file_name . '_' . $save_times, $item);
                             $option_keys[] = $option_prefix . $zip_file_name . '_' . $save_times;
                             $save_times += 1;
@@ -713,6 +723,9 @@ trait DatabaseOptimize {
                     'file_paths'    => $batch_array,
                     'status'        => 'addfile',
                 );
+                $key        = $option_prefix . $zip_file_name . '_%';
+                $sql        = 'SELECT count(*) FROM ' . $table . ' WHERE ' . $column . ' LIKE %s';
+                $save_times = $wpdb->get_var($wpdb->prepare($sql, $key));
                 update_site_option($option_prefix . $zip_file_name . '_' . $save_times, $item);
                 $option_keys[] = $option_prefix . $zip_file_name . '_' . $save_times;
             }
@@ -819,12 +832,14 @@ trait DatabaseOptimize {
                         $q    = rand(1, 24);
                         $salt = $salt . $letters[$q];
                     }
-                    $new_file_name = $salt . '-' . $zip_file_name;
-                    $download_dir  = WP_CONTENT_DIR . '/uploads/MXPDEV/' . $new_file_name;
-                    if (!file_exists(WP_CONTENT_DIR . '/uploads/MXPDEV/') && !is_dir(WP_CONTENT_DIR . '/uploads/MXPDEV/')) {
-                        mkdir(WP_CONTENT_DIR . '/uploads/MXPDEV/', 0777, true);
+                    $new_file_name  = $salt . '-' . $zip_file_name;
+                    $path_to_mxpdev = str_replace('/', DIRECTORY_SEPARATOR, '/uploads/MXPDEV/');
+                    $wp_content_dir = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR);
+                    $download_dir   = $wp_content_dir . $path_to_mxpdev . $new_file_name;
+                    if (!file_exists($wp_content_dir . $path_to_mxpdev) && !is_dir($wp_content_dir . $path_to_mxpdev)) {
+                        mkdir($wp_content_dir . $path_to_mxpdev, 0777, true);
                     }
-                    $index_file = WP_CONTENT_DIR . '/uploads/MXPDEV/index.html';
+                    $index_file = $wp_content_dir . $path_to_mxpdev . 'index.html';
                     if (!file_exists($index_file)) {
                         touch($index_file);
                     }
@@ -960,7 +975,8 @@ trait DatabaseOptimize {
             }
             foreach ($search_op as $option_name) {
                 $in_use_flag     = false;
-                $all_files_in_WP = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(ABSPATH, \RecursiveDirectoryIterator::SKIP_DOTS));
+                $abspath         = str_replace('/', DIRECTORY_SEPARATOR, ABSPATH);
+                $all_files_in_WP = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($abspath, \RecursiveDirectoryIterator::SKIP_DOTS));
                 foreach ($all_files_in_WP as $key => $file) {
                     $entry = $file->getPathname();
                     if ($file->isDir()) {
@@ -1025,7 +1041,7 @@ trait DatabaseOptimize {
         if ($del === false) {
             $errors[] = array('action' => 'DELETE query', 'name' => '');
         }
-        $mxpdev_folder = WP_CONTENT_DIR . '/uploads/MXPDEV/';
+        $mxpdev_folder = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR . '/uploads/MXPDEV/');
         if (is_dir($mxpdev_folder)) {
             $folder = opendir($mxpdev_folder);
             while (($file = readdir($folder)) !== false) {
@@ -1039,7 +1055,7 @@ trait DatabaseOptimize {
             }
             closedir($folder);
         }
-        $directory = sys_get_temp_dir() . '/';
+        $directory = sys_get_temp_dir() . DIRECTORY_SEPARATOR;
         $files     = scandir($directory);
         foreach ($files as $file) {
             // 忽略 "." 和 ".." 這兩個特殊目錄
