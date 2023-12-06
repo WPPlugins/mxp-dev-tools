@@ -5,6 +5,10 @@ if (!defined('WPINC')) {
     die;
 }
 
+if (!defined('MDT_PACK_LARGE_SPLIT_NUM')) {
+    define('MDT_PACK_LARGE_SPLIT_NUM', 50);
+}
+
 trait DatabaseOptimize {
     public function mxp_ajax_mysqldump() {
         set_time_limit(0);
@@ -167,16 +171,18 @@ trait DatabaseOptimize {
             $zip_file_path = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $zip_file_name;
             $zip->open($zip_file_path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
             if ($zip) {
-                $zip->addFile($sql_full_path, $sql_name);
+                $zip->addFile($sql_full_path, $export_database . '-' . $export_table . "/" . $sql_name);
                 // Ref: https://www.php.net/manual/en/zip.constants.php
                 // if (method_exists($zip, 'setCompressionIndex')) {
                 //     $zip->setCompressionName($sql_name, ZipArchive::CM_DEFLATE);
                 // }
                 $zip->close();
             }
+            ob_clean();
             if (file_exists($zip_file_path)) {
                 header('Content-Description: File Transfer');
-                header('Content-Type: application/octet-stream');
+                // header('Content-Type: application/octet-stream');
+                header('Content-type: application/zip');
                 header('Content-Disposition: attachment; filename="' . $zip_file_name . '"');
                 header('Expires: 0');
                 header('Cache-Control: no-cache');
@@ -184,7 +190,8 @@ trait DatabaseOptimize {
                 header('Content-Length: ' . filesize($zip_file_path));
                 header('Set-Cookie:fileLoading=true');
                 header("Pragma: no-cache");
-                readfile($zip_file_path);
+                // readfile($zip_file_path);
+                echo file_get_contents($zip_file_path);
                 unlink($zip_file_path);
                 unlink($sql_full_path);
                 exit;
@@ -198,7 +205,8 @@ trait DatabaseOptimize {
                 header('Content-Length: ' . filesize($sql_full_path));
                 header('Set-Cookie:fileLoading=true');
                 header("Pragma: no-cache");
-                readfile($sql_full_path);
+                // readfile($sql_full_path);
+                echo file_get_contents($sql_full_path);
                 unlink($sql_full_path);
                 exit;
             }
@@ -210,15 +218,15 @@ trait DatabaseOptimize {
     public function mxp_ajax_mysqldump_large() {
         $step = sanitize_text_field($_REQUEST['step']);
         if (empty($step)) {
-            echo json_encode(array('success' => false, 'data' => array(), 'msg' => '缺少 step 階段的參數'));
+            wp_send_json(array('success' => false, 'data' => array(), 'msg' => '缺少 step 階段的參數'));
             exit;
         }
         if (!isset($_REQUEST['database']) || $_REQUEST['database'] == '') {
-            echo json_encode(array('success' => false, 'data' => array(), 'msg' => '沒指定匯出的資料庫！'));
+            wp_send_json(array('success' => false, 'data' => array(), 'msg' => '沒指定匯出的資料庫！'));
             exit;
         }
         if (!isset($_REQUEST['nonce']) || !wp_verify_nonce($_REQUEST['nonce'], 'mxp-ajax-nonce-for-db-optimize')) {
-            echo json_encode(array('success' => false, 'data' => array(), 'msg' => '驗證請求失敗，請再試一次。'));
+            wp_send_json(array('success' => false, 'data' => array(), 'msg' => '驗證請求失敗，請再試一次。'));
             exit;
         }
         //準備資料表資訊
@@ -247,7 +255,7 @@ trait DatabaseOptimize {
             $sql = 'DELETE FROM ' . $table . ' WHERE ' . $column . ' LIKE %s';
             $del = $wpdb->query($wpdb->prepare($sql, $key));
             if ($del === false) {
-                echo json_encode(array('success' => false, 'data' => array(), 'msg' => '清除資料庫中 options 失敗，請再試一次。'));
+                wp_send_json(array('success' => false, 'data' => array(), 'msg' => '清除資料庫中 options 失敗，請再試一次。'));
                 exit;
             }
             $mxpdev_folder = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR . '/uploads/MXPDEV/');
@@ -395,27 +403,27 @@ trait DatabaseOptimize {
         //檢查是否匯出打包完成
         if ($step == 2) {
             if (!isset($_REQUEST['dump_file_name']) || $_REQUEST['dump_file_name'] == '' || !isset($_REQUEST['dump_file_path']) || $_REQUEST['dump_file_path'] == '') {
-                echo json_encode(array('success' => false, 'data' => array(), 'msg' => '缺少 step2 階段的打包檔案參數'));
+                wp_send_json(array('success' => false, 'data' => array(), 'msg' => '缺少 step2 階段的打包檔案參數'));
                 exit;
             }
             $dump_file_name = sanitize_text_field($_REQUEST['dump_file_name']);
             $dump_file_path = sanitize_text_field($_REQUEST['dump_file_path']);
             $check          = get_site_option($option_prefix . $dump_file_name, '');
             if ($check === '') {
-                echo json_encode(array('success' => false, 'data' => array('dump_file_name' => $dump_file_name, 'dump_file_path' => $dump_file_path), 'msg' => '錯誤階段，尚未開始匯出打包作業。'));
+                wp_send_json(array('success' => false, 'data' => array('dump_file_name' => $dump_file_name, 'dump_file_path' => $dump_file_path), 'msg' => '錯誤階段，尚未開始匯出打包作業。'));
                 exit;
             }
             if (!isset($check['status']) || $check['status'] == '') {
-                echo json_encode(array('success' => false, 'data' => array('dump_file_name' => $dump_file_name, 'dump_file_path' => $dump_file_path), 'msg' => '狀態資料格式錯誤'));
+                wp_send_json(array('success' => false, 'data' => array('dump_file_name' => $dump_file_name, 'dump_file_path' => $dump_file_path), 'msg' => '狀態資料格式錯誤'));
                 exit;
             }
             switch ($check['status']) {
             case 'start':
-                echo json_encode(array('success' => false, 'data' => array('progress' => $check['progress'], 'dump_file_name' => $dump_file_name, 'dump_file_path' => $dump_file_path), 'msg' => '初始化作業中'));
+                wp_send_json(array('success' => false, 'data' => array('progress' => $check['progress'], 'dump_file_name' => $dump_file_name, 'dump_file_path' => $dump_file_path), 'msg' => '初始化作業中'));
                 exit;
                 break;
             case 'progress':
-                echo json_encode(array('success' => false, 'data' => array('progress' => $check['progress'], 'dump_file_name' => $dump_file_name, 'dump_file_path' => $dump_file_path), 'msg' => '匯出作業中'));
+                wp_send_json(array('success' => false, 'data' => array('progress' => $check['progress'], 'dump_file_name' => $dump_file_name, 'dump_file_path' => $dump_file_path), 'msg' => '匯出作業中'));
                 exit;
                 break;
             case 'done':
@@ -455,49 +463,70 @@ trait DatabaseOptimize {
                             if (function_exists('symlink')) {
                                 symlink($dump_file_path, $download_dir);
                             } else {
-                                echo json_encode(array('success' => false, 'data' => array(), 'msg' => '請聯絡網站伺服器管理員開放 symlink 或 rename 至少其中一個方法。'));
+                                wp_send_json(array('success' => false, 'data' => array(), 'msg' => '請聯絡網站伺服器管理員開放 symlink 或 rename 至少其中一個方法。'));
                                 exit;
                             }
                         }
                         $upload_dir    = wp_upload_dir();
                         $download_link = $upload_dir['baseurl'] . "/MXPDEV/" . $new_file_name;
-                        echo json_encode(array('success' => true, 'data' => array('download_link' => $download_link, 'filesize' => $filesize), 'msg' => '下載檔案中'));
+                        wp_send_json(array('success' => true, 'data' => array('download_link' => $download_link, 'filesize' => $filesize), 'msg' => '下載檔案中'));
                         exit;
                     } else {
-                        echo json_encode(array('success' => false, 'data' => array(), 'msg' => '檔案不存在'));
+                        wp_send_json(array('success' => false, 'data' => array(), 'msg' => '檔案不存在'));
                         exit;
                     }
                 } else {
-                    echo json_encode(array('success' => false, 'data' => array(), 'msg' => '刪除 options 失敗！'));
+                    wp_send_json(array('success' => false, 'data' => array(), 'msg' => '刪除 options 失敗！'));
                     exit;
                 }
-                echo json_encode(array('success' => false, 'data' => array(), 'msg' => '完全不知道失敗在哪的錯誤！？'));
+                wp_send_json(array('success' => false, 'data' => array(), 'msg' => '完全不知道失敗在哪的錯誤！？'));
                 exit;
                 break;
             case 'error':
-                echo json_encode(array('success' => false, 'data' => array('progress' => $check['progress'], 'dump_file_name' => $dump_file_name, 'dump_file_path' => $dump_file_path), 'msg' => '發生錯誤，匯出作業中斷'));
+                wp_send_json(array('success' => false, 'data' => array('progress' => $check['progress'], 'dump_file_name' => $dump_file_name, 'dump_file_path' => $dump_file_path), 'msg' => '發生錯誤，匯出作業中斷'));
                 exit;
                 break;
             default:
-                echo json_encode(array('success' => false, 'data' => array('progress' => $check['progress'], 'dump_file_name' => $dump_file_name, 'dump_file_path' => $dump_file_path), 'msg' => '未知的處理狀態'));
+                wp_send_json(array('success' => false, 'data' => array('progress' => $check['progress'], 'dump_file_name' => $dump_file_name, 'dump_file_path' => $dump_file_path), 'msg' => '未知的處理狀態'));
                 exit;
                 break;
             }
         }
         // 沒有第三階段了！！
-        echo json_encode(array('success' => false, 'data' => array(), 'msg' => '沒有這一步喔！'));
+        wp_send_json(array('success' => false, 'data' => array(), 'msg' => '沒有這一步喔！'));
         exit;
     }
 
     public function mxp_ajax_background_pack_action() {
         if (!is_super_admin()) {
-            echo json_encode(array('success' => false, 'data' => array(), 'msg' => '此功能僅限網站最高權限管理人員使用！'));
+            wp_send_json(array('success' => false, 'data' => array(), 'msg' => '此功能僅限網站最高權限管理人員使用！'));
             exit;
         }
         $step = sanitize_text_field($_REQUEST['step']);
         if ($step == '') {
-            echo json_encode(array('success' => false, 'data' => array(), 'msg' => '缺少 step 階段的參數'));
+            wp_send_json(array('success' => false, 'data' => array(), 'msg' => '缺少 step 階段的參數'));
             exit;
+        }
+        $path         = sanitize_text_field($_REQUEST['path']);
+        $type         = sanitize_text_field($_REQUEST['type']);
+        $context      = sanitize_text_field($_REQUEST['context']);
+        $exclude_path = sanitize_text_field($_REQUEST['exclude_path']);
+        //僅接受資料夾格式的打包
+        if (empty($path) || empty($type) || !in_array($type, array('folder'), true) || empty($context) || !wp_verify_nonce($_REQUEST['nonce'], 'mxp-download-current-plugins-' . $path)) {
+            wp_send_json(array('success' => false, 'data' => array(), 'msg' => '驗證請求失敗，請再試一次。'));
+            exit;
+        }
+        $path = base64_decode($path, true);
+        if ($path == false) {
+            wp_send_json(array('success' => false, 'data' => array(), 'msg' => '路徑驗證請求失敗，請再試一次。'));
+            exit;
+        }
+        if (!empty($exclude_path)) {
+            $exclude_path = base64_decode($exclude_path, true);
+            if ($exclude_path == false) {
+                wp_send_json(array('success' => false, 'data' => array(), 'msg' => '排除路徑驗證請求失敗，請再試一次。'));
+                exit;
+            }
         }
         //準備資料表資訊
         global $wpdb;
@@ -514,29 +543,10 @@ trait DatabaseOptimize {
         }
         $option_prefix      = 'mxp_dev_zipfile_';
         $step_0_option_name = 'mxp_dev_packfile_step0';
+
         //第一階段先取得所有要打包的檔案資訊
         if ($step == 0) {
-            $path         = sanitize_text_field($_REQUEST['path']);
-            $type         = sanitize_text_field($_REQUEST['type']);
-            $context      = sanitize_text_field($_REQUEST['context']);
-            $exclude_path = sanitize_text_field($_REQUEST['exclude_path']);
-            //僅接受資料夾格式的打包
-            if (empty($path) || empty($type) || !in_array($type, array('folder'), true) || empty($context) || !wp_verify_nonce($_REQUEST['nonce'], 'mxp-download-current-plugins-' . $path)) {
-                echo json_encode(array('success' => false, 'data' => array(), 'msg' => '驗證請求失敗，請再試一次。'));
-                exit;
-            }
-            $path = base64_decode($path, true);
-            if ($path == false) {
-                echo json_encode(array('success' => false, 'data' => array(), 'msg' => '路徑驗證請求失敗，請再試一次。'));
-                exit;
-            }
-            if (!empty($exclude_path)) {
-                $exclude_path = base64_decode($exclude_path, true);
-                if ($exclude_path == false) {
-                    echo json_encode(array('success' => false, 'data' => array(), 'msg' => '排除路徑驗證請求失敗，請再試一次。'));
-                    exit;
-                }
-            }
+            // 準備背景處理打包
             set_time_limit(0);
             ini_set("memory_limit", "-1");
             //準備中斷連線背景處理
@@ -615,7 +625,6 @@ trait DatabaseOptimize {
             $sql = 'DELETE FROM ' . $table . ' WHERE ' . $column . ' LIKE %s';
             $del = $wpdb->query($wpdb->prepare($sql, $key));
             if ($del === false) {
-                // echo json_encode(array('success' => false, 'data' => array(), 'msg' => '清除資料庫中 options 失敗，請再試一次。'));
                 update_site_option($step_0_option_name, array('success' => false, 'data' => array(), 'msg' => '清除資料庫中 options 失敗，請再試一次。'));
                 exit;
             }
@@ -639,14 +648,12 @@ trait DatabaseOptimize {
             $zip = new \ZipArchive();
             $zip->open($zip_file_path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
             if (!$zip) {
-                // echo json_encode(array('success' => false, 'data' => array(), 'msg' => 'ZIP壓縮程式執行錯誤'));
                 update_site_option($step_0_option_name, array('success' => false, 'data' => array(), 'msg' => 'ZIP壓縮程式執行錯誤'));
                 exit;
             }
             $zip->addFromString('readme.txt', 'Created by Chun. https://tw.wordpress.org/plugins/mxp-dev-tools/');
-            $zip->close();
-            // error_log('total_file_count:' . $total_file_count);
-            $split_num   = 500;
+
+            $split_num   = MDT_PACK_LARGE_SPLIT_NUM;
             $save_times  = 0;
             $option_keys = [];
             $add_flag    = true;
@@ -692,21 +699,23 @@ trait DatabaseOptimize {
                         }
                     }
                     if ($add_flag && $file_path != '' && $zip_relative_path != '') {
-                        //批次打包
+                        //批次顯示打包資訊用
                         $batch_array[] = array($file_path, $zip_relative_path, $it_count);
+                        $fileInfo      = $zip->statName($file_path);
+                        if (!$fileInfo) {
+                            $zip->addFile($file_path, str_replace(DIRECTORY_SEPARATOR, '/', $zip_relative_path));
+                        }
                         if (count($batch_array) == $split_num) {
-                            $item = array(
-                                'zip_file_name' => $zip_file_name,
-                                'zip_file_path' => $zip_file_path,
-                                'file_paths'    => $batch_array,
-                                'status'        => 'addfile',
-                            );
-                            $key        = $option_prefix . $zip_file_name . '_%';
-                            $sql        = 'SELECT count(*) FROM ' . $table . ' WHERE ' . $column . ' LIKE %s';
-                            $save_times = $wpdb->get_var($wpdb->prepare($sql, $key));
-                            update_site_option($option_prefix . $zip_file_name . '_' . $save_times, $item);
-                            $option_keys[] = $option_prefix . $zip_file_name . '_' . $save_times;
-                            $save_times += 1;
+                            update_site_option($step_0_option_name, array(
+                                'success' => false,
+                                'data'    => array(
+                                    'zip_file_name' => $zip_file_name,
+                                    'zip_file_path' => $zip_file_path,
+                                    'file_paths'    => $batch_array,
+                                    'status'        => 'addfile',
+                                ),
+                                'msg'     => '打包中',
+                            ));
                             $batch_array = []; //清空
                         }
                     }
@@ -715,165 +724,109 @@ trait DatabaseOptimize {
                     $it_count += 1;
                 }
             }
-            if (!empty($batch_array)) {
-                // 剩下就用這個送
-                $item = array(
+            update_site_option($step_0_option_name, array(
+                'success' => false,
+                'data'    => array(
                     'zip_file_name' => $zip_file_name,
                     'zip_file_path' => $zip_file_path,
-                    'file_paths'    => $batch_array,
-                    'status'        => 'addfile',
-                );
-                $key        = $option_prefix . $zip_file_name . '_%';
-                $sql        = 'SELECT count(*) FROM ' . $table . ' WHERE ' . $column . ' LIKE %s';
-                $save_times = $wpdb->get_var($wpdb->prepare($sql, $key));
-                update_site_option($option_prefix . $zip_file_name . '_' . $save_times, $item);
-                $option_keys[] = $option_prefix . $zip_file_name . '_' . $save_times;
-            }
-            // echo json_encode(array(
-            //     'success' => true,
-            //     'data'    => array(
-            //         'zip_file_name' => $zip_file_name,
-            //         'zip_file_path' => $zip_file_path,
-            //         'option_keys'   => $option_keys,
-            //     ),
-            //     'msg'     => '第一階段取得壓縮資訊成功！',
-            // ));
+                    'file_paths'    => [],
+                    'status'        => 'finish',
+                ),
+                'msg'     => '打包完成準備下載中。',
+            ));
+
+            $zip->close();
+
             update_site_option($step_0_option_name, array(
                 'success' => true,
                 'data'    => array(
                     'zip_file_name' => $zip_file_name,
                     'zip_file_path' => $zip_file_path,
-                    'option_keys'   => $option_keys,
+                    'file_paths'    => [],
+                    'status'        => 'done',
                 ),
-                'msg'     => '第一階段取得壓縮資訊成功！',
+                'msg'     => '打包完成準備下載中。',
             ));
             exit;
         }
         // 取得背景打包的必要資訊
         if ($step == 1) {
             $data = get_site_option($step_0_option_name, "");
-            if ($data == '') {
-                echo json_encode(array('success' => false, 'data' => array(), 'msg' => '等待更新中，請稍候'));
+            if ($data === '') {
+                $resp = array(
+                    'success' => false,
+                    'data'    => array(
+                        'zip_file_name' => '',
+                        'zip_file_path' => '',
+                        'file_paths'    => [],
+                        'status'        => 'addfile',
+                    ),
+                    'msg'     => '打包準備中...',
+                );
+                wp_send_json($resp);
                 exit;
             } else {
-                echo json_encode($data);
-                $sql = 'DELETE FROM ' . $table . ' WHERE ' . $column . ' LIKE %s';
-                $del = $wpdb->query($wpdb->prepare($sql, $step_0_option_name));
-                exit;
-            }
-        }
-        //取得批次打包的資訊後開始打包
-        if ($step == 2) {
-            $zip_file_name = sanitize_text_field($_REQUEST['zip_file_name']);
-            $zip_file_path = sanitize_text_field($_REQUEST['zip_file_path']);
-            $option_key    = sanitize_text_field($_REQUEST['option_key']);
-            $path          = sanitize_text_field($_REQUEST['path']);
-            $type          = sanitize_text_field($_REQUEST['type']);
-            if (empty($zip_file_name) || empty($zip_file_path) || !in_array($type, array('folder'), true) || empty($option_key) || !wp_verify_nonce($_REQUEST['nonce'], 'mxp-download-current-plugins-' . $path)) {
-                echo json_encode(array('success' => false, 'data' => array(), 'msg' => '驗證請求失敗，請再試一次。'));
-                exit;
-            }
-            $item = get_site_option($option_key, '');
-            if ($item == '') {
-                echo json_encode(array('success' => false, 'data' => array(), 'msg' => '傳入資料有誤，請再次確認！'));
-                exit;
-            }
-
-            $zip = new \ZipArchive;
-            $zip->open($item['zip_file_path'], \ZipArchive::CREATE);
-            foreach ($item['file_paths'] as $key => $file_path) {
-                $fileToAdd = $file_path[0];
-                $fileInfo  = $zip->statName($file_path[0]);
-                if (!$fileInfo) {
-                    $zip->addFile($file_path[0], $file_path[1]);
-                    // error_log('File Order: ' . $file_path[2]);
+                $status = $data['data']['status'];
+                if ($status !== 'done') {
+                    wp_send_json($data);
+                    exit;
                 }
-            }
-            $zip->close();
-
-            $key = $option_prefix . $item['zip_file_name'] . '_%';
-
-            $sql = '
-            SELECT COUNT(*)
-            FROM ' . $table . '
-            WHERE ' . $column . ' LIKE %s
-            ORDER BY ' . $key_column . ' ASC
-            ';
-            $sp_count    = explode('_', $option_key);
-            $current_num = end($sp_count);
-
-            $total_batch_count = $wpdb->get_var($wpdb->prepare($sql, $key));
-            $percent           = intval(round(((intval($current_num)) / intval($total_batch_count)), 2) * 100);
-            echo json_encode(array('success' => true, 'data' => array(intval($current_num + 1), intval($total_batch_count)), 'msg' => $percent));
-
-            exit;
-        }
-        //打包下載與刪除options
-        if ($step == 3) {
-            $zip_file_name = sanitize_text_field($_REQUEST['zip_file_name']);
-            $zip_file_path = sanitize_text_field($_REQUEST['zip_file_path']);
-            $path          = sanitize_text_field($_REQUEST['path']);
-            $type          = sanitize_text_field($_REQUEST['type']);
-            if (empty($zip_file_name) || empty($zip_file_path) || !in_array($type, array('folder'), true) || !wp_verify_nonce($_REQUEST['nonce'], 'mxp-download-current-plugins-' . $path)) {
-                echo json_encode(array('success' => false, 'data' => array(), 'msg' => '驗證請求失敗，請再試一次。'));
-                exit;
-            }
-
-            $key = $option_prefix . $zip_file_name . '_%';
-            $sql = 'DELETE FROM ' . $table . ' WHERE ' . $column . ' LIKE %s';
-            $del = $wpdb->query($wpdb->prepare($sql, $key));
-            if ($del !== false) {
-                if ($zip_file_path != '' && file_exists($zip_file_path)) {
-                    // 檔案存在，建立超連結提供前端下載
-                    $letters = 'abcdefghijklmnopqrstuvwxyz';
-                    srand((double) microtime() * 1000000);
-                    $salt = '';
-                    for ($i = 1; $i <= rand(4, 12); $i++) {
-                        $q    = rand(1, 24);
-                        $salt = $salt . $letters[$q];
-                    }
-                    $new_file_name  = $salt . '-' . $zip_file_name;
-                    $path_to_mxpdev = str_replace('/', DIRECTORY_SEPARATOR, '/uploads/MXPDEV/');
-                    $wp_content_dir = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR);
-                    $download_dir   = $wp_content_dir . $path_to_mxpdev . $new_file_name;
-                    if (!file_exists($wp_content_dir . $path_to_mxpdev) && !is_dir($wp_content_dir . $path_to_mxpdev)) {
-                        mkdir($wp_content_dir . $path_to_mxpdev, 0777, true);
-                    }
-                    $index_file = $wp_content_dir . $path_to_mxpdev . 'index.html';
-                    if (!file_exists($index_file)) {
-                        touch($index_file);
-                    }
-                    if (is_link($download_dir)) {
-                        unlink($download_dir);
-                    }
-                    $filesize = filesize($zip_file_path); // bytes
-                    $filesize = round($filesize / 1024 / 1024, 1); // megabytes with 1 digit
-                    if (function_exists('symlink')) {
-                        symlink($zip_file_path, $download_dir);
-                    } else {
+                $zip_file_path = $data['data']['zip_file_path'];
+                $zip_file_name = $data['data']['zip_file_name'];
+                $sql           = 'DELETE FROM ' . $table . ' WHERE ' . $column . ' LIKE %s';
+                $del           = $wpdb->query($wpdb->prepare($sql, $step_0_option_name));
+                if ($del !== false) {
+                    if ($zip_file_path != '' && file_exists($zip_file_path)) {
+                        // 檔案存在，建立超連結提供前端下載
+                        $letters = 'abcdefghijklmnopqrstuvwxyz';
+                        srand((double) microtime() * 1000000);
+                        $salt = '';
+                        for ($i = 1; $i <= rand(4, 12); $i++) {
+                            $q    = rand(1, 24);
+                            $salt = $salt . $letters[$q];
+                        }
+                        $new_file_name  = $salt . '-' . $zip_file_name;
+                        $path_to_mxpdev = str_replace('/', DIRECTORY_SEPARATOR, '/uploads/MXPDEV/');
+                        $wp_content_dir = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR);
+                        $download_dir   = $wp_content_dir . $path_to_mxpdev . $new_file_name;
+                        if (!file_exists($wp_content_dir . $path_to_mxpdev) && !is_dir($wp_content_dir . $path_to_mxpdev)) {
+                            mkdir($wp_content_dir . $path_to_mxpdev, 0777, true);
+                        }
+                        $index_file = $wp_content_dir . $path_to_mxpdev . 'index.html';
+                        if (!file_exists($index_file)) {
+                            touch($index_file);
+                        }
+                        if (is_link($download_dir)) {
+                            unlink($download_dir);
+                        }
+                        $filesize = filesize($zip_file_path); // bytes
+                        $filesize = round($filesize / 1024 / 1024, 1); // megabytes with 1 digit
                         if (function_exists('rename')) {
                             rename($zip_file_path, $download_dir);
                         } else {
-                            echo json_encode(array('success' => false, 'data' => array(), 'msg' => '請聯絡網站伺服器管理員開放 symlink 或 rename 至少其中一個方法。'));
-                            exit;
+                            if (function_exists('symlink')) {
+                                symlink($zip_file_path, $download_dir);
+                            } else {
+                                wp_send_json(array('success' => false, 'data' => array(), 'msg' => '請聯絡網站伺服器管理員開放 symlink 或 rename 至少其中一個方法。'));
+                                exit;
+                            }
                         }
+                        $upload_dir    = wp_upload_dir();
+                        $download_link = $upload_dir['baseurl'] . "/MXPDEV/" . $new_file_name;
+                        wp_send_json(array('success' => true, 'data' => array('download_link' => $download_link, 'filesize' => $filesize, 'status' => 'download'), 'msg' => '下載檔案中'));
+                        exit;
+                    } else {
+                        wp_send_json(array('success' => false, 'data' => array(), 'msg' => '檔案不存在'));
+                        exit;
                     }
-                    $upload_dir    = wp_upload_dir();
-                    $download_link = $upload_dir['baseurl'] . "/MXPDEV/" . $new_file_name;
-                    echo json_encode(array('success' => true, 'data' => array('download_link' => $download_link, 'filesize' => $filesize), 'msg' => '下載檔案中'));
-                    exit;
                 } else {
-                    echo json_encode(array('success' => false, 'data' => array(), 'msg' => '檔案不存在'));
+                    wp_send_json(array('success' => false, 'data' => array(), 'msg' => '刪除 options 失敗！'));
                     exit;
                 }
-            } else {
-                echo json_encode(array('success' => false, 'data' => array(), 'msg' => '刪除 options 失敗！'));
-                exit;
             }
-            echo json_encode(array('success' => false, 'data' => array(), 'msg' => '完全不知道失敗在哪的錯誤！？'));
             exit;
         }
-        echo json_encode(array('success' => false, 'data' => array(), 'msg' => '沒有這一步喔！'));
+        //不管有幾步驟，都要記得離開這程序
         exit;
     }
 
@@ -1031,11 +984,15 @@ trait DatabaseOptimize {
             $key_column   = 'meta_id';
             $value_column = 'meta_value';
         }
-        $option_prefix = 'mxp_dev_zipfile_';
-        $key           = $option_prefix . '%';
-        //刪除設定
-        $sql = 'DELETE FROM ' . $table . ' WHERE ' . $column . ' LIKE %s';
-        $del = $wpdb->query($wpdb->prepare($sql, $key));
+        $keys = array(
+            'mxp_dev_zipfile_%',
+            'mxp_dev_mysqldump_file_%',
+            'mxp_dev_packfile_step0',
+        );
+        foreach ($keys as $index => $key) {
+            $sql = 'DELETE FROM ' . $table . ' WHERE ' . $column . ' LIKE %s';
+            $del = $wpdb->query($wpdb->prepare($sql, $key));
+        }
         // 清除超連結目錄中的檔案
         $errors = [];
         if ($del === false) {
@@ -1082,9 +1039,9 @@ trait DatabaseOptimize {
             }
         }
         if (count($errors) == 0) {
-            echo json_encode(array('success' => true, 'data' => array(), 'msg' => '清除完成！'));
+            wp_send_json(array('success' => true, 'data' => array(), 'msg' => '清除完成！'));
         } else {
-            echo json_encode(array('success' => false, 'data' => $errors, 'msg' => '請求異常'));
+            wp_send_json(array('success' => false, 'data' => $errors, 'msg' => '請求異常'));
         }
         exit;
     }
