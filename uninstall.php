@@ -24,6 +24,8 @@ $keys = array(
     'mxp_dev_zipfile_%',
     'mxp_dev_mysqldump_file_%',
     'mxp_dev_packfile_step0',
+    'mxp_dev_sites_info_db',
+    'mxd_dev_site_passkey',
 );
 foreach ($keys as $index => $key) {
     $sql = 'DELETE FROM ' . $table . ' WHERE ' . $column . ' LIKE %s';
@@ -40,4 +42,13 @@ if (is_dir($mxpdev_folder)) {
         }
     }
     closedir($folder);
+}
+// 清除自動更新的設定
+$asset        = 'mxp-dev-tools/index.php';
+$option       = 'auto_update_plugins';
+$auto_updates = (array) get_site_option($option, array());
+$key          = array_search($asset, $auto_updates);
+if ($key !== false) {
+    unset($auto_updates[$key]);
+    update_site_option($option, array_values($auto_updates));
 }

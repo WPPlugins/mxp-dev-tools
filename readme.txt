@@ -3,9 +3,9 @@ Contributors: mxp
 Donate link: https://mxp.tw/jT
 Tags: Mxp.TW, 常用外掛, 開發工具箱, 敲敲設計, Themeforest, API, 批次安裝, Plugin, 外掛, Admin, Installation, chinese, 中文 
 Requires at least: 4.6
-Requires PHP: 7.0
+Requires PHP: 5.6
 Tested up to: 6.4
-Stable tag: 2.9.9.12
+Stable tag: 3.0.16
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,51 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 可以透過網站的[聯絡我](https://www.mxp.tw/contact/)，跟我說！
 
 == Changelog ==
+
+= 3.0.16 =
+
+* 修正 Site Manager 的資料載入問題
+* 修正 Snippets REST API 的權限判斷與勾點置入問題
+* 向下相容 v4.4 版本的 REST API 勾點
+
+= 3.0.13 =
+
+* 調整程式碼命名
+* 新增移除外掛時不留自動更新資訊
+
+= 3.0.12 =
+
+* Snippets 新增禁止使用者登入功能
+
+= 3.0.11 =
+
+* 修正外掛自動更新機制
+* 新增外掛自動更新勾點，增加客製化指定更新與安裝外掛的方法
+
+= 3.0.10 =
+
+* Snippets 新增 `?opcache_reset=1` 這樣 URL 請求方式清除 PHP OPCache 的功能
+* Snippets 新增 預設除了管理員之外，其他使用者的前端 Admin Bar 選單最小化整理
+
+= 3.0.9 =
+
+* 新增工具箱外掛列表的「更新」外掛功能
+
+= 3.0.8 =
+
+* 新增程式碼片段功能「非管理員隱藏自訂」
+* 修正 rest_index 關閉 REST API 首頁顯示的錯誤
+
+= 3.0.7 =
+
+* 新增多網站登入管理子外掛
+* 修正匯入網站設定值為 null 時的判斷
+* 站點管理工具頁面表格使用 datatables 工具處理
+* 修正加解密方法的相容性問題
+* 修正單獨啟用站點管理的工具的錯誤
+* 修正 DataTables 註冊表格中按鈕事件失效的錯誤
+* 修正站點管理外掛登入時有可能不是總管理員的問題
+* Snippets 子外掛新增使用者註冊時間排序功能
 
 = 2.9.9.12 =
 
