@@ -4,8 +4,8 @@ Donate link: https://mxp.tw/jT
 Tags: Mxp.TW, Development, Snippets, Reset, Optimiztion
 Requires at least: 4.6
 Requires PHP: 5.6
-Tested up to: 6.5
-Stable tag: 3.1.16
+Tested up to: 6.6
+Stable tag: 3.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,14 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 可以透過網站的[聯絡我](https://www.mxp.tw/contact/)，跟我說！
 
 == Changelog ==
+
+= 3.2.0 =
+
+* 時隔多月沒更新，補上支援的 Core 版本 v6.6
+* 新增留言防堵垃圾機器人的功能
+* 修正多站網路（Multi Site Network）的支援
+* 修正封鎖用戶功能的使用權限
+* 修正一些判斷例外
 
 = 3.1.16 =
 
