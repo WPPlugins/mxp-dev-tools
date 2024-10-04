@@ -186,9 +186,9 @@ class Mxp_Plugins_List_Table extends WP_List_Table {
 	}
 	public function column_id($item) {
 		$actions = array();
-		$actions['activate'] = sprintf('<button class="mxp-activate" data-id="p_%s" disabled>啟用</button>', $item['id']);
-		$actions['update'] = sprintf('<button class="mxp-update" data-id="p_%s" disabled>更新</button>', $item['id']);
-		$actions['install'] = sprintf('<button class="mxp-install" data-id="p_%s" disabled>安裝</button>', $item['id']);
+		$actions['activate'] = sprintf('<button type="button" class="button button-default mxp-activate" data-id="p_%s" disabled>啟用</button>', $item['id']);
+		$actions['update'] = sprintf('<button type="button" class="button button-default mxp-update" data-id="p_%s" disabled>更新</button>', $item['id']);
+		$actions['install'] = sprintf('<button type="button" class="button button-default mxp-install" data-id="p_%s" disabled>安裝</button>', $item['id']);
 		return sprintf('%1$s %2$s', $item['id'], $this->row_actions($actions));
 	}
 	public function column_default($item, $column_name) {

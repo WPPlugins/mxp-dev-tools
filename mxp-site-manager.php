@@ -6,8 +6,8 @@
  * Requires at least: 4.6
  * Requires PHP: 5.6
  * Tested up to: 6.6
- * Stable tag: 3.2.0
- * Version: 3.2.0
+ * Stable tag: 3.2.1
+ * Version: 3.2.1
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -38,7 +38,7 @@ if (!defined('MDT_SITES_INFO_KEY')) {
 
 class MDTSiteManager {
 	public $plugin_slug = 'mdt-site-manager';
-	public static $VERSION = '3.2.0';
+	public static $VERSION = '3.2.1';
 
 	public function __construct() {
 		// 註冊程式碼片段的勾點
@@ -54,15 +54,22 @@ class MDTSiteManager {
 		add_filter('site_transient_update_plugins', array($this, 'disable_this_plugin_updates'), 11, 1);
 		add_action('template_redirect', array($this, 'verify_login_request'), -1);
 		add_action('wp_ajax_mxp_ajax_site_mamager', array($this, 'ajax_action'));
+		add_action('plugins_loaded', array($this, 'plugins_loaded'));
+		add_action('admin_enqueue_scripts', array($this, 'load_assets'));
+	}
+
+	public function plugins_loaded() {
 		// 避免單獨啟用時呼叫判斷 is_super_admin() 噴錯
 		if (!function_exists('wp_get_current_user')) {
 			include_once ABSPATH . "wp-includes/pluggable.php";
 		}
 		// 新增「設定」中的外掛選單
 		if (is_super_admin()) {
+			if (is_multisite()) {
+				add_action('network_admin_menu', array($this, 'network_admin_menu'));
+			}
 			add_action('admin_menu', array($this, 'admin_menu'));
 		}
-		add_action('admin_enqueue_scripts', array($this, 'load_assets'));
 	}
 
 	public function modify_action_link($actions, $plugin_file, $plugin_data, $context) {
@@ -101,6 +108,16 @@ class MDTSiteManager {
 					'settings_page',
 				)
 			);
+		}
+	}
+
+	public function network_admin_menu() {
+		$display = MDT_SITEMANAGER_DISPLAY;
+		if (defined('MDT_DISALLOW_FILE_MODS') && MDT_DISALLOW_FILE_MODS == true && defined('MDT_DISALLOW_FILE_MODS_ADMINS') && is_array(MDT_DISALLOW_FILE_MODS_ADMINS) && count(MDT_DISALLOW_FILE_MODS_ADMINS) > 0 && in_array(get_current_user_id(), MDT_DISALLOW_FILE_MODS_ADMINS)) {
+			$display = true;
+		}
+		if ($display) {
+			add_menu_page('Site Manager', 'Site Manager', 'administrator', $this->plugin_slug, array($this, 'settings_page'), 'dashicons-admin-generic');
 		}
 	}
 
