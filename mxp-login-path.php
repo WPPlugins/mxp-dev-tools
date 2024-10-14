@@ -6,8 +6,8 @@
  * Requires at least: 4.6
  * Requires PHP: 5.6
  * Tested up to: 6.6
- * Stable tag: 3.2.1
- * Version: 3.2.1
+ * Stable tag: 3.2.5
+ * Version: 3.2.5
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3

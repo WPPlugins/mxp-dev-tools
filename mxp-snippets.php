@@ -6,8 +6,8 @@
  * Requires at least: 4.6
  * Requires PHP: 5.6
  * Tested up to: 6.6
- * Stable tag: 3.2.1
- * Version: 3.2.1
+ * Stable tag: 3.2.5
+ * Version: 3.2.5
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -177,7 +177,7 @@ if (!defined("MDT_ENABLE_COMMENT_SPAM_FUCKOFF")) {
 }
 // 前端給留言機器人看的字串
 if (!defined("COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT")) {
-	define('COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT', 'FUCK YOU BOTS.');
+	define('COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT', 'FUCK OFF SPAM! If you are not a comment bot, please find a way to contact the site administrator. 如果你不是留言機器人，請想辦法聯繫網站管理員。');
 }
 
 class MDTSnippets {
@@ -267,14 +267,6 @@ class MDTSnippets {
 			// 關閉 wp-json 首頁顯示的 API 清單
 			add_filter('rest_index', array($this, 'rest_response_empty_array'), 11, 1);
 		}
-		// 沒登入的使用者都無法呼叫 wp/users 這隻 API。不建議完全封鎖掉，會導致有些後台功能運作失靈
-		//if (function_exists('get_current_user_id') && get_current_user_id()==0 && MDT_DISABLE_NO_AUTH_ACCESS_REST_USER) {
-		// 要影響 Query 結果的話這邊不能傳入空值，要改寫，但下方勾點還可以處理，先放著
-		// add_filter('rest_user_query', '__return_empty_array');
-		add_filter('rest_prepare_user', '__return_empty_array');
-		//}
-//$cookieValue = \SECURE_AUTH_COOKIE;
-//error_log($cookieValue);
 		if (MDT_HIDE_AUTHOR_LINK) {
 			// 預設前端作者的連結都不顯示
 			add_filter('author_link', array($this, 'hide_author_link'), 3, 100);
@@ -389,25 +381,36 @@ class MDTSnippets {
 	}
 
 	public function plugins_loaded_action() {
+		// 針對有管理使用者權限的角色開放封鎖功能
 		if (MDT_ENABLE_BLOCK_USER_FUNCTION) {
 			add_filter('wp_authenticate_user', array($this, 'block_user_login'), 100, 2);
-			if (current_user_can('delete_users')) {
+			if (current_user_can(apply_filters('mxp_dev_overwrite_block_user_function_cap', 'create_users'))) {
 				add_action('show_user_profile', array($this, 'add_user_meta_fields'));
 				add_action('edit_user_profile', array($this, 'add_user_meta_fields'));
 				add_action('personal_options_update', array($this, 'save_user_meta_fields'));
 				add_action('edit_user_profile_update', array($this, 'save_user_meta_fields'));
 			}
 		}
+		// 沒登入的使用者都無法呼叫 wp/users 這隻 API。不建議完全封鎖掉，會導致有些後台功能運作失靈
+		if (function_exists('get_current_user_id') && get_current_user_id() == 0 && MDT_DISABLE_NO_AUTH_ACCESS_REST_USER) {
+			// 要影響 Query 結果的話這邊不能傳入空值，要改寫，但下方勾點還可以處理，先放著
+			// add_filter('rest_user_query', '__return_empty_array');
+			add_filter('rest_prepare_user', '__return_empty_array');
+		}
 	}
+
 	public function comment_form_frontend_hack($post_id) {
-		echo "
-        <script>
+		echo "<script>
         document.addEventListener('DOMContentLoaded', function() {
-          let commentPostIDField = document.getElementById('comment_post_ID');
-          if (commentPostIDField) {
-            let currentValue = commentPostIDField.value;
-            commentPostIDField.value = currentValue + '|mxp_tw';
-          }
+          document.body.addEventListener('click', function(event) {
+						let commentPostIDFields = document.querySelectorAll('input[type=\"hidden\"][name=\"comment_post_ID\"]');
+						commentPostIDFields.forEach(function(field) {
+							if (field.value.indexOf('|mxp_tw') === -1){
+						  		field.setAttribute('value', field.value + '|mxp_tw');
+						  		console.log('Updated value:', field.value);
+						  	}
+						});
+					});
         });
         </script>";
 	}
