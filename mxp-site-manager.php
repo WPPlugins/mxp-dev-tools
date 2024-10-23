@@ -6,8 +6,8 @@
  * Requires at least: 4.6
  * Requires PHP: 5.6
  * Tested up to: 6.6
- * Stable tag: 3.2.5
- * Version: 3.2.5
+ * Stable tag: 3.2.7
+ * Version: 3.2.7
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -38,7 +38,7 @@ if (!defined('MDT_SITES_INFO_KEY')) {
 
 class MDTSiteManager {
 	public $plugin_slug = 'mdt-site-manager';
-	public static $VERSION = '3.2.5';
+	public static $VERSION = '3.2.7';
 
 	public function __construct() {
 		// 註冊程式碼片段的勾點
@@ -59,17 +59,11 @@ class MDTSiteManager {
 	}
 
 	public function plugins_loaded() {
-		// 避免單獨啟用時呼叫判斷 is_super_admin() 噴錯
-		if (!function_exists('wp_get_current_user')) {
-			include_once ABSPATH . "wp-includes/pluggable.php";
-		}
 		// 新增「設定」中的外掛選單
-		if (is_super_admin()) {
-			if (is_multisite()) {
-				add_action('network_admin_menu', array($this, 'network_admin_menu'));
-			}
-			add_action('admin_menu', array($this, 'admin_menu'));
+		if (is_multisite()) {
+			add_action('network_admin_menu', array($this, 'network_admin_menu'));
 		}
+		add_action('admin_menu', array($this, 'admin_menu'));
 	}
 
 	public function modify_action_link($actions, $plugin_file, $plugin_data, $context) {
@@ -97,11 +91,11 @@ class MDTSiteManager {
 		if (defined('MDT_DISALLOW_FILE_MODS') && MDT_DISALLOW_FILE_MODS == true && defined('MDT_DISALLOW_FILE_MODS_ADMINS') && is_array(MDT_DISALLOW_FILE_MODS_ADMINS) && count(MDT_DISALLOW_FILE_MODS_ADMINS) > 0 && in_array(get_current_user_id(), MDT_DISALLOW_FILE_MODS_ADMINS)) {
 			$display = true;
 		}
-		if ($display) {
-			add_options_page(
+		if (apply_filters('mxp_dev_overwrite_site_manager_display', $display)) {
+			add_management_page(
 				'Site Manager',
 				'Site Manager',
-				'manage_options',
+				apply_filters('mxp_dev_overwrite_site_manager_cap', 'manage_options'),
 				'mxp-site-manager',
 				array(
 					$this,
@@ -116,8 +110,8 @@ class MDTSiteManager {
 		if (defined('MDT_DISALLOW_FILE_MODS') && MDT_DISALLOW_FILE_MODS == true && defined('MDT_DISALLOW_FILE_MODS_ADMINS') && is_array(MDT_DISALLOW_FILE_MODS_ADMINS) && count(MDT_DISALLOW_FILE_MODS_ADMINS) > 0 && in_array(get_current_user_id(), MDT_DISALLOW_FILE_MODS_ADMINS)) {
 			$display = true;
 		}
-		if ($display) {
-			add_menu_page('Site Manager', 'Site Manager', 'administrator', $this->plugin_slug, array($this, 'settings_page'), 'dashicons-admin-generic');
+		if (apply_filters('mxp_dev_overwrite_site_manager_mu_display', $display)) {
+			add_menu_page('Site Manager', 'Site Manager', apply_filters('mxp_dev_overwrite_site_manager_mu_cap', 'administrator'), $this->plugin_slug, array($this, 'settings_page'), 'dashicons-admin-generic');
 		}
 	}
 
@@ -161,7 +155,7 @@ class MDTSiteManager {
 		if (!isset($_POST['method']) || $_POST['method'] == '' || !isset($_POST['data']) || $_POST['data'] == '') {
 			wp_send_json(array('code' => 401, 'msg' => '錯誤的請求參數。'));
 		}
-		if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'mxp-ajax-nonce-for-site-manager-dashboard') || !is_super_admin()) {
+		if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'mxp-ajax-nonce-for-site-manager-dashboard')) {
 			wp_send_json(array('code' => 401, 'msg' => '錯誤的請求驗證。'));
 		}
 		$method = sanitize_text_field($_POST['method']);
