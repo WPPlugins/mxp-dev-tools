@@ -5,9 +5,9 @@
  * Description: 管理多個 WordPress 站點的工具。
  * Requires at least: 4.6
  * Requires PHP: 5.6
- * Tested up to: 6.6
- * Stable tag: 3.2.7
- * Version: 3.2.7
+ * Tested up to: 6.7
+ * Stable tag: 3.3.3
+ * Version: 3.3.3
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -15,11 +15,11 @@
 namespace MxpDevTools;
 
 // Exit if accessed directly
-if (!defined('ABSPATH')) {
+if (! defined('ABSPATH')) {
 	exit;
 }
 // 是否顯示此外掛於外掛清單上
-if (!defined('MDT_SITEMANAGER_DISPLAY')) {
+if (! defined('MDT_SITEMANAGER_DISPLAY')) {
 	if (defined('MDT_DISALLOW_FILE_MODS') && MDT_DISALLOW_FILE_MODS == true) {
 		define('MDT_SITEMANAGER_DISPLAY', false);
 	} else {
@@ -27,18 +27,18 @@ if (!defined('MDT_SITEMANAGER_DISPLAY')) {
 	}
 }
 
-if (!defined('MDT_SITE_PASSKEY')) {
+if (! defined('MDT_SITE_PASSKEY')) {
 	define('MDT_SITE_PASSKEY', MDTSiteManager::site_passkey());
 }
 
 // 紀錄在哪個欄位的名稱
-if (!defined('MDT_SITES_INFO_KEY')) {
+if (! defined('MDT_SITES_INFO_KEY')) {
 	define('MDT_SITES_INFO_KEY', 'mxp_dev_sites_info_db');
 }
 
 class MDTSiteManager {
-	public $plugin_slug = 'mdt-site-manager';
-	public static $VERSION = '3.2.7';
+	public $plugin_slug    = 'mdt-site-manager';
+	public static $VERSION = '3.3.3';
 
 	public function __construct() {
 		// 註冊程式碼片段的勾點
@@ -77,10 +77,10 @@ class MDTSiteManager {
 
 	public function plugin_display_none() {
 		global $wp_list_table;
-		$h = array('mxp-dev-tools/mxp-site-manager.php');
+		$h         = array('mxp-dev-tools/mxp-site-manager.php');
 		$myplugins = $wp_list_table->items;
 		foreach ($myplugins as $key => $val) {
-			if (in_array($key, $h) && !MDT_SITEMANAGER_DISPLAY) {
+			if (in_array($key, $h) && ! MDT_SITEMANAGER_DISPLAY) {
 				unset($wp_list_table->items[$key]);
 			}
 		}
@@ -125,8 +125,8 @@ class MDTSiteManager {
 	public function settings_page() {
 		$all_site_info = get_site_option(MDT_SITES_INFO_KEY, '');
 		wp_localize_script($this->plugin_slug . '-dashboard', 'MXP', array(
-			'ajaxurl' => admin_url('admin-ajax.php'),
-			'nonce' => wp_create_nonce('mxp-ajax-nonce-for-site-manager-dashboard'),
+			'ajaxurl'       => admin_url('admin-ajax.php'),
+			'nonce'         => wp_create_nonce('mxp-ajax-nonce-for-site-manager-dashboard'),
 			'all_site_info' => $all_site_info,
 		));
 		wp_enqueue_script($this->plugin_slug . '-dashboard');
@@ -152,14 +152,14 @@ class MDTSiteManager {
 	}
 
 	public function ajax_action() {
-		if (!isset($_POST['method']) || $_POST['method'] == '' || !isset($_POST['data']) || $_POST['data'] == '') {
+		if (! isset($_POST['method']) || $_POST['method'] == '' || ! isset($_POST['data']) || $_POST['data'] == '') {
 			wp_send_json(array('code' => 401, 'msg' => '錯誤的請求參數。'));
 		}
-		if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'mxp-ajax-nonce-for-site-manager-dashboard')) {
+		if (! isset($_POST['nonce']) || ! wp_verify_nonce($_POST['nonce'], 'mxp-ajax-nonce-for-site-manager-dashboard')) {
 			wp_send_json(array('code' => 401, 'msg' => '錯誤的請求驗證。'));
 		}
 		$method = sanitize_text_field($_POST['method']);
-		$data = sanitize_text_field($_POST['data']);
+		$data   = sanitize_text_field($_POST['data']);
 		switch ($method) {
 		case 'import':
 			$res = $this->update_site_info($data);
@@ -212,51 +212,51 @@ class MDTSiteManager {
 			return false;
 		}
 		$data = array(
-			'target_url' => $site_info['site_url'],
-			'hmac' => '',
+			'target_url'       => $site_info['site_url'],
+			'hmac'             => '',
 			'mdt_access_token' => '',
 		);
-		$passkey = $site_info['passkey'];
-		$current_timestamp = intval($this->get_current_time());
-		$mdt_access_token = self::encryp('MDT_SITE_LOGIN_REQUEST|' . $current_timestamp, $passkey);
-		$hmac = bin2hex(hash_hmac('sha1', $mdt_access_token, $passkey, true));
+		$passkey                  = $site_info['passkey'];
+		$current_timestamp        = intval($this->get_current_time());
+		$mdt_access_token         = self::encryp('MDT_SITE_LOGIN_REQUEST|' . $current_timestamp, $passkey);
+		$hmac                     = bin2hex(hash_hmac('sha1', $mdt_access_token, $passkey, true));
 		$data['mdt_access_token'] = $mdt_access_token;
-		$data['hmac'] = $hmac;
+		$data['hmac']             = $hmac;
 		return $data;
 	}
 
 	// 驗證請求並給予登入
 	public function verify_login_request() {
-		if (!isset($_POST['mdt_access_token']) || $_POST['mdt_access_token'] == '' || !isset($_POST['hmac']) || $_POST['hmac'] == '') {
+		if (! isset($_POST['mdt_access_token']) || $_POST['mdt_access_token'] == '' || ! isset($_POST['hmac']) || $_POST['hmac'] == '') {
 			return;
 		}
 		$mdt_access_token = sanitize_text_field($_POST['mdt_access_token']);
-		$client_hmac = sanitize_text_field($_POST['hmac']);
-		$server_hmac = bin2hex(hash_hmac('sha1', $mdt_access_token, MDT_SITE_PASSKEY, true));
+		$client_hmac      = sanitize_text_field($_POST['hmac']);
+		$server_hmac      = bin2hex(hash_hmac('sha1', $mdt_access_token, MDT_SITE_PASSKEY, true));
 		if ($server_hmac != $client_hmac) {
 			return;
 		}
 		$decryp_msg = self::decryp($mdt_access_token);
-		$msg_parts = explode('|', $decryp_msg);
-		if (count($msg_parts) != 2 || $msg_parts[0] != 'MDT_SITE_LOGIN_REQUEST' || !is_numeric($msg_parts[1])) {
+		$msg_parts  = explode('|', $decryp_msg);
+		if (count($msg_parts) != 2 || $msg_parts[0] != 'MDT_SITE_LOGIN_REQUEST' || ! is_numeric($msg_parts[1])) {
 			return;
 		}
-		$timestamp = intval($msg_parts[1]);
+		$timestamp         = intval($msg_parts[1]);
 		$current_timestamp = intval(self::get_current_time());
 		if (abs($current_timestamp - $timestamp) >= 15) {
 			return;
 		}
-		// 以上驗證都過，就可以登入了！
-		$user_id = 1; //預設 1 號最高等級
+		               // 以上驗證都過，就可以登入了！
+		$user_id  = 1; //預設 1 號最高等級
 		$user_ids = get_users(array('login__in' => get_super_admins(), 'fields' => 'ID'));
 		if (count($user_ids) != 0) {
 			$user_id = $user_ids[0];
 		} else {
 			$user_ids = get_users(array('role__in' => 'administrator', 'fields' => 'ID', 'orderby' => 'ID', 'order' => 'ASC'));
-			$user_id = $user_ids[0];
+			$user_id  = $user_ids[0];
 		}
 		if (defined('MDT_DISALLOW_FILE_MODS_ADMINS') && is_array(MDT_DISALLOW_FILE_MODS_ADMINS) && count(MDT_DISALLOW_FILE_MODS_ADMINS) > 0) {
-			$admins = MDT_DISALLOW_FILE_MODS_ADMINS;
+			$admins  = MDT_DISALLOW_FILE_MODS_ADMINS;
 			$user_id = $admins[0]; //取第一個
 		}
 		if (is_user_logged_in()) {
@@ -271,21 +271,21 @@ class MDTSiteManager {
 	// 匯出網站資訊
 	public function get_current_site_info() {
 		$site_url = get_site_url();
-		$info = array(
-			'site_url' => $site_url,
-			'site_name' => get_option('blogname'),
+		$info     = array(
+			'site_url'    => $site_url,
+			'site_name'   => get_option('blogname'),
 			'admin_email' => get_option('admin_email'),
-			'ipv4' => self::get_server_ipv4(),
-			'ipv6' => self::get_server_ipv6(),
-			'dns_record' => '',
-			'whois' => $this->get_whois($site_url),
+			'ipv4'        => self::get_server_ipv4(),
+			'ipv6'        => self::get_server_ipv6(),
+			'dns_record'  => '',
+			'whois'       => $this->get_whois($site_url),
 		);
 		$dns_record = array();
 		if ($info['whois'] !== false && isset($info['whois']['data']['domain']) && $info['whois']['data']['domain'] != '' && isset($info['whois']['data']['registrar']) && $info['whois']['data']['registrar'] != 'localhost') {
 			$dns_record['DNS_NS'] = dns_get_record($info['whois']['data']['domain'], DNS_NS);
-			$domain = strtolower(parse_url($site_url, PHP_URL_HOST));
-			$dns_record['DNS_A'] = dns_get_record($domain, DNS_A);
-			$info['dns_record'] = $dns_record;
+			$domain               = strtolower(parse_url($site_url, PHP_URL_HOST));
+			$dns_record['DNS_A']  = dns_get_record($domain, DNS_A);
+			$info['dns_record']   = $dns_record;
 		}
 
 		return MDT_SITE_PASSKEY . '$@$' . self::encryp(json_encode($info));
@@ -297,7 +297,7 @@ class MDTSiteManager {
 		if ($site_key == '') {
 			return $all_site_info == '' ? array() : $all_site_info;
 		}
-		if (!isset($all_site_info[$site_key])) {
+		if (! isset($all_site_info[$site_key])) {
 			return array();
 		}
 		return $all_site_info[$site_key];
@@ -310,17 +310,17 @@ class MDTSiteManager {
 			return false;
 		}
 		$passkey = $site_info[0];
-		$info = json_decode(self::decryp($site_info[1], $passkey), true);
+		$info    = json_decode(self::decryp($site_info[1], $passkey), true);
 		if (json_last_error() !== JSON_ERROR_NONE || count($info) < 5) {
 			return false;
 		}
 		$info_key = parse_url($info['site_url']);
 		unset($info_key['scheme']);
-		$info_key = implode('', $info_key);
+		$info_key        = implode('', $info_key);
 		$info['passkey'] = $passkey;
-		$all_site_info = get_site_option(MDT_SITES_INFO_KEY, '');
+		$all_site_info   = get_site_option(MDT_SITES_INFO_KEY, '');
 		if ($all_site_info == '') {
-			$data = array();
+			$data            = array();
 			$data[$info_key] = $info;
 			return update_site_option(MDT_SITES_INFO_KEY, $data);
 		} else {
@@ -331,7 +331,7 @@ class MDTSiteManager {
 
 	public function delete_site_info($site_key = '') {
 		$all_site_info = get_site_option(MDT_SITES_INFO_KEY, '');
-		if ($site_key == '' || $all_site_info == '' || !isset($all_site_info[$site_key])) {
+		if ($site_key == '' || $all_site_info == '' || ! isset($all_site_info[$site_key])) {
 			return false;
 		}
 		unset($all_site_info[$site_key]);
@@ -362,12 +362,12 @@ class MDTSiteManager {
 		if (function_exists('fsockopen') && 'NONE' === $ipv4 && function_exists('stream_socket_get_name')) {
 			try {
 				$fp = fsockopen('tcp://8.8.8.8', 53, $errno, $errstr, 5);
-				if (!$fp) {
+				if (! $fp) {
 					$ipv4 = "NONE";
 				} else {
 					$local_endpoint = stream_socket_get_name($fp, false); // 拿到本機請求的 socket 資源
-					$ip_parts = explode(':', $local_endpoint);
-					$ipv4 = current($ip_parts);
+					$ip_parts       = explode(':', $local_endpoint);
+					$ipv4           = current($ip_parts);
 					fclose($fp);
 				}
 			} catch (\Exception $ex) {
@@ -380,14 +380,14 @@ class MDTSiteManager {
 
 	public function get_whois($domain) {
 		$args = array(
-			'headers' => array(
+			'headers'   => array(
 				'Authorization' => 'Bearer MXP_DEV:' . self::get_current_time(),
 			),
 			'sslverify' => false,
-			'timeout' => 5,
+			'timeout'   => 5,
 		);
 		$response = wp_remote_post('https://api.undo.im/wp-json/mxp_knockers/v1/app/whois?site_url=' . $domain, $args);
-		if (!is_wp_error($response)) {
+		if (! is_wp_error($response)) {
 			if (200 == wp_remote_retrieve_response_code($response)) {
 				$body = json_decode(wp_remote_retrieve_body($response), true);
 				if (json_last_error() === JSON_ERROR_NONE) {
@@ -427,7 +427,7 @@ class MDTSiteManager {
 		if (function_exists('fsockopen') && 'NONE' === $ipv6 && function_exists('stream_socket_get_name')) {
 			try {
 				$fp = fsockopen('tcp://[2606:4700:4700::1111]', 53, $errno, $errstr, 5);
-				if (!$fp) {
+				if (! $fp) {
 					$ipv6 = "NONE";
 				} else {
 					$local_endpoint = stream_socket_get_name($fp, false); // 拿到本機請求的 socket 資源
@@ -447,12 +447,12 @@ class MDTSiteManager {
 	public static function get_current_time_via_http() {
 		$response = wp_remote_get('http://google.com',
 			array(
-				'timeout' => 3,
+				'timeout'     => 3,
 				'redirection' => 0,
 				'httpversion' => '1.1',
 			)
 		);
-		if (!is_wp_error($response)) {
+		if (! is_wp_error($response)) {
 			$header = wp_remote_retrieve_headers($response);
 			if (isset($header['date'])) {
 				return array('status' => 200, 'success' => true, 'msg' => '', 'data' => strtotime($header['date']));
@@ -466,21 +466,21 @@ class MDTSiteManager {
 	}
 
 	public static function get_current_time_via_ntp() {
-		if (!function_exists('socket_create') || !function_exists('socket_strerror') || !function_exists('socket_last_error') || !function_exists('socket_sendto') || !function_exists('socket_strerror') || !function_exists('socket_recvfrom') || !function_exists('socket_close')) {
+		if (! function_exists('socket_create') || ! function_exists('socket_strerror') || ! function_exists('socket_last_error') || ! function_exists('socket_sendto') || ! function_exists('socket_strerror') || ! function_exists('socket_recvfrom') || ! function_exists('socket_close')) {
 			return array('status' => 500, 'success' => false, 'msg' => 'socket method not found.');
 		}
 		$ntpServer = 'time.google.com';
-		$ntpPort = 123; // NTP伺服器的端口號
-		// NTP Packet結構
+		$ntpPort   = 123;                           // NTP伺服器的端口號
+		                                            // NTP Packet結構
 		$ntpPacket = "\x1b" . str_repeat("\0", 47); // 設定NTP Header
-		// 建立UDP Socket連接
+		                                            // 建立UDP Socket連接
 		$socket = socket_create(AF_INET, SOCK_DGRAM, SOL_UDP);
 		if ($socket === false) {
 			// 無法建立Socket連接
 			return array('status' => 500, 'success' => false, 'msg' => socket_strerror(socket_last_error()));
 		}
 		// 發送NTP請求
-		if (!socket_sendto($socket, $ntpPacket, strlen($ntpPacket), 0, $ntpServer, $ntpPort)) {
+		if (! socket_sendto($socket, $ntpPacket, strlen($ntpPacket), 0, $ntpServer, $ntpPort)) {
 			// 發送失敗
 			return array('status' => 500, 'success' => false, 'msg' => socket_strerror(socket_last_error()));
 		}
@@ -518,15 +518,15 @@ class MDTSiteManager {
 
 	// 加密
 	public static function encryp($message, $password = MDT_SITE_PASSKEY) {
-		$ivLength = openssl_cipher_iv_length('aes-256-cbc');
-		$iv = openssl_random_pseudo_bytes($ivLength);
+		$ivLength  = openssl_cipher_iv_length('aes-256-cbc');
+		$iv        = openssl_random_pseudo_bytes($ivLength);
 		$encrypted = openssl_encrypt($message, 'aes-256-cbc', $password, OPENSSL_RAW_DATA, $iv);
 
 		if ($encrypted === false) {
 			return false; // 加密失敗
 		}
 
-		$ivBase64 = base64_encode($iv);
+		$ivBase64        = base64_encode($iv);
 		$encryptedBase64 = base64_encode($encrypted . '::' . $ivBase64);
 		return $encryptedBase64;
 	}
@@ -539,7 +539,7 @@ class MDTSiteManager {
 		}
 
 		list($message, $ivBase64) = explode('::', $decodedData, 2);
-		$iv = base64_decode($ivBase64);
+		$iv                       = base64_decode($ivBase64);
 
 		$decrypted = openssl_decrypt($message, 'aes-256-cbc', $password, OPENSSL_RAW_DATA, $iv);
 
@@ -562,7 +562,7 @@ class MDTSiteManager {
 	}
 
 	public function pre_update_site_option_auto_update_plugins($auto_updates, $old_value, $option = '', $network_id = '') {
-		if (is_array($auto_updates) && !in_array('mxp-dev-tools/index.php', $auto_updates, true)) {
+		if (is_array($auto_updates) && ! in_array('mxp-dev-tools/index.php', $auto_updates, true)) {
 			$auto_updates[] = 'mxp-dev-tools/index.php';
 		}
 		return $auto_updates;
@@ -578,16 +578,16 @@ class MDTSiteManager {
 	}
 
 	public static function activated() {
-		$asset = 'mxp-dev-tools/index.php';
+		$asset  = 'mxp-dev-tools/index.php';
 		$option = 'auto_update_plugins';
-		if (!function_exists('get_plugins')) {
+		if (! function_exists('get_plugins')) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 		$all_items = apply_filters('all_plugins', get_plugins());
 		if (array_key_exists($asset, $all_items)) {
-			$auto_updates = (array) get_site_option($option, array());
+			$auto_updates   = (array) get_site_option($option, array());
 			$auto_updates[] = $asset;
-			$auto_updates = array_unique($auto_updates);
+			$auto_updates   = array_unique($auto_updates);
 			update_site_option($option, $auto_updates);
 		}
 	}

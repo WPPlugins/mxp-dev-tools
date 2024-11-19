@@ -4,8 +4,8 @@ Donate link: https://mxp.tw/jT
 Tags: Mxp.TW, Development, Snippets, Reset, Optimiztion
 Requires at least: 4.6
 Requires PHP: 5.6
-Tested up to: 6.6
-Stable tag: 3.2.7
+Tested up to: 6.7
+Stable tag: 3.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,19 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 可以透過網站的[聯絡我](https://www.mxp.tw/contact/)，跟我說！
 
 == Changelog ==
+
+= 3.3.3 =
+
+* 調整輸出的蜜罐欄位為短碼形式
+
+= 3.3.2 =
+
+* 新增過濾的 filter `mxp_dev_basic_auth_bypass_check` 處理如果不想透過 Basic Auth 驗證封鎖的前端頁面判斷功能
+
+= 3.3.1 =
+
+* 新增防範嘗試暴力註冊與登入的機器人方法
+* 新增可以打開基礎驗證的維護模式方法保護前端內容
 
 = 3.2.7 =
 

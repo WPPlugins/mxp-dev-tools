@@ -5,25 +5,25 @@
  * Description: 一介資男の常用外掛整理與常用開發功能整合外掛。
  * Requires at least: 4.6
  * Requires PHP: 5.6
- * Tested up to: 6.6
- * Stable tag: 3.2.7
- * Version: 3.2.7
+ * Tested up to: 6.7
+ * Stable tag: 3.3.3
+ * Version: 3.3.3
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
  */
 namespace MxpDevTools;
 
-if (!defined('WPINC')) {
+if (! defined('WPINC')) {
 	die;
 }
 
 // 分割檔案大小的數量
-if (!defined('MDT_PACK_LARGE_SPLIT_NUM')) {
+if (! defined('MDT_PACK_LARGE_SPLIT_NUM')) {
 	define('MDT_PACK_LARGE_SPLIT_NUM', 200);
 }
 // 暫存資料夾要放 /tmp 還是上傳目錄？預設 /tmp
-if (!defined('MDT_TMP_DIR')) {
+if (! defined('MDT_TMP_DIR')) {
 	define('MDT_TMP_DIR', 'TMP');
 }
 
@@ -38,11 +38,11 @@ class MxpDevTools {
 	use DatabaseOptimize;
 	use SearchReplace;
 	use Utility;
-	static $VERSION = '3.2.7';
+	static $VERSION                   = '3.3.3';
 	private $themeforest_api_base_url = 'https://api.envato.com/v3';
-	protected static $instance = null;
-	public $plugin_slug = 'mxp_wp_dev_tools';
-	private $installed_plugins = null;
+	protected static $instance        = null;
+	public $plugin_slug               = 'mxp_wp_dev_tools';
+	private $installed_plugins        = null;
 	private function __construct() {
 		$this->init();
 	}
@@ -86,7 +86,7 @@ class MxpDevTools {
 	}
 
 	public static function get_instance() {
-		if (!isset(self::$instance) && is_super_admin()) {
+		if (! isset(self::$instance) && is_super_admin()) {
 			self::$instance = new self;
 		}
 		return self::$instance;
@@ -134,7 +134,7 @@ class MxpDevTools {
 			$plugins_list->display();
 			wp_localize_script($this->plugin_slug . '-plugins-list', 'Mxp_AJAX', array(
 				'ajaxurl' => admin_url('admin-ajax.php'),
-				'nonce' => wp_create_nonce('mxp-ajax-nonce-for-plugin-list'),
+				'nonce'   => wp_create_nonce('mxp-ajax-nonce-for-plugin-list'),
 			));
 
 			wp_enqueue_script($this->plugin_slug . '-plugins-list');
@@ -145,10 +145,10 @@ class MxpDevTools {
 		add_filter('install_plugins_table_api_args_mxp-plugins', function ($args) {
 			global $paged;
 			return [
-				'page' => $paged,
+				'page'     => $paged,
 				'per_page' => 100,
-				'locale' => get_user_locale(),
-				'author' => 'mxp',
+				'locale'   => get_user_locale(),
+				'author'   => 'mxp',
 			];
 		});
 		add_filter('install_plugins_nonmenu_tabs', function ($tabs) {
@@ -165,12 +165,12 @@ class MxpDevTools {
 
 			wp_localize_script($this->plugin_slug . '-dashboard', 'Mxp_AJAX_dashboard', array(
 				'ajaxurl' => admin_url('admin-ajax.php'),
-				'nonce' => wp_create_nonce('mxp-ajax-nonce-for-recently_mod_files'),
+				'nonce'   => wp_create_nonce('mxp-ajax-nonce-for-recently_mod_files'),
 			));
 			wp_enqueue_script($this->plugin_slug . '-dashboard');
 
 			$day_from = date('Y/m/d', strtotime("-1 days"));
-			$day_to = date('Y/m/d', time());
+			$day_to   = date('Y/m/d', time());
 			if (isset($_GET['day_from']) && $_GET['day_from'] != '') {
 				$day_from = sanitize_text_field($_GET['day_from']);
 			}
@@ -181,7 +181,7 @@ class MxpDevTools {
 			$raw_data = $this->get_recently_mod_files($day_from, $day_to);
 			foreach ($raw_data as $type => $rows) {
 				if (count($rows) > 0) {
-					$mod_rows = array();
+					$mod_rows  = array();
 					$type_name = '';
 					switch ($type) {
 					case 'dot_files':
@@ -217,11 +217,11 @@ class MxpDevTools {
 						return $item1['mod_time'] > $item2['mod_time'] ? -1 : 1;
 					});
 					foreach ($rows as $key => $row) {
-						$full_path = $row['full_path'];
+						$full_path     = $row['full_path'];
 						$relative_path = explode(DIRECTORY_SEPARATOR, $row['relative_path']);
 						if (count($relative_path) > 1) {
 							$relative_path[0] = '<strong><font color="orange">' . $relative_path[0] . '</font></strong>';
-							$relative_path = implode(DIRECTORY_SEPARATOR, $relative_path);
+							$relative_path    = implode(DIRECTORY_SEPARATOR, $relative_path);
 						} else {
 							$relative_path = $relative_path[0];
 						}
@@ -235,12 +235,12 @@ class MxpDevTools {
 						}
 						$mxp_download_action_link = admin_url('admin-ajax.php?action=mxp_current_plugin_download&path=' . base64_encode($full_path) . '&type=file&context=recently_mod_file');
 						$mxp_download_action_link = add_query_arg('_wpnonce', wp_create_nonce('mxp-download-current-plugins-' . base64_encode($full_path)), $mxp_download_action_link);
-						$download_link = '<a target="_blank" href="' . esc_url($mxp_download_action_link) . '" class="mxp_plugin_download_link" class="button">下載</a>';
-						$mod_rows[] = array(
-							'路徑' => $relative_path,
+						$download_link            = '<a target="_blank" href="' . esc_url($mxp_download_action_link) . '" class="mxp_plugin_download_link" class="button">下載</a>';
+						$mod_rows[]               = array(
+							'路徑'   => $relative_path,
 							'檔案名稱' => $name,
 							'修改日期' => $mod_time,
-							'操作' => $download_link,
+							'操作'   => $download_link,
 						);
 					}
 					echo $this->build_table($mod_rows);
@@ -254,14 +254,14 @@ class MxpDevTools {
 		$this->page_wraper('WordPress 資料庫最佳化相關功能', function () {
 			wp_localize_script($this->plugin_slug . '-db-optimize', 'MXP', array(
 				'ajaxurl' => admin_url('admin-ajax.php'),
-				'nonce' => wp_create_nonce('mxp-ajax-nonce-for-db-optimize'),
+				'nonce'   => wp_create_nonce('mxp-ajax-nonce-for-db-optimize'),
 			));
 			wp_enqueue_script($this->plugin_slug . '-db-optimize');
 			global $wpdb;
 			$big_options = $wpdb->get_results("SELECT option_name AS `Option Name`, LENGTH(option_value) AS `Size` FROM {$wpdb->options} WHERE autoload='yes' ORDER BY length(option_value) DESC LIMIT 25", ARRAY_A);
 			foreach ($big_options as $key => $option) {
-				$option['Size'] = round($option['Size'] / 1024, 2) . ' KB';
-				$option['操作'] = '<button type="button" class="autoload_off_btn button button-secondary" data-option_name="' . esc_attr($option['Option Name']) . '">取消 Autoload</button>';
+				$option['Size']    = round($option['Size'] / 1024, 2) . ' KB';
+				$option['操作']  = '<button type="button" class="autoload_off_btn button button-secondary" data-option_name="' . esc_attr($option['Option Name']) . '">取消 Autoload</button>';
 				$big_options[$key] = $option;
 			}
 			echo '<h3>資料庫排名前 25 筆耗資源紀錄</h3>';
@@ -278,7 +278,7 @@ class MxpDevTools {
 			echo '<div id="go_clean_usermeta_result"></div></br>';
 			echo '<h3>清除孤立的 Post/Comment Meta 資料</h3>';
 			echo '<p>不論是手動刪除或是外掛刪除內容，可能沒連帶刪除的 Meta 關聯資料，堆積在資料庫裡變成垃圾。</p>';
-			$orphan_postmeta_count = $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->postmeta} pm LEFT JOIN {$wpdb->posts} wp ON wp.ID = pm.post_id WHERE wp.ID IS NULL");
+			$orphan_postmeta_count    = $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->postmeta} pm LEFT JOIN {$wpdb->posts} wp ON wp.ID = pm.post_id WHERE wp.ID IS NULL");
 			$orphan_commentmeta_count = $wpdb->get_var("SELECT COUNT(*) as row_count FROM {$wpdb->commentmeta} WHERE comment_id NOT IN (SELECT comment_id FROM {$wpdb->comments})");
 			echo '<p><button id="go_clean_orphan_postmeta" type="button" class="button button-primary">清除 ' . $orphan_postmeta_count . ' 筆 Post 孤立資料</button></p>';
 			echo '<p><button id="go_clean_orphan_commentmeta" type="button" class="button button-primary">清除 ' . $orphan_commentmeta_count . ' 筆 Comment 孤立資料</button></p>';
@@ -305,14 +305,14 @@ class MxpDevTools {
 		$this->page_wraper('資料庫關鍵字取代', function () {
 			global $wpdb;
 			echo '當前資料庫:';
-			$dbs = $wpdb->get_results("SHOW DATABASES", ARRAY_A);
+			$dbs        = $wpdb->get_results("SHOW DATABASES", ARRAY_A);
 			$current_db = $wpdb->dbname;
 			if (isset($_GET['dbname']) && $_GET['dbname'] != '') {
 				$current_db = sanitize_text_field($_GET['dbname']);
 			}
 			wp_localize_script($this->plugin_slug . '-db-search-replace', 'MXP', array(
 				'ajaxurl' => admin_url('admin-ajax.php'),
-				'nonce' => wp_create_nonce('mxp-ajax-nonce-for-db-search-replace-' . $current_db),
+				'nonce'   => wp_create_nonce('mxp-ajax-nonce-for-db-search-replace-' . $current_db),
 			));
 			wp_enqueue_script($this->plugin_slug . '-db-search-replace');
 			echo '<select id="select_dbname">';
@@ -325,13 +325,13 @@ class MxpDevTools {
 					}
 				}
 			}
-			if (!$check_db_exists) {
+			if (! $check_db_exists) {
 				$current_db = $wpdb->dbname;
 			}
 			echo '</select></br>';
 			$tables = $wpdb->get_results("SHOW FULL TABLES FROM `{$current_db}`", ARRAY_A);
 			echo '1. 選擇要取代內文的資料表:</br>';
-			$tables_arr = array();
+			$tables_arr   = array();
 			$tables_arr[] = array('勾選' => '<input type="checkbox" id="check_all" class="check_all" name="check_all" value="ALL">', '資料表' => '全部資料表', '操作結果' => '');
 			echo '<fieldset>';
 			foreach ($tables as $key => $table) {
@@ -374,20 +374,20 @@ class MxpDevTools {
 	public function dbopmethods_page_cb() {
 		$this->page_wraper('資料庫檢視與匯出', function () {
 			global $wpdb;
-			$table = $wpdb->options;
-			$column = 'option_name';
-			$key_column = 'option_id';
+			$table        = $wpdb->options;
+			$column       = 'option_name';
+			$key_column   = 'option_id';
 			$value_column = 'option_value';
 
 			if (is_multisite()) {
-				$table = $wpdb->sitemeta;
-				$column = 'meta_key';
-				$key_column = 'meta_id';
+				$table        = $wpdb->sitemeta;
+				$column       = 'meta_key';
+				$key_column   = 'meta_id';
 				$value_column = 'meta_value';
 			}
-			$option_prefix = 'mxp_dev_zipfile_';
+			$option_prefix      = 'mxp_dev_zipfile_';
 			$step_0_option_name = 'mxp_dev_packfile_step0';
-			$key = $option_prefix . '%';
+			$key                = $option_prefix . '%';
 
 			$sql = '
             SELECT COUNT(*)
@@ -395,18 +395,18 @@ class MxpDevTools {
             WHERE ' . $column . ' LIKE %s
             ORDER BY ' . $key_column . ' ASC
             ';
-			$total_batch_count = $wpdb->get_var($wpdb->prepare($sql, $key));
+			$total_batch_count       = $wpdb->get_var($wpdb->prepare($sql, $key));
 			$mysqldump_option_prefix = 'mxp_dev_mysqldump_file_';
-			$key = $mysqldump_option_prefix . '%';
-			$sql = '
+			$key                     = $mysqldump_option_prefix . '%';
+			$sql                     = '
             SELECT *
             FROM ' . $table . '
             WHERE ' . $column . ' LIKE %s
             ORDER BY ' . $key_column . ' ASC
             ';
 			$total_mysqldump_count = $wpdb->get_results($wpdb->prepare($sql, $key), ARRAY_A);
-			$key = $step_0_option_name . '%';
-			$sql = '
+			$key                   = $step_0_option_name . '%';
+			$sql                   = '
             SELECT COUNT(*)
             FROM ' . $table . '
             WHERE ' . $column . ' LIKE %s
@@ -415,10 +415,10 @@ class MxpDevTools {
 			$total_packing_count = $wpdb->get_var($wpdb->prepare($sql, $key));
 
 			wp_localize_script($this->plugin_slug . '-db-optimize', 'MXP', array(
-				'ajaxurl' => admin_url('admin-ajax.php'),
-				'nonce' => wp_create_nonce('mxp-ajax-nonce-for-db-optimize'),
+				'ajaxurl'            => admin_url('admin-ajax.php'),
+				'nonce'              => wp_create_nonce('mxp-ajax-nonce-for-db-optimize'),
 				'background_process' => $total_packing_count,
-				'mysqldump_process' => $total_mysqldump_count,
+				'mysqldump_process'  => $total_mysqldump_count,
 			));
 			wp_enqueue_script($this->plugin_slug . '-db-optimize');
 			$dump_db = array();
@@ -426,34 +426,34 @@ class MxpDevTools {
 				$total_mysqldump_ops = get_site_option($mydump[$column], '');
 				if ($total_mysqldump_ops != '') {
 					$db = $total_mysqldump_ops['db'];
-					if (!isset($dump_db[$db])) {
+					if (! isset($dump_db[$db])) {
 						$dump_db[$db] = array();
 					}
-					$dump_db[$db]['status'] = $total_mysqldump_ops['status'];
+					$dump_db[$db]['status']   = $total_mysqldump_ops['status'];
 					$dump_db[$db]['filename'] = $total_mysqldump_ops['filename'];
 					$dump_db[$db]['filepath'] = $total_mysqldump_ops['filepath'];
 				}
 			}
 			if (isset($_GET['database']) && $_GET['database'] != '') {
 				$database_name = sanitize_text_field($_GET['database']);
-				$tbs = $wpdb->get_results(
+				$tbs           = $wpdb->get_results(
 					$wpdb->prepare("SELECT TABLE_NAME AS Table_Name, ENGINE AS Engine, TABLE_TYPE AS Table_Type, TABLE_ROWS AS Table_Rows, CREATE_TIME AS Create_Time, TABLE_COLLATION AS Collation, TABLE_COMMENT AS Comment FROM information_schema.TABLES WHERE TABLE_SCHEMA = %s", $database_name), ARRAY_A);
-				$wp_tbs = array_values($wpdb->tables());
+				$wp_tbs        = array_values($wpdb->tables());
 				$dropdown_list = array('全部資料表' => '');
 				foreach ($tbs as $key => $tabls_info) {
-					$sql_dump_link = admin_url('admin-ajax.php?action=mxp_ajax_mysqldump&database=' . $database_name . '&table=' . $tbs[$key]['Table_Name']);
-					$sql_dump_link = add_query_arg('_wpnonce', wp_create_nonce('mxp-mysqldump-' . $database_name . '-' . $tbs[$key]['Table_Name']), $sql_dump_link);
-					$download_link = '<a target="_blank" href="' . esc_url($sql_dump_link) . '" class="mxp_mysqldump_link button">匯出</a>';
-					$tbs[$key]['操作'] = $download_link;
+					$sql_dump_link                           = admin_url('admin-ajax.php?action=mxp_ajax_mysqldump&database=' . $database_name . '&table=' . $tbs[$key]['Table_Name']);
+					$sql_dump_link                           = add_query_arg('_wpnonce', wp_create_nonce('mxp-mysqldump-' . $database_name . '-' . $tbs[$key]['Table_Name']), $sql_dump_link);
+					$download_link                           = '<a target="_blank" href="' . esc_url($sql_dump_link) . '" class="mxp_mysqldump_link button">匯出</a>';
+					$tbs[$key]['操作']                     = $download_link;
 					$dropdown_list[$tbs[$key]['Table_Name']] = $sql_dump_link;
 					if (in_array($tbs[$key]['Table_Name'], $wp_tbs)) {
 						$tbs[$key]['Table_Name'] = '<strong><font color="blue">' . $tbs[$key]['Table_Name'] . '</font></strong>';
 					}
 				}
-				$sql_dump_link = admin_url('admin-ajax.php?action=mxp_ajax_mysqldump&database=' . $database_name . '&table=ALL');
-				$sql_dump_link = add_query_arg('_wpnonce', wp_create_nonce('mxp-mysqldump-' . $database_name . '-ALL'), $sql_dump_link);
+				$sql_dump_link                    = admin_url('admin-ajax.php?action=mxp_ajax_mysqldump&database=' . $database_name . '&table=ALL');
+				$sql_dump_link                    = add_query_arg('_wpnonce', wp_create_nonce('mxp-mysqldump-' . $database_name . '-ALL'), $sql_dump_link);
 				$dropdown_list['全部資料表'] = $sql_dump_link;
-				$table = $this->build_table($tbs);
+				$table                            = $this->build_table($tbs);
 				echo '<a href="' . admin_url("admin.php?page=mxp-db-op-methods") . '">回上一頁</a></br><hr></br>';
 				echo '<select id="mxp_dump_select">';
 				foreach ($dropdown_list as $table_name => $link) {
@@ -464,9 +464,9 @@ class MxpDevTools {
 				echo '<script>jQuery("#mxp_dump_btn").click(function(){window.open(jQuery("#mxp_dump_select").val(), "_blank").focus();});</script>';
 				echo $table;
 			} else {
-				$dbs = $wpdb->get_results("SHOW DATABASES;", ARRAY_A);
+				$dbs       = $wpdb->get_results("SHOW DATABASES;", ARRAY_A);
 				$colls_set = array();
-				$colls = $wpdb->get_results("SHOW COLLATION", ARRAY_A);
+				$colls     = $wpdb->get_results("SHOW COLLATION", ARRAY_A);
 				foreach ($colls as $colls_index => $row) {
 					if ($row["Default"]) {
 						$colls_set[$row["Charset"]][-1] = $row["Collation"];
@@ -485,7 +485,7 @@ class MxpDevTools {
 						$collection = $wpdb->get_results(
 							"SHOW CREATE DATABASE {$database_name}"
 							, ARRAY_A);
-						$col = '';
+						$col        = '';
 						$collection = $collection[0]['Create Database'];
 						if (preg_match('~ COLLATE ([^ ]+)~', $collection, $match)) {
 							$col = $match[1];
@@ -506,31 +506,31 @@ class MxpDevTools {
 					}
 				}
 				$db_server_info = $wpdb->get_results("SHOW VARIABLES like '%version%'", ARRAY_A);
-				$table = $this->build_table($filter_dbs);
-				$table2 = $this->build_table($db_server_info);
+				$table          = $this->build_table($filter_dbs);
+				$table2         = $this->build_table($db_server_info);
 				echo $table;
 				echo '</br>';
 				echo $table2;
 				echo '</br>';
-				$wp_content_dir = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR . '/' . 'index.php');
-				$wp_content_upload_dir = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR . '/uploads/');
-				$wp_mu_plugins_dir = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR . '/mu-plugins/index.php');
-				$mxp_download_wp_content_with_uploads = admin_url('admin-ajax.php?action=mxp_current_plugin_download&path=' . base64_encode($wp_content_dir) . '&type=folder&context=wp-content');
-				$mxp_download_wp_content_with_uploads = add_query_arg('_wpnonce', wp_create_nonce('mxp-download-current-plugins-' . base64_encode($wp_content_dir)), $mxp_download_wp_content_with_uploads);
+				$wp_content_dir                          = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR . '/' . 'index.php');
+				$wp_content_upload_dir                   = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR . '/uploads/');
+				$wp_mu_plugins_dir                       = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR . '/mu-plugins/index.php');
+				$mxp_download_wp_content_with_uploads    = admin_url('admin-ajax.php?action=mxp_current_plugin_download&path=' . base64_encode($wp_content_dir) . '&type=folder&context=wp-content');
+				$mxp_download_wp_content_with_uploads    = add_query_arg('_wpnonce', wp_create_nonce('mxp-download-current-plugins-' . base64_encode($wp_content_dir)), $mxp_download_wp_content_with_uploads);
 				$mxp_download_wp_content_without_uploads = admin_url('admin-ajax.php?action=mxp_current_plugin_download&path=' . base64_encode($wp_content_dir) . '&type=folder&context=wp-content&exclude_path=' . base64_encode($wp_content_upload_dir));
 				$mxp_download_wp_content_without_uploads = add_query_arg('_wpnonce', wp_create_nonce('mxp-download-current-plugins-' . base64_encode($wp_content_dir)), $mxp_download_wp_content_without_uploads);
 
 				$mxp_download_mu_plugins = admin_url('admin-ajax.php?action=mxp_current_plugin_download&path=' . base64_encode($wp_mu_plugins_dir) . '&type=folder&context=mu-plugins');
 				$mxp_download_mu_plugins = add_query_arg('_wpnonce', wp_create_nonce('mxp-download-current-plugins-' . base64_encode($wp_mu_plugins_dir)), $mxp_download_mu_plugins);
-				$check_mu_plugins = '';
-				$mu_plugins_dir = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR . '/mu-plugins/');
-				if (!file_exists($mu_plugins_dir)) {
-					$check_mu_plugins = 'disabled';
+				$check_mu_plugins        = '';
+				$mu_plugins_dir          = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR . '/mu-plugins/');
+				if (! file_exists($mu_plugins_dir)) {
+					$check_mu_plugins        = 'disabled';
 					$mxp_download_mu_plugins = '#';
 				}
-				$abspath = str_replace('/', DIRECTORY_SEPARATOR, ABSPATH);
+				$abspath            = str_replace('/', DIRECTORY_SEPARATOR, ABSPATH);
 				$wp_config_dir_path = $abspath . 'wp-config.php';
-				if (!file_exists($wp_config_dir_path)) {
+				if (! file_exists($wp_config_dir_path)) {
 					$file = $this->get_filename_dir_path('wp-config.php');
 					if (count($file) > 0) {
 						$wp_config_dir_path = $file[0];
@@ -565,12 +565,12 @@ class MxpDevTools {
 		$this->page_wraper('查看網站各項設定（WP: ' . $wp_version . ' / User ID: ' . get_current_user_id() . '）', function () {
 			echo '<h2>網路資訊</h2></br>';
 			$response = wp_remote_get('https://undo.im/json?v=' . self::$VERSION . '&from=' . get_site_url(), array('sslverify' => false, 'timeout' => 5));
-			if (!is_wp_error($response)) {
+			if (! is_wp_error($response)) {
 				if (200 == wp_remote_retrieve_response_code($response)) {
 					$body = json_decode(wp_remote_retrieve_body($response), true);
 					$ipv4 = '';
 					$ipv6 = '';
-					$ip = explode('.', $body['IP']);
+					$ip   = explode('.', $body['IP']);
 					// 找不到 IPv6 的話會噴一個警告，設定這個處理捕捉警告，就不會這麼難看惹 Ref: https://stackoverflow.com/questions/1241728/can-i-try-catch-a-warning
 					set_error_handler(function ($errno, $errstr, $errfile, $errline) {
 						// error was suppressed with the @-operator
@@ -599,7 +599,7 @@ class MxpDevTools {
 						if (function_exists('fsockopen') && 'NONE' === $ipv6 && function_exists('stream_socket_get_name')) {
 							try {
 								$fp = fsockopen('tcp://[2606:4700:4700::1111]', 53, $errno, $errstr, 5);
-								if (!$fp) {
+								if (! $fp) {
 									$ipv6 = "fsockopen get IPv6 error: $errstr ($errno)";
 								} else {
 									$local_endpoint = stream_socket_get_name($fp, false); // 拿到本機請求的 socket 資源
@@ -630,11 +630,11 @@ class MxpDevTools {
 						if (function_exists('fsockopen') && 'NONE' === $ipv4 && function_exists('stream_socket_get_name')) {
 							try {
 								$fp = fsockopen('tcp://8.8.8.8', 53, $errno, $errstr, 5);
-								if (!$fp) {
+								if (! $fp) {
 									$ipv4 = "fsockopen get IPv4 error: $errstr ($errno)";
 								} else {
 									$local_endpoint = stream_socket_get_name($fp, false); // 拿到本機請求的 socket 資源
-									$ipv4 = current(explode(':', $local_endpoint));
+									$ipv4           = current(explode(':', $local_endpoint));
 									fclose($fp);
 								}
 							} catch (\Exception $ex) {
@@ -643,12 +643,12 @@ class MxpDevTools {
 						}
 					}
 					restore_error_handler();
-					$UA = isset($body['UA']) ? $body['UA'] : '';
-					$asn = isset($body['CF']['asn']) ? $body['CF']['asn'] : '';
+					$UA             = isset($body['UA']) ? $body['UA'] : '';
+					$asn            = isset($body['CF']['asn']) ? $body['CF']['asn'] : '';
 					$asOrganization = isset($body['CF']['asOrganization']) ? $body['CF']['asOrganization'] : '';
-					$country = isset($body['CF']['country']) ? $body['CF']['country'] : '';
-					$city = isset($body['CF']['city']) ? $body['CF']['city'] : '';
-					$timezone = isset($body['CF']['timezone']) ? $body['CF']['timezone'] : '';
+					$country        = isset($body['CF']['country']) ? $body['CF']['country'] : '';
+					$city           = isset($body['CF']['city']) ? $body['CF']['city'] : '';
+					$timezone       = isset($body['CF']['timezone']) ? $body['CF']['timezone'] : '';
 					// $headers = wp_remote_retrieve_headers( $response );
 					$html = '<table><thead><tr><th colspan="2">當前主機資源</th></tr></thead><tbody>';
 					$html .= '<tr><td><strong>IPv4</strong></td><td>' . $ipv4 . "</td></tr>";
@@ -670,14 +670,14 @@ class MxpDevTools {
 				echo "請求異常: " . $error_message . "<br>" . PHP_EOL;
 			}
 			echo '<hr></br>';
-			$wp_config = '';
+			$wp_config          = '';
 			$wp_config_dir_path = '';
-			$file = $this->get_filename_dir_path('wp-config.php');
+			$file               = $this->get_filename_dir_path('wp-config.php');
 			if (count($file) > 0) {
-				$wp_config = file_get_contents($file[0]);
+				$wp_config          = file_get_contents($file[0]);
 				$wp_config_dir_path = $file[0];
 			} else {
-				$wp_config = file_get_contents(ABSPATH . 'wp-config.php');
+				$wp_config          = file_get_contents(ABSPATH . 'wp-config.php');
 				$wp_config_dir_path = ABSPATH . 'wp-config.php';
 			}
 			echo 'wp-config.php 路徑：<strong>' . $wp_config_dir_path . '</strong></br>';
@@ -706,9 +706,9 @@ class MxpDevTools {
 		$this->page_wraper('查看主機 PHP 設定', function () {
 			ob_start();
 			phpinfo();
-			$info_arr = array();
+			$info_arr   = array();
 			$info_lines = explode("\n", strip_tags(ob_get_clean(), "<tr><td><h2>"));
-			$cat = "General";
+			$cat        = "General";
 			foreach ($info_lines as $line) {
 				// new cat?
 				preg_match("~<h2>(.*)</h2>~", $line, $title) ? $cat = $title[1] : null;
@@ -733,12 +733,12 @@ class MxpDevTools {
 				} else {
 					$child_theme = '無';
 				}
-				$path = str_replace('/', DIRECTORY_SEPARATOR, $theme_info->get_stylesheet_directory() . '/style.css');
-				$type = 'folder';
-				$context = 'themes';
+				$path                     = str_replace('/', DIRECTORY_SEPARATOR, $theme_info->get_stylesheet_directory() . '/style.css');
+				$type                     = 'folder';
+				$context                  = 'themes';
 				$mxp_download_action_link = admin_url('admin-ajax.php?action=mxp_current_plugin_download&path=' . base64_encode($path) . '&type=' . $type . '&context=' . $context);
 				$mxp_download_action_link = add_query_arg('_wpnonce', wp_create_nonce('mxp-download-current-plugins-' . base64_encode($path)), $mxp_download_action_link);
-				$download_link = '<a class="button" target="_blank" href="' . esc_url($mxp_download_action_link) . '" class="mxp_plugin_download_link">打包主題</a>';
+				$download_link            = '<a class="button" target="_blank" href="' . esc_url($mxp_download_action_link) . '" class="mxp_plugin_download_link">打包主題</a>';
 				// echo "<li>" . $child_theme . " " . $theme_info->display('Name') . "(" . $theme_info->display('Version') . ") ->" . $theme_info->display('Status') . " By " . $theme_info->display('Author') . " | " . $download_link . "</li>";
 				$themes_arr[] = array('名稱' => $theme_info->display('Name'), '上層主題' => $child_theme, '作者' => $theme_info->display('Author'), '操作' => $download_link);
 			}
@@ -746,19 +746,19 @@ class MxpDevTools {
 		});
 	}
 	public function searchplugin_page_cb() {
-		if (!function_exists('get_plugins')) {
+		if (! function_exists('get_plugins')) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 
 		$all_plugins = get_plugins();
-		$slugs = array();
+		$slugs       = array();
 		foreach ($all_plugins as $key => $info) {
-			$slug = explode('/', $key);
+			$slug    = explode('/', $key);
 			$slugs[] = $slug[0];
 		}
 		wp_localize_script($this->plugin_slug . '-search-plugins', 'MXP', array(
-			'ajaxurl' => admin_url('admin-ajax.php'),
-			'nonce' => wp_create_nonce('mxp-ajax-nonce-for-search-plugins'),
+			'ajaxurl'         => admin_url('admin-ajax.php'),
+			'nonce'           => wp_create_nonce('mxp-ajax-nonce-for-search-plugins'),
 			'install_plugins' => $slugs,
 		));
 
@@ -769,7 +769,7 @@ class MxpDevTools {
 	public function listauthorplugin_page_cb() {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-plugin-install-list-table.php';
 		$transient = 'mxp-plugins';
-		$cached = get_transient($transient);
+		$cached    = get_transient($transient);
 		if (false !== $cached) {
 			echo $cached;
 			return;
@@ -786,7 +786,7 @@ class MxpDevTools {
 
 	public function changepostowner_page_cb() {
 		$this->page_wraper('修改全站內容權限', function () {
-			$ps = get_post_types(array('exclude_from_search' => false), 'names', 'or');
+			$ps     = get_post_types(array('exclude_from_search' => false), 'names', 'or');
 			$select = '<p>選擇內容類型： <select name="mxp_dev_post_type"><option value="">All</option>';
 			foreach ($ps as $key => $value) {
 				$select .= '<option value="' . $value . '">' . $value . '</option>';
@@ -796,7 +796,7 @@ class MxpDevTools {
 		});
 		if (isset($_POST['nonce']) && wp_verify_nonce($_POST['nonce'], 'mxp-dev-change-owner-page') && isset($_POST['mxp_dev_post_author'])) {
 			global $wpdb;
-			$uid = 1;
+			$uid  = 1;
 			$type = empty($_POST['mxp_dev_post_type']) ? "" : $_POST['mxp_dev_post_type'];
 			if (is_numeric($_POST['mxp_dev_post_author'])) {
 				$uid = $_POST['mxp_dev_post_author'];
@@ -807,7 +807,7 @@ class MxpDevTools {
 				$wpdb->query($wpdb->prepare("UPDATE {$wpdb->prefix}posts SET post_author = %s WHERE post_type = %s", $uid, $type));
 			}
 			echo "<p>更新成功！</p>";
-		} else if (!empty($_POST)) {
+		} else if (! empty($_POST)) {
 			echo "<p>錯誤的操作！</p>";
 		}
 	}
@@ -820,23 +820,23 @@ class MxpDevTools {
 	}
 
 	public function pre_update_site_option_auto_update_plugins($auto_updates, $old_value, $option = '', $network_id = '') {
-		if (is_array($auto_updates) && !in_array('mxp-dev-tools/index.php', $auto_updates, true)) {
+		if (is_array($auto_updates) && ! in_array('mxp-dev-tools/index.php', $auto_updates, true)) {
 			$auto_updates[] = 'mxp-dev-tools/index.php';
 		}
 		return $auto_updates;
 	}
 
 	public static function activated() {
-		$asset = 'mxp-dev-tools/index.php';
+		$asset  = 'mxp-dev-tools/index.php';
 		$option = 'auto_update_plugins';
-		if (!function_exists('get_plugins')) {
+		if (! function_exists('get_plugins')) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 		$all_items = apply_filters('all_plugins', get_plugins());
 		if (array_key_exists($asset, $all_items)) {
-			$auto_updates = (array) get_site_option($option, array());
+			$auto_updates   = (array) get_site_option($option, array());
 			$auto_updates[] = $asset;
-			$auto_updates = array_unique($auto_updates);
+			$auto_updates   = array_unique($auto_updates);
 			update_site_option($option, $auto_updates);
 		}
 	}
