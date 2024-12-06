@@ -6,8 +6,8 @@
  * Requires at least: 4.6
  * Requires PHP: 5.6
  * Tested up to: 6.7
- * Stable tag: 3.3.3
- * Version: 3.3.3
+ * Stable tag: 3.3.4
+ * Version: 3.3.4
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -203,6 +203,15 @@ if (! defined("MDT_BASIC_AUTH_PASSWORD")) {
 if (! defined("MDT_BASIC_AUTH_ERROR_DISPLAY_TEXT")) {
 	define('MDT_BASIC_AUTH_ERROR_DISPLAY_TEXT', 'Authorization Required. 需要授權才能查看內容。');
 }
+// Basic Authentication 登入功能暫時關閉的 GET param 參數鍵值名
+if (! defined("MDT_BASIC_AUTH_BYPASS_KEY")) {
+	define('MDT_BASIC_AUTH_BYPASS_KEY', 'passkey');
+}
+// Basic Authentication 登入功能暫時關閉的時間預設一個月
+if (! defined("MDT_BASIC_AUTH_BYPASS_IN_SECONDS")) {
+	define('MDT_BASIC_AUTH_BYPASS_IN_SECONDS', MONTH_IN_SECONDS);
+}
+
 class MDTSnippets {
 	public function __construct() {
 		// 註冊程式碼片段的勾點
@@ -412,6 +421,7 @@ class MDTSnippets {
 		if (MDT_ENABLE_FRONTEND_BASIC_AUTH_PROTECT) {
 			add_action('template_redirect', array($this, 'basic_auth_protect'));
 		}
+		add_filter('mxp_dev_basic_auth_bypass_check', array($this, 'mxp_dev_basic_auth_bypass_filter'));
 	}
 
 	public function basic_auth_protect() {
@@ -428,6 +438,16 @@ class MDTSnippets {
 				exit;
 			}
 		}
+	}
+
+	public function mxp_dev_basic_auth_bypass_filter($return) {
+		if (isset($_GET[MDT_BASIC_AUTH_BYPASS_KEY])) {
+			setcookie(MDT_BASIC_AUTH_BYPASS_KEY, true, time() + intval(MDT_BASIC_AUTH_BYPASS_IN_SECONDS), '/');
+		}
+		if (isset($_COOKIE[MDT_BASIC_AUTH_BYPASS_KEY]) || isset($_GET[MDT_BASIC_AUTH_BYPASS_KEY])) {
+			return false;
+		}
+		return $return;
 	}
 
 	public function add_honeypot_fields_to_form() {
