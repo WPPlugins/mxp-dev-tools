@@ -5,9 +5,9 @@
  * Description: 隱藏後台登入位置工具。啟用即更改預設登入網址為 /admin-staff/
  * Requires at least: 4.6
  * Requires PHP: 5.6
- * Tested up to: 6.7
- * Stable tag: 3.3.4
- * Version: 3.3.4
+ * Tested up to: 6.8
+ * Stable tag: 3.3.5
+ * Version: 3.3.5
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -15,15 +15,15 @@
 namespace MxpDevTools;
 
 // Exit if accessed directly
-if (! defined('ABSPATH')) {
+if (!defined('ABSPATH')) {
 	exit;
 }
 
-if (! defined('MDT_LOGIN_PATH')) {
+if (!defined('MDT_LOGIN_PATH')) {
 	define('MDT_LOGIN_PATH', 'admin-staff');
 }
 
-if (! defined('MDT_LOGIN_PATH_DISPLAY')) {
+if (!defined('MDT_LOGIN_PATH_DISPLAY')) {
 	define('MDT_LOGIN_PATH_DISPLAY', true);
 }
 
@@ -73,10 +73,10 @@ class MDTHideLoginPage {
 
 	public function plugin_display_none() {
 		global $wp_list_table;
-		$h         = array('mxp-dev-tools/mxp-login-path.php');
+		$h = array('mxp-dev-tools/mxp-login-path.php');
 		$myplugins = $wp_list_table->items;
 		foreach ($myplugins as $key => $val) {
-			if (in_array($key, $h) && ! MDT_LOGIN_PATH_DISPLAY) {
+			if (in_array($key, $h) && !MDT_LOGIN_PATH_DISPLAY) {
 				unset($wp_list_table->items[$key]);
 			}
 		}
@@ -97,7 +97,7 @@ class MDTHideLoginPage {
 	}
 
 	public function pre_update_site_option_auto_update_plugins($auto_updates, $old_value, $option = '', $network_id = '') {
-		if (is_array($auto_updates) && ! in_array('mxp-dev-tools/index.php', $auto_updates, true)) {
+		if (is_array($auto_updates) && !in_array('mxp-dev-tools/index.php', $auto_updates, true)) {
 			$auto_updates[] = 'mxp-dev-tools/index.php';
 		}
 		return $auto_updates;
@@ -110,7 +110,7 @@ class MDTHideLoginPage {
 
 		$denied_slugs = array('wp-login', 'login', 'wp-activate', 'wp-register');
 
-		if (! is_multisite()) {
+		if (!is_multisite()) {
 			$denied_slugs[] = 'wp-signup';
 		}
 
@@ -118,10 +118,10 @@ class MDTHideLoginPage {
 
 		$is_wp_login = preg_match('#^\/(' . $denied_slugs_to_regex . ')(\.php)?$#i', untrailingslashit($request['path']));
 
-		if ($is_wp_login && ! is_admin()) {
+		if ($is_wp_login && !is_admin()) {
 			$this->wp_login_php = true;
-			$pagenow            = 'index.php';
-		} elseif ((untrailingslashit($request['path']) === home_url(MDT_LOGIN_PATH, 'relative')) || (! get_option('permalink_structure') && isset($_GET[MDT_LOGIN_PATH]) && empty($_GET[MDT_LOGIN_PATH]))) {
+			$pagenow = 'index.php';
+		} elseif ((untrailingslashit($request['path']) === home_url(MDT_LOGIN_PATH, 'relative')) || (!get_option('permalink_structure') && isset($_GET[MDT_LOGIN_PATH]) && empty($_GET[MDT_LOGIN_PATH]))) {
 			$pagenow = 'wp-login.php';
 		}
 	}
@@ -133,12 +133,12 @@ class MDTHideLoginPage {
 
 		$pos = $case_sensitive ? strpos($string, $find) : stripos($string, $find);
 
-		return ! ($pos === false);
+		return !($pos === false);
 	}
 	public function wp_loaded_action() {
 		global $pagenow, $error;
 
-		if (is_admin() && ! is_user_logged_in() && ! defined('DOING_AJAX') && $pagenow !== 'admin-post.php') {
+		if (is_admin() && !is_user_logged_in() && !defined('DOING_AJAX') && $pagenow !== 'admin-post.php') {
 			$this->set_error_404();
 		}
 
@@ -146,7 +146,7 @@ class MDTHideLoginPage {
 
 		// 請求登入情境
 		if ($pagenow === 'wp-login.php' && $request['path'] !== $this->user_trailingslashit($request['path']) && get_option('permalink_structure')) {
-			$query_string = ! empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '';
+			$query_string = !empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '';
 			if (empty($_SERVER['QUERY_STRING']) && $request['path'] != home_url(MDT_LOGIN_PATH, 'relative')) {
 				$this->set_error_404();
 			}
@@ -156,20 +156,20 @@ class MDTHideLoginPage {
 		} elseif ($this->wp_login_php) {
 			// 是請求登入連結的情況下
 			$new_login_redirect = false;
-			$referer            = wp_get_referer();
-			$parse_referer      = parse_url($referer);
+			$referer = wp_get_referer();
+			$parse_referer = parse_url($referer);
 
-			if ($referer && $this->str_contains($referer, 'wp-activate.php') && $parse_referer && ! empty($parse_referer['query'])) {
+			if ($referer && $this->str_contains($referer, 'wp-activate.php') && $parse_referer && !empty($parse_referer['query'])) {
 
 				parse_str($parse_referer['query'], $parse_referer);
 
-				if (! empty($parse_referer['key']) && ($result = wpmu_activate_signup($parse_referer['key'])) && is_wp_error($result) && ($result->get_error_code() === 'already_active' || $result->get_error_code() === 'blog_taken')) {
+				if (!empty($parse_referer['key']) && ($result = wpmu_activate_signup($parse_referer['key'])) && is_wp_error($result) && ($result->get_error_code() === 'already_active' || $result->get_error_code() === 'blog_taken')) {
 					$new_login_redirect = true;
 				}
 			}
 
 			if ($new_login_redirect) {
-				$query_string = ! empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '';
+				$query_string = !empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '';
 
 				if ($this->is_permalink()) {
 					$redirect_uri = MDT_LOGIN_PATH . $query_string;
@@ -190,12 +190,12 @@ class MDTHideLoginPage {
 			}
 			$this->set_error_404();
 		} elseif ($pagenow === 'wp-login.php') {
-			if (is_user_logged_in() && ! isset($_REQUEST['action'])) {
+			if (is_user_logged_in() && !isset($_REQUEST['action'])) {
 				wp_safe_redirect(admin_url());
 				die();
 			}
 
-			if (! defined('DONOTCACHEPAGE')) {
+			if (!defined('DONOTCACHEPAGE')) {
 				define('DONOTCACHEPAGE', true);
 			}
 
@@ -225,7 +225,7 @@ class MDTHideLoginPage {
 
 			$pagenow = 'index.php';
 
-			if (! defined('WP_USE_THEMES')) {
+			if (!defined('WP_USE_THEMES')) {
 				define('WP_USE_THEMES', true);
 			}
 
@@ -276,7 +276,7 @@ class MDTHideLoginPage {
 	public function is_permalink() {
 		global $wp_rewrite;
 
-		if (! isset($wp_rewrite) || ! is_object($wp_rewrite) || ! $wp_rewrite->using_permalinks()) {
+		if (!isset($wp_rewrite) || !is_object($wp_rewrite) || !$wp_rewrite->using_permalinks()) {
 			return false;
 		}
 
@@ -298,11 +298,11 @@ class MDTHideLoginPage {
 	 * Update redirect for Woocommerce email notification
 	 */
 	public function redirect_page_email_notif_wc() {
-		if (! class_exists('WC_Form_Handler')) {
+		if (!class_exists('WC_Form_Handler')) {
 			return false;
 		}
 
-		if (! empty($_GET) && isset($_GET['action']) && 'rp' === $_GET['action'] && isset($_GET['key']) && isset($_GET['login'])) {
+		if (!empty($_GET) && isset($_GET['action']) && 'rp' === $_GET['action'] && isset($_GET['key']) && isset($_GET['login'])) {
 			wp_redirect($this->new_login_url());
 			exit();
 		}
@@ -311,22 +311,22 @@ class MDTHideLoginPage {
 	public function setup_theme_action() {
 		global $pagenow;
 
-		if (! is_user_logged_in() && 'customize.php' === $pagenow) {
+		if (!is_user_logged_in() && 'customize.php' === $pagenow) {
 			wp_die('Restricted request.', 403);
 		}
 	}
 
 	public static function activated() {
-		$asset  = 'mxp-dev-tools/index.php';
+		$asset = 'mxp-dev-tools/index.php';
 		$option = 'auto_update_plugins';
-		if (! function_exists('get_plugins')) {
+		if (!function_exists('get_plugins')) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 		$all_items = apply_filters('all_plugins', get_plugins());
 		if (array_key_exists($asset, $all_items)) {
-			$auto_updates   = (array) get_site_option($option, array());
+			$auto_updates = (array) get_site_option($option, array());
 			$auto_updates[] = $asset;
-			$auto_updates   = array_unique($auto_updates);
+			$auto_updates = array_unique($auto_updates);
 			update_site_option($option, $auto_updates);
 		}
 	}

@@ -4,8 +4,8 @@ Donate link: https://mxp.tw/jT
 Tags: Mxp.TW, Development, Snippets, Reset, Optimiztion
 Requires at least: 4.6
 Requires PHP: 5.6
-Tested up to: 6.7
-Stable tag: 3.3.4
+Tested up to: 6.8
+Stable tag: 3.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 可以透過網站的[聯絡我](https://www.mxp.tw/contact/)，跟我說！
 
 == Changelog ==
+
+= 3.3.5 =
+
+* 新增備份目錄的忽略匯出清單。更新外掛表頭支援的 WP Core 版本到 v6.8 up
 
 = 3.3.4 =
 
