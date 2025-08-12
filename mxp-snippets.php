@@ -6,8 +6,8 @@
  * Requires at least: 4.6
  * Requires PHP: 5.6
  * Tested up to: 6.8
- * Stable tag: 3.3.5
- * Version: 3.3.5
+ * Stable tag: 3.3.7
+ * Version: 3.3.7
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -113,7 +113,45 @@ if (!defined('MDT_DISALLOW_FILE_MODS')) {
 }
 // 單獨給指定的管理員開啟後台檔案形式操作，陣列指定管理員ID
 if (!defined('MDT_DISALLOW_FILE_MODS_ADMINS')) {
-	define('MDT_DISALLOW_FILE_MODS_ADMINS', array(1));
+	// 沒指定的話，預設先抓當前所有管理員
+	global $wpdb;
+
+	$admin_ids = [];
+
+	// 當前站點的 capabilities meta_key
+	$cap_meta_key = $wpdb->get_blog_prefix() . 'capabilities';
+
+	// 取得當前站點 Administrator ID
+	$site_admin_ids = $wpdb->get_col($wpdb->prepare(
+		"SELECT user_id
+         FROM {$wpdb->usermeta}
+         WHERE meta_key = %s
+           AND meta_value LIKE %s",
+		$cap_meta_key,
+		'%\"administrator\"%'
+	));
+	$admin_ids = array_merge($admin_ids, array_map('intval', $site_admin_ids));
+
+	// 如果是 Multisite，抓取 Super Admin
+	if (is_multisite()) {
+		// 取得 super admin 帳號名稱
+		$super_admins = maybe_unserialize($wpdb->get_var($wpdb->prepare(
+			"SELECT meta_value FROM {$wpdb->sitemeta} WHERE meta_key = %s",
+			'site_admins'
+		)));
+
+		if (is_array($super_admins) && $super_admins) {
+			// 轉換 super admin 帳號名稱為 ID
+			$placeholders = implode(',', array_fill(0, count($super_admins), '%s'));
+			$sql = "SELECT ID FROM {$wpdb->users} WHERE user_login IN ($placeholders)";
+			$super_admin_ids = $wpdb->get_col($wpdb->prepare($sql, ...$super_admins));
+			$admin_ids = array_merge($admin_ids, array_map('intval', $super_admin_ids));
+		}
+	}
+
+	// 去重
+	$admin_ids = array_values(array_unique($admin_ids));
+	define('MDT_DISALLOW_FILE_MODS_ADMINS', $admin_ids);
 }
 // 顯示後台內容的系統編號
 if (!defined('MDT_SHOW_IDS')) {
@@ -211,7 +249,14 @@ if (!defined("MDT_BASIC_AUTH_BYPASS_KEY")) {
 if (!defined("MDT_BASIC_AUTH_BYPASS_IN_SECONDS")) {
 	define('MDT_BASIC_AUTH_BYPASS_IN_SECONDS', MONTH_IN_SECONDS);
 }
-
+// 解除授權管理員的上傳限制（媒體類型、媒體大小）
+if (!defined("MDT_ENABLE_ADMIN_FILE_UPLOAD_UNLIMITED")) {
+	define('MDT_ENABLE_ADMIN_FILE_UPLOAD_UNLIMITED', true);
+}
+// 預設上傳檔案大小限制，預設 1MB
+if (!defined('MDT_UPLOAD_FILE_SIZE_LIMIT')) {
+	define('MDT_UPLOAD_FILE_SIZE_LIMIT', 1024000);
+}
 class MDTSnippets {
 	public function __construct() {
 		// 註冊程式碼片段的勾點
@@ -400,7 +445,22 @@ class MDTSnippets {
 			add_filter('users_list_table_query_args', array($this, 'filter_user_query_qrgs'), 99999, 1);
 			add_filter('map_meta_cap', array($this, 'restrict_user_editing'), 99999, 4);
 			add_filter('pre_count_users', array($this, 'filter_user_counts'), 99999, 3);
+			// 預設管理員都打開最完整的上傳媒體與容量限制（除了伺服器外的設定）
+			if (MDT_ENABLE_ADMIN_FILE_UPLOAD_UNLIMITED) {
+				/**
+				 * 允許指定使用者上傳任意副檔名
+				 */
+				add_filter('upload_mimes', array($this, 'mxp_upload_mimes'), 99999, 2);
+				/**
+				 * 覆寫 WordPress 的檔案類型檢查，保留真實 MIME
+				 */
+				add_filter('wp_check_filetype_and_ext', array($this, 'mxp_wp_check_filetype_and_ext'), 99999, 4);
+			}
 		}
+		/**
+		 * 檔案大小限制設定
+		 */
+		add_filter('upload_size_limit', array($this, 'mxp_upload_size_limit'), 99999, 3);
 		if (MDT_ENABLE_OVERWRITE_I18N_MO_FILE) {
 			add_filter('load_textdomain_mofile', array($this, 'load_custom_translation_mo_file'), 12, 2);
 		}
@@ -422,6 +482,7 @@ class MDTSnippets {
 			add_action('template_redirect', array($this, 'basic_auth_protect'));
 		}
 		add_filter('mxp_dev_basic_auth_bypass_check', array($this, 'mxp_dev_basic_auth_bypass_filter'));
+
 	}
 
 	public function basic_auth_protect() {
@@ -1306,6 +1367,45 @@ jQuery(document).ready(function(){
 		return array("Name" => $plugin_data['Name'], "Version" => $plugin_data['Version'], "Author" => strip_tags($plugin_data['AuthorName']), "plugin_path" => $plugin_path);
 	}
 
+	public function mxp_upload_mimes($mimes, $user) {
+		if (in_array(get_current_user_id(), MDT_DISALLOW_FILE_MODS_ADMINS)) {
+			// 允許所有副檔名
+			$mimes['*'] = 'application/octet-stream';
+		}
+		return $mimes;
+	}
+
+	public function mxp_upload_size_limit($size, $u_bytes, $p_bytes) {
+		$u_bytes = wp_convert_hr_to_bytes(ini_get('upload_max_filesize'));
+		$p_bytes = wp_convert_hr_to_bytes(ini_get('post_max_size'));
+		if (defined('MDT_DISALLOW_FILE_MODS_ADMINS') && is_array(MDT_DISALLOW_FILE_MODS_ADMINS) && in_array(get_current_user_id(), MDT_DISALLOW_FILE_MODS_ADMINS)) {
+			return min($u_bytes, $p_bytes); // 跟進伺服器最大限制
+		}
+		// 其餘限制固定上傳大小
+		return MDT_UPLOAD_FILE_SIZE_LIMIT;
+	}
+
+	public function mxp_wp_check_filetype_and_ext($data, $file, $filename, $mimes) {
+		if (in_array(get_current_user_id(), MDT_DISALLOW_FILE_MODS_ADMINS)) {
+			$ext = pathinfo($filename, PATHINFO_EXTENSION);
+
+			// 使用 PHP 的 Fileinfo 來偵測真實 MIME 類型
+			if (function_exists('finfo_open')) {
+				$finfo = finfo_open(FILEINFO_MIME_TYPE);
+				$mime_type = finfo_file($finfo, $file);
+				finfo_close($finfo);
+			} elseif (function_exists('mime_content_type')) {
+				$mime_type = mime_content_type($file);
+			} else {
+				$mime_type = 'application/octet-stream';
+			}
+
+			$data['ext'] = strtolower($ext);
+			$data['type'] = $mime_type ?: 'application/octet-stream';
+			$data['proper_filename'] = $filename;
+		}
+		return $data;
+	}
 	public function filter_user_query_qrgs($args) {
 		//Exclude superusers if the current user is not a superuser.
 		$super_users = MDT_DISALLOW_FILE_MODS_ADMINS;
