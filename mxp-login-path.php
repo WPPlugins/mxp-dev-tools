@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name: Dev Tools: Hide Login Page - Mxp.TW
- * Plugin URI: https://tw.wordpress.org/plugins/mxp-dev-tools/
+ * Plugin URI: https://www.mxp.tw/plugins/mxp-dev-tools/
  * Description: 隱藏後台登入位置工具。啟用即更改預設登入網址為 /admin-staff/
  * Requires at least: 4.6
  * Requires PHP: 5.6
  * Tested up to: 6.8
- * Stable tag: 3.3.7
- * Version: 3.3.7
+ * Stable tag: 3.3.8
+ * Version: 3.3.8
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3

@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name: Dev Tools: Snippets - Mxp.TW
- * Plugin URI: https://tw.wordpress.org/plugins/mxp-dev-tools/
+ * Plugin URI: https://www.mxp.tw/plugins/mxp-dev-tools/
  * Description: 整合 GitHub 中常用的程式碼片段。請注意，並非所有網站都適用全部的選項，有進階需求可以透過設定 wp-config.php 中此外掛預設常數，啟用或停用部分功能。
  * Requires at least: 4.6
  * Requires PHP: 5.6
  * Tested up to: 6.8
- * Stable tag: 3.3.7
- * Version: 3.3.7
+ * Stable tag: 3.3.8
+ * Version: 3.3.8
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -1639,7 +1639,7 @@ jQuery(document).ready(function(){
 	}
 
 	public static function cron_scheduled() {
-		if (MDT_SITE_HEALTH_REPORT_CRON) {
+		if (MDT_SITE_HEALTH_REPORT_CRON || apply_filters('mxp_dev_site_health_report_cron', false)) {
 			if (!wp_next_scheduled('mxp_site_health_report_cron')) {
 				wp_schedule_event(time(), 'mxpdev_2h', 'mxp_site_health_report_cron');
 			}
