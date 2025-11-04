@@ -5,7 +5,7 @@ Tags: Mxp.TW, Development, Snippets, Reset, Optimiztion
 Requires at least: 4.6
 Requires PHP: 5.6
 Tested up to: 6.8
-Stable tag: 3.3.8
+Stable tag: 3.3.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 可以透過網站的[聯絡我](https://www.mxp.tw/contact/)，跟我說！
 
 == Changelog ==
+
+= 3.3.9 =
+
+* 新增 Hook: mxp_dev_upload_file_size_limit 讓設定上傳檔案大小更彈性運用
+* 新增 Hook: mxp_dev_image_size_limit 讓設定上傳圖片檔案大小更彈性運用
 
 = 3.3.8 =
 

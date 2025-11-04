@@ -6,8 +6,8 @@
  * Requires at least: 4.6
  * Requires PHP: 5.6
  * Tested up to: 6.8
- * Stable tag: 3.3.8
- * Version: 3.3.8
+ * Stable tag: 3.3.9
+ * Version: 3.3.9
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -1161,7 +1161,8 @@ jQuery(document).ready(function(){
 }
 	// 限制上傳大小以及轉正JPG影像（如果有EXIF資訊的話）https://www.mxp.tw/9318/
 	public function image_size_and_image_orientation($file) {
-		$limit = MDT_IMAGE_SIZE_LIMIT; // 500kb 上限
+		// 預設 500kb 上限
+		$limit = apply_filters('mxp_dev_image_size_limit', MDT_IMAGE_SIZE_LIMIT);
 		$size = $file['size'] / 1024;
 		if (!version_compare(get_bloginfo('version'), '5.3', '>=')) {
 			// v5.3 後已經內建 https://developer.wordpress.org/reference/classes/wp_image_editor_imagick/maybe_exif_rotate/
@@ -1381,8 +1382,8 @@ jQuery(document).ready(function(){
 		if (defined('MDT_DISALLOW_FILE_MODS_ADMINS') && is_array(MDT_DISALLOW_FILE_MODS_ADMINS) && in_array(get_current_user_id(), MDT_DISALLOW_FILE_MODS_ADMINS)) {
 			return min($u_bytes, $p_bytes); // 跟進伺服器最大限制
 		}
-		// 其餘限制固定上傳大小
-		return MDT_UPLOAD_FILE_SIZE_LIMIT;
+		// 其餘限制固定上傳大小，預設 1MB
+		return apply_filters('mxp_dev_upload_file_size_limit', MDT_UPLOAD_FILE_SIZE_LIMIT);
 	}
 
 	public function mxp_wp_check_filetype_and_ext($data, $file, $filename, $mimes) {
