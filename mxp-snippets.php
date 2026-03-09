@@ -5,9 +5,9 @@
  * Description: 整合 GitHub 中常用的程式碼片段。請注意，並非所有網站都適用全部的選項，有進階需求可以透過設定 wp-config.php 中此外掛預設常數，啟用或停用部分功能。
  * Requires at least: 4.6
  * Requires PHP: 5.6
- * Tested up to: 6.8
- * Stable tag: 3.3.9
- * Version: 3.3.9
+ * Tested up to: 6.9
+ * Stable tag: 3.4.0
+ * Version: 3.4.0
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -516,8 +516,29 @@ class MDTSnippets {
 	}
 
 	public function honeypot_spam_validation() {
-		if (!empty($_POST) && isset($_POST['mxp_dev_form_hack'])) {
+		if (empty($_POST)) {
+			return;
+		}
+		// 1. 檢查誘餌欄位 (機器人必填)
+		if (!empty($_POST['user_verify_email'])) {
 			wp_die(MDT_LOGIN_BOT_FUCKOFF_DISPLAY_TEXT, '403 Forbidden', array('response' => 403));
+		}
+		// 2. 檢查加密時間戳
+		$token = isset($_POST['mxp_hp_token']) ? $_POST['mxp_hp_token'] : '';
+		if ($token) {
+			$parts = explode('|', $token);
+			if (count($parts) === 2) {
+				$time = (int) $parts[0];
+				$hash = $parts[1];
+				$expected = wp_hash($time . '|mxp_hp_salt');
+				if (hash_equals($expected, $hash)) {
+					$elapsed = time() - $time;
+					// 太快 ( < 2秒) 或 太慢 ( > 24小時) 都不行
+					if ($elapsed < 2 || $elapsed > 86400) {
+						wp_die(MDT_LOGIN_BOT_FUCKOFF_DISPLAY_TEXT, '403 Forbidden', array('response' => 403));
+					}
+				}
+			}
 		}
 	}
 
@@ -542,32 +563,36 @@ class MDTSnippets {
 
 	public function init_action() {
 		add_shortcode('mxp_dev_honeypot', array($this, 'mxp_dev_honeypot'));
+		// 留言表單也強制加入 Honeypot 欄位
+		add_action('comment_form_after_fields', array($this, 'add_honeypot_fields_to_form'));
+		add_action('comment_form_logged_in_after', array($this, 'add_honeypot_fields_to_form'));
 	}
 
 	public function mxp_dev_honeypot($input_atts, $content = "") {
-		$default = array(
-			'class' => 'mxp_dev_form_hack',
-			'name' => 'mxp_dev_form_hack',
-			'value' => 'mxp_dev_form_hack',
-		);
-		$attrs = array_map('esc_attr', shortcode_atts($default, $input_atts));
-		$show_field = '<input type="hidden" class="' . $attrs['class'] . '" name="' . $attrs['name'] . '" value="' . $attrs['value'] . '" />';
-		$show_field .= '<script>document.querySelectorAll(".' . $attrs['name'] . '").forEach(function(input) {input.remove();});</script>';
+		$time = time();
+		$hash = wp_hash($time . '|mxp_hp_salt');
+		$token = $time . '|' . $hash;
+
+		// 誘餌欄位：機器人愛填，人類看不到
+		$show_field = '<div style="position:absolute;left:-9999px;top:-9999px;" aria-hidden="true">';
+		$show_field .= '<input type="text" name="user_verify_email" value="" tabindex="-1" autocomplete="off" />';
+		$show_field .= '</div>';
+		// 加密時間戳
+		$show_field .= '<input type="hidden" name="mxp_hp_token" value="' . esc_attr($token) . '" />';
+
 		return $show_field;
 	}
 
 	public function comment_form_frontend_hack($post_id) {
 		echo "<script>
-        document.addEventListener('DOMContentLoaded', function() {
-          document.body.addEventListener('click', function(event) {
-						let commentPostIDFields = document.querySelectorAll('input[type=\"hidden\"][name=\"comment_post_ID\"]');
-						commentPostIDFields.forEach(function(field) {
-							if (field.value.indexOf('|mxp_tw') === -1){
-						  		field.setAttribute('value', field.value + '|mxp_tw');
-						  		console.log('Updated value:', field.value);
-						  	}
-						});
-					});
+        document.addEventListener('submit', function(event) {
+            let form = event.target;
+            if (form.id === 'commentform' || form.classList.contains('comment-form')) {
+                let field = form.querySelector('input[name=\"comment_post_ID\"]');
+                if (field && field.value.indexOf('|mxp_tw') === -1) {
+                    field.value += '|mxp_tw';
+                }
+            }
         });
         </script>";
 	}
@@ -575,6 +600,27 @@ class MDTSnippets {
 	public function mxp_custom_comment_intercept() {
 		// 檢查是否為留言提交請求
 		if (isset($_POST['comment']) && isset($_POST['comment_post_ID'])) {
+			// 1. 檢查誘餌欄位
+			if (!empty($_POST['user_verify_email'])) {
+				wp_die(MDT_COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT, '403 Forbidden', array('response' => 403));
+			}
+			// 2. 檢查加密時間戳
+			$token = isset($_POST['mxp_hp_token']) ? $_POST['mxp_hp_token'] : '';
+			if ($token) {
+				$parts = explode('|', $token);
+				if (count($parts) === 2) {
+					$time = (int) $parts[0];
+					$hash = $parts[1];
+					$expected = wp_hash($time . '|mxp_hp_salt');
+					if (hash_equals($expected, $hash)) {
+						$elapsed = time() - $time;
+						if ($elapsed < 2 || $elapsed > 86400) {
+							wp_die(MDT_COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT, '403 Forbidden', array('response' => 403));
+						}
+					}
+				}
+			}
+			// 3. 原有的格式檢查
 			$parts = explode('|', $_POST['comment_post_ID']);
 			if (count($parts) != 2) {
 				wp_die(MDT_COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT, '403 Forbidden', array('response' => 403));

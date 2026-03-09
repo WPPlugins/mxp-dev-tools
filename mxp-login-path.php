@@ -5,9 +5,9 @@
  * Description: 隱藏後台登入位置工具。啟用即更改預設登入網址為 /admin-staff/
  * Requires at least: 4.6
  * Requires PHP: 5.6
- * Tested up to: 6.8
- * Stable tag: 3.3.9
- * Version: 3.3.9
+ * Tested up to: 6.9
+ * Stable tag: 3.4.0
+ * Version: 3.4.0
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3

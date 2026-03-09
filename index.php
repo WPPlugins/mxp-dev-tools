@@ -5,9 +5,9 @@
  * Description: 一介資男の常用外掛整理與常用開發功能整合外掛。
  * Requires at least: 4.6
  * Requires PHP: 5.6
- * Tested up to: 6.8
- * Stable tag: 3.3.9
- * Version: 3.3.9
+ * Tested up to: 6.9
+ * Stable tag: 3.4.0
+ * Version: 3.4.0
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -38,7 +38,7 @@ class MxpDevTools {
 	use DatabaseOptimize;
 	use SearchReplace;
 	use Utility;
-	static $VERSION = '3.3.9';
+	static $VERSION = '3.4.0';
 	private $themeforest_api_base_url = 'https://api.envato.com/v3';
 	protected static $instance = null;
 	public $plugin_slug = 'mxp_wp_dev_tools';

@@ -4,8 +4,8 @@ Donate link: https://mxp.tw/jT
 Tags: Mxp.TW, Development, Snippets, Reset, Optimiztion
 Requires at least: 4.6
 Requires PHP: 5.6
-Tested up to: 6.8
-Stable tag: 3.3.9
+Tested up to: 6.9
+Stable tag: 3.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,13 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 可以透過網站的[聯絡我](https://www.mxp.tw/contact/)，跟我說！
 
 == Changelog ==
+
+= 3.4.0 =
+
+* 強化留言、登入與註冊表單的 Honeypot 防禦邏輯
+* 加入加密時間戳驗證，有效防止機器人自動化注入
+* 加入誘餌欄位(Trap Field)，提高對無 JS 機器人的攔截率
+* 修正留言表單 JS 監聽事件，由 click 改為 submit 提升穩定性
 
 = 3.3.9 =
 
