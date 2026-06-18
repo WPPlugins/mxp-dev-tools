@@ -3,11 +3,11 @@
  * Plugin Name: Dev Tools: Site Manager - Mxp.TW
  * Plugin URI: https://www.mxp.tw/plugins/mxp-dev-tools/
  * Description: 管理多個 WordPress 站點的工具。
- * Requires at least: 4.6
- * Requires PHP: 5.6
- * Tested up to: 6.9
- * Stable tag: 3.4.0
- * Version: 3.4.0
+ * Requires at least: 5.6
+ * Requires PHP: 7.4
+ * Tested up to: 7.0
+ * Stable tag: 3.5.0
+ * Version: 3.5.0
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -38,7 +38,7 @@ if (!defined('MDT_SITES_INFO_KEY')) {
 
 class MDTSiteManager {
 	public $plugin_slug = 'mdt-site-manager';
-	public static $VERSION = '3.4.0';
+	public static $VERSION = '3.5.0';
 
 	public function __construct() {
 		// 註冊程式碼片段的勾點
@@ -233,7 +233,7 @@ class MDTSiteManager {
 		$mdt_access_token = sanitize_text_field($_POST['mdt_access_token']);
 		$client_hmac = sanitize_text_field($_POST['hmac']);
 		$server_hmac = bin2hex(hash_hmac('sha1', $mdt_access_token, MDT_SITE_PASSKEY, true));
-		if ($server_hmac != $client_hmac) {
+		if (!hash_equals($server_hmac, $client_hmac)) {
 			return;
 		}
 		$decryp_msg = self::decryp($mdt_access_token);

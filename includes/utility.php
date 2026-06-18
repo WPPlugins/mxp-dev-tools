@@ -204,6 +204,9 @@ trait Utility {
     }
 
     public function build_table($array) {
+        if (empty($array)) {
+            return '<p>無資料</p>';
+        }
         // start table
         $html = '<table>';
         // header row
@@ -224,6 +227,109 @@ trait Utility {
         $html .= '</table>';
         $html .= '<style>table, th, td {border: 1px solid black;}</style>';
         return $html;
+    }
+
+        /**
+     * 送出 JSON 回應後斷開 HTTP 連線，繼續背景執行
+     * 支援：PHP-FPM (nginx/apache)、Apache mod_php、LiteSpeed、IIS FastCGI
+     *
+     * @param array $response_data 要回傳給前端的 JSON 資料
+     */
+    public function disconnect_and_continue($response_data) {
+        ignore_user_abort(true);
+        $body = json_encode($response_data);
+
+        // 1. 清空所有既存的 output buffer（避免干擾 Content-Length）
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        // 2. 送出 headers 告知客戶端回應已完整
+        header("HTTP/1.1 200 OK");
+        header("Connection: close");
+        header("Content-Type: application/json");
+        header("Content-Length: " . strlen($body));
+
+        // 3. 用 ob 包裹輸出確保 SAPI 層能正確計算並 flush
+        ob_start();
+        echo $body;
+        ob_end_flush();
+        // 確保 PHP 內部 buffer 也送出
+        if (ob_get_level() > 0) {
+            ob_flush();
+        }
+        flush();
+
+        // 4. 通知 SAPI 層結束回應（PHP 繼續背景執行）
+        //    - PHP-FPM (nginx / apache proxy): fastcgi_finish_request
+        //    - LiteSpeed: litespeed_finish_request
+        //    - Apache mod_php / IIS: 無對應函式，靠 Connection:close + Content-Length 讓瀏覽器斷開
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        } elseif (function_exists('litespeed_finish_request')) {
+            litespeed_finish_request();
+        }
+
+        // 5. 釋放 session lock（避免同使用者的後續請求被阻塞）
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+    }
+
+    /**
+     * 將檔案移動到可下載目錄，回傳下載連結和大小
+     *
+     * @param string $source_path 來源檔案完整路徑
+     * @param string $file_name   下載檔名（不含 salt）
+     * @return array|false  成功回傳 ['download_link'=>..., 'filesize'=>...]，失敗回傳 false
+     */
+    public function create_download_symlink($source_path, $file_name) {
+        if (!file_exists($source_path)) {
+            return false;
+        }
+        $salt = wp_generate_password(12, false);
+        $new_file_name = $salt . '-' . $file_name;
+        $mxpdev_folder = str_replace('/', DIRECTORY_SEPARATOR, '/uploads/MXPDEV/');
+        $wp_content_dir = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR);
+        $download_dir = $wp_content_dir . $mxpdev_folder . $new_file_name;
+        if (!file_exists($wp_content_dir . $mxpdev_folder) && !is_dir($wp_content_dir . $mxpdev_folder)) {
+            mkdir($wp_content_dir . $mxpdev_folder, 0755, true);
+        }
+        $index_file = $wp_content_dir . $mxpdev_folder . 'index.html';
+        if (!file_exists($index_file)) {
+            touch($index_file);
+        }
+        if (is_link($download_dir)) {
+            unlink($download_dir);
+        }
+        $filesize = round(filesize($source_path) / 1024 / 1024, 1);
+        // rename 可能因跨分區失敗，fallback 到 copy+unlink
+        if (@rename($source_path, $download_dir)) {
+            // OK
+        } else if (copy($source_path, $download_dir)) {
+            unlink($source_path);
+        } else {
+            return false;
+        }
+        $upload_dir = wp_upload_dir();
+        return array(
+            'download_link' => $upload_dir['baseurl'] . '/MXPDEV/' . $new_file_name,
+            'filesize' => $filesize,
+        );
+    }
+
+    /**
+     * 取得外掛暫存目錄路徑（自動建立）
+     */
+    public function get_mxpdev_tmp_dir() {
+        $tmp_dir = rtrim(get_temp_dir(), DIRECTORY_SEPARATOR);
+        if ((defined('MDT_TMP_DIR') && MDT_TMP_DIR != 'TMP') || !is_writable($tmp_dir)) {
+            $tmp_dir = ABSPATH . DIRECTORY_SEPARATOR . "wp-content" . DIRECTORY_SEPARATOR . "uploads" . DIRECTORY_SEPARATOR . "MXPDEV";
+            if (!file_exists($tmp_dir) && !is_dir($tmp_dir)) {
+                mkdir($tmp_dir, 0755, true);
+            }
+        }
+        return $tmp_dir;
     }
 
 }

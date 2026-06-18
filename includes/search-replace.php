@@ -7,8 +7,8 @@ if (!defined('WPINC')) {
 
 trait SearchReplace {
     public function mxp_ajax_search_replace_db() {
-        set_time_limit(0);
-        ini_set("memory_limit", "-1");
+        set_time_limit(900);
+        ini_set("memory_limit", "512M");
         $dbname       = '';
         $dry_run      = false;
         $tables       = array();

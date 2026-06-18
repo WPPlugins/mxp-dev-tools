@@ -2,10 +2,10 @@
 Contributors: mxp
 Donate link: https://mxp.tw/jT
 Tags: Mxp.TW, Development, Snippets, Reset, Optimiztion
-Requires at least: 4.6
-Requires PHP: 5.6
-Tested up to: 6.9
-Stable tag: 3.4.0
+Requires at least: 5.6
+Requires PHP: 7.4
+Tested up to: 7.0
+Stable tag: 3.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,20 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 可以透過網站的[聯絡我](https://www.mxp.tw/contact/)，跟我說！
 
 == Changelog ==
+
+= 3.5.0 =
+
+* 新增「外掛/主題取代」功能：上傳 ZIP 自動比對並取代現有版本，支援單檔外掛與資料夾型外掛/主題
+* 安全修正：HMAC 改用 timing-safe 比較、SQL identifier 白名單驗證、路徑邊界檢查、下載檔名改用 CSPRNG
+* 安全修正：XSS 防護（HTTP_HOST 跳脫）、URL 輸出加入 esc_url()
+* 效能改善：檔案下載改用 readfile() 取代 file_get_contents()、記憶體限制改為 512M
+* 重構：抽出 get_mxpdev_tmp_dir()、create_download_symlink()、disconnect_and_continue() 共用方法
+* 修正 disconnect_and_continue() 支援所有 HTTP 環境（PHP-FPM、LiteSpeed、Apache mod_php、IIS）
+* 修正跨分區 rename 失敗問題（加入 copy+unlink fallback）
+* AJAX 回應統一使用 wp_send_json() 系列
+* 目錄權限從 0777 改為 0755
+* 執行時間限制從無限改為 900 秒
+* 版本需求更新：PHP 7.4+、WordPress 5.6+、Tested up to 7.0
 
 = 3.4.0 =
 

@@ -3,11 +3,11 @@
  * Plugin Name: Dev Tools: Snippets - Mxp.TW
  * Plugin URI: https://www.mxp.tw/plugins/mxp-dev-tools/
  * Description: 整合 GitHub 中常用的程式碼片段。請注意，並非所有網站都適用全部的選項，有進階需求可以透過設定 wp-config.php 中此外掛預設常數，啟用或停用部分功能。
- * Requires at least: 4.6
- * Requires PHP: 5.6
- * Tested up to: 6.9
- * Stable tag: 3.4.0
- * Version: 3.4.0
+ * Requires at least: 5.6
+ * Requires PHP: 7.4
+ * Tested up to: 7.0
+ * Stable tag: 3.5.0
+ * Version: 3.5.0
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3

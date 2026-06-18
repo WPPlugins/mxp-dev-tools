@@ -258,6 +258,14 @@ trait PluginsList {
         if ($path == false) {
             exit('路徑驗證請求失敗，請再試一次。');
         }
+        // 限制路徑必須在 ABSPATH 或其父目錄內（wp-config.php 可能在上一層）
+        $check_path = $type == 'file' ? $path : dirname($path);
+        $real = realpath($check_path);
+        $abspath_real = realpath(ABSPATH);
+        $abspath_parent = dirname($abspath_real);
+        if ($real === false || (strpos($real, $abspath_real) !== 0 && strpos($real, $abspath_parent) !== 0)) {
+            exit('路徑超出允許範圍。');
+        }
         if (!empty($exclude_path)) {
             $exclude_path = base64_decode($exclude_path, true);
             if ($exclude_path == false) {
@@ -272,13 +280,7 @@ trait PluginsList {
                 exit($path . ' 檔案不存在。');
             }
             $zip_file_name = basename($path) . '.zip';
-            $tmp_dir       = rtrim(get_temp_dir(), DIRECTORY_SEPARATOR);
-            if ((defined('MDT_TMP_DIR') && MDT_TMP_DIR != 'TMP') || !is_writable($tmp_dir)) {
-                $tmp_dir = ABSPATH . DIRECTORY_SEPARATOR . "wp-content" . DIRECTORY_SEPARATOR . "uploads" . DIRECTORY_SEPARATOR . "MXPDEV";
-                if (!file_exists($tmp_dir) && !is_dir($tmp_dir)) {
-                    mkdir($tmp_dir, 0777, true);
-                }
-            }
+            $tmp_dir       = $this->get_mxpdev_tmp_dir();
             $zip_file_path = $tmp_dir . DIRECTORY_SEPARATOR . $zip_file_name;
             $zip->open($zip_file_path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
             if (!$zip) {
@@ -292,13 +294,7 @@ trait PluginsList {
             $split_path    = explode(DIRECTORY_SEPARATOR, $path);
             $zip_file_name = $split_path[count($split_path) - 2] . '.zip';
             $relative_path = realpath(dirname($path) . '/..'); //for support php5.3 up | dirname($path, 2) php7.0 up;
-            $tmp_dir       = rtrim(get_temp_dir(), DIRECTORY_SEPARATOR);
-            if ((defined('MDT_TMP_DIR') && MDT_TMP_DIR != 'TMP') || !is_writable($tmp_dir)) {
-                $tmp_dir = ABSPATH . DIRECTORY_SEPARATOR . "wp-content" . DIRECTORY_SEPARATOR . "uploads" . DIRECTORY_SEPARATOR . "MXPDEV";
-                if (!file_exists($tmp_dir) && !is_dir($tmp_dir)) {
-                    mkdir($tmp_dir, 0777, true);
-                }
-            }
+            $tmp_dir       = $this->get_mxpdev_tmp_dir();
             $zip_file_path = $tmp_dir . DIRECTORY_SEPARATOR . $zip_file_name;
             $zip->open($zip_file_path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
             if (!$zip) {
@@ -336,7 +332,7 @@ trait PluginsList {
             header('Set-Cookie:fileLoading=true');
             header("Pragma: no-cache");
             // readfile($zip_file_path);
-            echo file_get_contents($zip_file_path);
+            readfile($zip_file_path);
             unlink($zip_file_path);
             exit;
         }

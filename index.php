@@ -3,11 +3,11 @@
  * Plugin Name: Dev Tools - Mxp.TW
  * Plugin URI: https://www.mxp.tw/plugins/mxp-dev-tools/
  * Description: 一介資男の常用外掛整理與常用開發功能整合外掛。
- * Requires at least: 4.6
- * Requires PHP: 5.6
- * Tested up to: 6.9
- * Stable tag: 3.4.0
- * Version: 3.4.0
+ * Requires at least: 5.6
+ * Requires PHP: 7.4
+ * Tested up to: 7.0
+ * Stable tag: 3.5.0
+ * Version: 3.5.0
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -32,13 +32,15 @@ include dirname(__FILE__) . '/includes/db-optimize.php';
 include dirname(__FILE__) . '/includes/search-replace.php';
 include dirname(__FILE__) . '/includes/utility.php';
 include dirname(__FILE__) . '/includes/hooks-usage.php';
+include dirname(__FILE__) . '/includes/plugin-replace.php';
 
 class MxpDevTools {
 	use PluginsList;
 	use DatabaseOptimize;
 	use SearchReplace;
 	use Utility;
-	static $VERSION = '3.4.0';
+	use PluginReplace;
+	static $VERSION = '3.5.0';
 	private $themeforest_api_base_url = 'https://api.envato.com/v3';
 	protected static $instance = null;
 	public $plugin_slug = 'mxp_wp_dev_tools';
@@ -83,6 +85,11 @@ class MxpDevTools {
 		add_action('wp_ajax_mxp_ajax_reset_wp', array($this, 'mxp_ajax_reset_wp'));
 		// 拆至 includes/search-replace.php
 		add_action('wp_ajax_mxp_ajax_search_replace_db', array($this, 'mxp_ajax_search_replace_db'));
+		// 拆至 includes/plugin-replace.php
+		add_action('wp_ajax_mxp_upload_replace_package', array($this, 'mxp_ajax_upload_replace_package'));
+		add_action('wp_ajax_mxp_confirm_replace', array($this, 'mxp_ajax_confirm_replace'));
+		add_action('wp_ajax_mxp_replace_set_status', array($this, 'mxp_ajax_replace_set_status'));
+		add_action('wp_ajax_mxp_replace_rollback', array($this, 'mxp_ajax_replace_rollback'));
 	}
 
 	public static function get_instance() {
@@ -99,6 +106,7 @@ class MxpDevTools {
 		wp_register_script($this->plugin_slug . '-db-search-replace', plugin_dir_url(__FILE__) . 'includes/assets/js/search-replace/app.js', array('jquery'), self::$VERSION, false);
 		wp_register_script($this->plugin_slug . '-db-optimize', plugin_dir_url(__FILE__) . 'includes/assets/js/db-optimize/app.js', array('jquery'), self::$VERSION, false);
 		wp_register_script($this->plugin_slug . '-dashboard', plugin_dir_url(__FILE__) . 'includes/assets/js/dashboard/app.js', array('jquery'), self::$VERSION, false);
+		wp_register_script($this->plugin_slug . '-plugin-replace', plugin_dir_url(__FILE__) . 'includes/assets/js/plugin-replace/app.js', array('jquery'), self::$VERSION, false);
 	}
 
 	public function create_plugin_menu() {
@@ -116,11 +124,12 @@ class MxpDevTools {
 		add_submenu_page($this->plugin_slug, '資料庫關鍵字取代', '資料庫關鍵字取代', 'administrator', 'mxp-db-replace-methods', array($this, 'dbreplacemethods_page_cb'));
 		add_submenu_page($this->plugin_slug, 'WP 資料庫最佳化', 'WP 資料庫最佳化', 'administrator', 'mxp-wpdb-optimize-methods', array($this, 'wpdboptimizemethods_page_cb'));
 		add_submenu_page($this->plugin_slug, '查看最近變更檔案', '查看最近變更檔案', 'administrator', 'mxp-recently-mod_files', array($this, 'recentlymodfiles_page_cb'));
+		add_submenu_page($this->plugin_slug, '外掛/主題取代', '外掛/主題取代', 'administrator', 'mxp-plugin-replace', array($this, 'pluginreplace_page_cb'));
 	}
 
 	public function add_action_links($links) {
 		$mxp_links = array(
-			'<a href="' . admin_url('admin.php?page=mxp_wp_dev_tools') . '"><font color=red>點此設定</font></a>',
+			'<a href="' . esc_url(admin_url('admin.php?page=mxp_wp_dev_tools')) . '"><font color=red>點此設定</font></a>',
 		);
 		return array_merge($links, $mxp_links);
 	}
@@ -353,7 +362,8 @@ class MxpDevTools {
 			echo '</fieldset>';
 			echo '3. 設定取代的字串(一行一組對應，注意換行前後空白將會被視為搜尋或取代的字元):';
 			echo '<fieldset>';
-			$demo2 = 'https://' . $_SERVER['HTTP_HOST'] . PHP_EOL . 'https:\/\/' . $_SERVER['HTTP_HOST'] . PHP_EOL . $_SERVER['HTTP_HOST'];
+			$host = esc_html($_SERVER['HTTP_HOST']);
+			$demo2 = 'https://' . $host . PHP_EOL . 'https:\/\/' . $host . PHP_EOL . $host;
 			echo '<textarea id="replace_to" rows="5" cols="50">' . $demo2 . '</textarea>';
 			echo '</fieldset>';
 			echo '<fieldset>';
@@ -454,7 +464,7 @@ class MxpDevTools {
 				$sql_dump_link = add_query_arg('_wpnonce', wp_create_nonce('mxp-mysqldump-' . $database_name . '-ALL'), $sql_dump_link);
 				$dropdown_list['全部資料表'] = $sql_dump_link;
 				$table = $this->build_table($tbs);
-				echo '<a href="' . admin_url("admin.php?page=mxp-db-op-methods") . '">回上一頁</a></br><hr></br>';
+				echo '<a href="' . esc_url(admin_url("admin.php?page=mxp-db-op-methods")) . '">回上一頁</a></br><hr></br>';
 				echo '<select id="mxp_dump_select">';
 				foreach ($dropdown_list as $table_name => $link) {
 					echo '<option value="' . esc_attr($link) . '">' . esc_html($table_name) . '</option>';
@@ -499,9 +509,9 @@ class MxpDevTools {
                         ' . $database_name . '</font></strong>';
 						}
 						if (isset($dump_db[$database_name])) {
-							$filter_dbs[] = array('DB Name' => $mod_database_name, 'Collation' => esc_html($col), '操作' => '<a class="button" href="' . admin_url("admin.php?page=mxp-db-op-methods&database=" . $database_name) . '">查看資料表</a>', '匯出資料庫' => '<button type="button" class="mxp_mysqldump  button" data-database="' . $database_name . '" data-step="2" data-dump_file_name="' . $dump_db[$database_name]['filename'] . '" data-dump_file_path="' . $dump_db[$database_name]['filepath'] . '">下載</button>');
+							$filter_dbs[] = array('DB Name' => $mod_database_name, 'Collation' => esc_html($col), '操作' => '<a class="button" href="' . esc_url(admin_url("admin.php?page=mxp-db-op-methods&database=" . $database_name)) . '">查看資料表</a>', '匯出資料庫' => '<button type="button" class="mxp_mysqldump  button" data-database="' . $database_name . '" data-step="2" data-dump_file_name="' . $dump_db[$database_name]['filename'] . '" data-dump_file_path="' . $dump_db[$database_name]['filepath'] . '">下載</button>');
 						} else {
-							$filter_dbs[] = array('DB Name' => $mod_database_name, 'Collation' => esc_html($col), '操作' => '<a class="button" href="' . admin_url("admin.php?page=mxp-db-op-methods&database=" . $database_name) . '">查看資料表</a>', '匯出資料庫' => '<button type="button" class="mxp_mysqldump  button" data-database="' . $database_name . '" data-step="1">執行</button>');
+							$filter_dbs[] = array('DB Name' => $mod_database_name, 'Collation' => esc_html($col), '操作' => '<a class="button" href="' . esc_url(admin_url("admin.php?page=mxp-db-op-methods&database=" . $database_name)) . '">查看資料表</a>', '匯出資料庫' => '<button type="button" class="mxp_mysqldump  button" data-database="' . $database_name . '" data-step="1">執行</button>');
 						}
 					}
 				}
