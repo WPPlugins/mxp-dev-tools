@@ -103,11 +103,11 @@ class Mxp_Plugins_List_Table extends WP_List_Table {
 		if (is_array($response) && !is_wp_error($response) && $response['response']['code'] == 200) {
 			$data = json_decode($response['body'], true);
 			if (!$data) {
-				echo '<br/>請回報下列錯誤資訊至：im@mxp.tw<br/>錯誤的格式：<br/><pre>' . print_r($response, true) . '</pre>';
+				echo '<br/>請回報下列錯誤資訊至：im@mxp.tw<br/>錯誤的格式：<br/><pre>' . esc_html(print_r($response, true)) . '</pre>';
 				wp_die();
 			}
 		} else {
-			echo '<br/>請回報下列錯誤資訊至：im@mxp.tw<br/>檔案不存在或伺服器發生問題：<br/><pre>' . print_r($response, true) . '</pre>';
+			echo '<br/>請回報下列錯誤資訊至：im@mxp.tw<br/>檔案不存在或伺服器發生問題：<br/><pre>' . esc_html(print_r($response, true)) . '</pre>';
 			wp_die();
 		}
 		$requests = [];
@@ -200,7 +200,7 @@ class Mxp_Plugins_List_Table extends WP_List_Table {
 		case 'status':
 			return $item[$column_name];
 		default:
-			return print_r($item, true);
+			return esc_html(print_r($item, true));
 		}
 	}
 	private function waiting_info($flag) {
@@ -215,15 +215,19 @@ class Mxp_Plugins_List_Table extends WP_List_Table {
 		}
 	}
 	private function sort_data($a, $b) {
+		$valid_columns = array('id', 'name', 'slug', 'status', 'description');
 		$orderby = 'id';
 		$order = 'asc';
 		if (!empty($_GET['orderby'])) {
 			$orderby = sanitize_text_field($_GET['orderby']);
+			if (!in_array($orderby, $valid_columns, true)) {
+				$orderby = 'id';
+			}
 		}
 		if (!empty($_GET['order'])) {
 			$order = sanitize_text_field($_GET['order']);
 		}
-		$result = strnatcmp($a[$orderby], $b[$orderby]);
+		$result = strnatcmp($a[$orderby] ?? '', $b[$orderby] ?? '');
 		if ($order === 'asc') {
 			return $result;
 		}

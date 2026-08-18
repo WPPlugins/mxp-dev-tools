@@ -5,9 +5,9 @@
  * Description: 管理多個 WordPress 站點的工具。
  * Requires at least: 5.6
  * Requires PHP: 7.4
- * Tested up to: 7.0
- * Stable tag: 3.5.0
- * Version: 3.5.0
+ * Tested up to: 7.1
+ * Stable tag: 3.5.1
+ * Version: 3.5.1
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -38,7 +38,7 @@ if (!defined('MDT_SITES_INFO_KEY')) {
 
 class MDTSiteManager {
 	public $plugin_slug = 'mdt-site-manager';
-	public static $VERSION = '3.5.0';
+	public static $VERSION = '3.5.1';
 
 	public function __construct() {
 		// 註冊程式碼片段的勾點
@@ -536,6 +536,10 @@ class MDTSiteManager {
 		$decodedData = base64_decode($message);
 		if ($decodedData === false) {
 			return false; // 解碼失敗
+		}
+
+		if (strpos($decodedData, '::') === false) {
+			return false; // 格式不正確
 		}
 
 		list($message, $ivBase64) = explode('::', $decodedData, 2);

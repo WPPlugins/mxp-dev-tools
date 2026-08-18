@@ -5,9 +5,9 @@
  * Description: 整合 GitHub 中常用的程式碼片段。請注意，並非所有網站都適用全部的選項，有進階需求可以透過設定 wp-config.php 中此外掛預設常數，啟用或停用部分功能。
  * Requires at least: 5.6
  * Requires PHP: 7.4
- * Tested up to: 7.0
- * Stable tag: 3.5.0
- * Version: 3.5.0
+ * Tested up to: 7.1
+ * Stable tag: 3.5.1
+ * Version: 3.5.1
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -724,8 +724,8 @@ class MDTSnippets {
 		//限制角色操作功能
 		$allowed_roles = apply_filters('mxp_dev_block_user_roles', array('administrator', 'shop_manager'));
 		if (array_intersect($allowed_roles, $current_user->roles)) {
-			update_user_meta($user_id, '_mxp_dev_block_user_check', intval($_POST['_mxp_dev_block_user_check']));
-			update_user_meta($user_id, '_mxp_dev_block_user_msg', sanitize_text_field($_POST['_mxp_dev_block_user_msg']));
+			update_user_meta($user_id, '_mxp_dev_block_user_check', isset($_POST['_mxp_dev_block_user_check']) ? intval($_POST['_mxp_dev_block_user_check']) : 0);
+			update_user_meta($user_id, '_mxp_dev_block_user_msg', sanitize_text_field($_POST['_mxp_dev_block_user_msg'] ?? ''));
 		}
 	}
 

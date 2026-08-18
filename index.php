@@ -5,9 +5,9 @@
  * Description: 一介資男の常用外掛整理與常用開發功能整合外掛。
  * Requires at least: 5.6
  * Requires PHP: 7.4
- * Tested up to: 7.0
- * Stable tag: 3.5.0
- * Version: 3.5.0
+ * Tested up to: 7.1
+ * Stable tag: 3.5.1
+ * Version: 3.5.1
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -40,7 +40,7 @@ class MxpDevTools {
 	use SearchReplace;
 	use Utility;
 	use PluginReplace;
-	static $VERSION = '3.5.0';
+	static $VERSION = '3.5.1';
 	private $themeforest_api_base_url = 'https://api.envato.com/v3';
 	protected static $instance = null;
 	public $plugin_slug = 'mxp_wp_dev_tools';
@@ -578,9 +578,15 @@ class MxpDevTools {
 			if (!is_wp_error($response)) {
 				if (200 == wp_remote_retrieve_response_code($response)) {
 					$body = json_decode(wp_remote_retrieve_body($response), true);
+					if (!is_array($body)) {
+						echo '<p>無法解析外部 IP 資訊（API 回傳格式異常）</p>';
+						$body = array();
+					}
+					// 相容大小寫 key（API 端可能回傳 IP/ip、UA/ua、CF/cf）
+					$raw_ip = $body['IP'] ?? $body['ip'] ?? '';
 					$ipv4 = '';
 					$ipv6 = '';
-					$ip = explode('.', $body['IP']);
+					$ip = explode('.', $raw_ip);
 					// 找不到 IPv6 的話會噴一個警告，設定這個處理捕捉警告，就不會這麼難看惹 Ref: https://stackoverflow.com/questions/1241728/can-i-try-catch-a-warning
 					set_error_handler(function ($errno, $errstr, $errfile, $errline) {
 						// error was suppressed with the @-operator
@@ -591,7 +597,7 @@ class MxpDevTools {
 					});
 
 					if (count($ip) == 4) {
-						$ipv4 = $body['IP'];
+						$ipv4 = $raw_ip;
 						$ipv6 = 'NONE';
 						// 如果有 v4 那就來問問看 v6
 						if (function_exists('socket_create') && function_exists('socket_connect') && function_exists('socket_getsockname') && function_exists('socket_close')) {
@@ -623,7 +629,7 @@ class MxpDevTools {
 							}
 						}
 					} else {
-						$ipv6 = $body['IP'];
+						$ipv6 = $raw_ip;
 						$ipv4 = 'NONE';
 						// 反之，如果有 v6 那就來問問看 v4
 						if (function_exists('socket_create') && function_exists('socket_connect') && function_exists('socket_getsockname') && function_exists('socket_close')) {
@@ -653,12 +659,13 @@ class MxpDevTools {
 						}
 					}
 					restore_error_handler();
-					$UA = isset($body['UA']) ? $body['UA'] : '';
-					$asn = isset($body['CF']['asn']) ? $body['CF']['asn'] : '';
-					$asOrganization = isset($body['CF']['asOrganization']) ? $body['CF']['asOrganization'] : '';
-					$country = isset($body['CF']['country']) ? $body['CF']['country'] : '';
-					$city = isset($body['CF']['city']) ? $body['CF']['city'] : '';
-					$timezone = isset($body['CF']['timezone']) ? $body['CF']['timezone'] : '';
+					$UA = $body['UA'] ?? $body['ua'] ?? '';
+					$cf_data = $body['CF'] ?? $body['cf'] ?? array();
+					$asn = $cf_data['asn'] ?? $cf_data['ASN'] ?? '';
+					$asOrganization = $cf_data['asOrganization'] ?? '';
+					$country = $cf_data['country'] ?? '';
+					$city = $cf_data['city'] ?? '';
+					$timezone = $cf_data['timezone'] ?? '';
 					// $headers = wp_remote_retrieve_headers( $response );
 					$html = '<table><thead><tr><th colspan="2">當前主機資源</th></tr></thead><tbody>';
 					$html .= '<tr><td><strong>IPv4</strong></td><td>' . $ipv4 . "</td></tr>";

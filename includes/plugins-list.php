@@ -247,11 +247,11 @@ trait PluginsList {
         if (!is_super_admin()) {
             exit('此功能僅限網站最高權限管理人員使用。');
         }
-        $path         = sanitize_text_field($_GET['path']);
-        $type         = sanitize_text_field($_GET['type']);
-        $context      = sanitize_text_field($_GET['context']);
+        $path         = sanitize_text_field($_GET['path'] ?? '');
+        $type         = sanitize_text_field($_GET['type'] ?? '');
+        $context      = sanitize_text_field($_GET['context'] ?? '');
         $exclude_path = isset($_GET['exclude_path']) ? sanitize_text_field($_GET['exclude_path']) : '';
-        if (empty($path) || empty($type) || !in_array($type, array('file', 'folder'), true) || empty($context) || !wp_verify_nonce($_GET['_wpnonce'], 'mxp-download-current-plugins-' . $path)) {
+        if (empty($path) || empty($type) || !in_array($type, array('file', 'folder'), true) || empty($context) || !wp_verify_nonce($_GET['_wpnonce'] ?? '', 'mxp-download-current-plugins-' . $path)) {
             exit('驗證請求失敗，請再試一次。');
         }
         $path = base64_decode($path, true);
@@ -440,11 +440,11 @@ trait PluginsList {
                     ));
                     wp_enqueue_script($this->plugin_slug . '-themeforest-list');
                 } else {
-                    echo '<br/>若非無購買項目，請回報下列錯誤資訊至：im@mxp.tw<br/><br/><pre>' . print_r($response, true) . '</pre>';
+                    echo '<br/>若非無購買項目，請回報下列錯誤資訊至：im@mxp.tw<br/><br/><pre>' . esc_html(print_r($response, true)) . '</pre>';
                     wp_die();
                 }
             } else {
-                echo '<br/>若非授權碼錯誤或無購買項目，請回報下列錯誤資訊至：im@mxp.tw<br/><br/><pre>' . print_r($response, true) . '</pre>';
+                echo '<br/>若非授權碼錯誤或無購買項目，請回報下列錯誤資訊至：im@mxp.tw<br/><br/><pre>' . esc_html(print_r($response, true)) . '</pre>';
                 wp_die();
             }
         } else {

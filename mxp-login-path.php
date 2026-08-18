@@ -5,9 +5,9 @@
  * Description: 隱藏後台登入位置工具。啟用即更改預設登入網址為 /admin-staff/
  * Requires at least: 5.6
  * Requires PHP: 7.4
- * Tested up to: 7.0
- * Stable tag: 3.5.0
- * Version: 3.5.0
+ * Tested up to: 7.1
+ * Stable tag: 3.5.1
+ * Version: 3.5.1
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -107,6 +107,7 @@ class MDTHideLoginPage {
 		global $pagenow;
 
 		$request = parse_url($_SERVER['REQUEST_URI']);
+		$request_path = $request['path'] ?? '/';
 
 		$denied_slugs = array('wp-login', 'login', 'wp-activate', 'wp-register');
 
@@ -116,12 +117,12 @@ class MDTHideLoginPage {
 
 		$denied_slugs_to_regex = implode('|', $denied_slugs);
 
-		$is_wp_login = preg_match('#^\/(' . $denied_slugs_to_regex . ')(\.php)?$#i', untrailingslashit($request['path']));
+		$is_wp_login = preg_match('#^\/(' . $denied_slugs_to_regex . ')(\.php)?$#i', untrailingslashit($request_path));
 
 		if ($is_wp_login && !is_admin()) {
 			$this->wp_login_php = true;
 			$pagenow = 'index.php';
-		} elseif ((untrailingslashit($request['path']) === home_url(MDT_LOGIN_PATH, 'relative')) || (!get_option('permalink_structure') && isset($_GET[MDT_LOGIN_PATH]) && empty($_GET[MDT_LOGIN_PATH]))) {
+		} elseif ((untrailingslashit($request_path) === home_url(MDT_LOGIN_PATH, 'relative')) || (!get_option('permalink_structure') && isset($_GET[MDT_LOGIN_PATH]) && empty($_GET[MDT_LOGIN_PATH]))) {
 			$pagenow = 'wp-login.php';
 		}
 	}
@@ -143,11 +144,12 @@ class MDTHideLoginPage {
 		}
 
 		$request = parse_url($_SERVER['REQUEST_URI']);
+		$request_path = $request['path'] ?? '/';
 
 		// 請求登入情境
-		if ($pagenow === 'wp-login.php' && $request['path'] !== $this->user_trailingslashit($request['path']) && get_option('permalink_structure')) {
+		if ($pagenow === 'wp-login.php' && $request_path !== $this->user_trailingslashit($request_path) && get_option('permalink_structure')) {
 			$query_string = !empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '';
-			if (empty($_SERVER['QUERY_STRING']) && $request['path'] != home_url(MDT_LOGIN_PATH, 'relative')) {
+			if (empty($_SERVER['QUERY_STRING']) && $request_path != home_url(MDT_LOGIN_PATH, 'relative')) {
 				$this->set_error_404();
 			}
 

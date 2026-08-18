@@ -19,7 +19,7 @@ trait DatabaseOptimize {
 		if (!isset($_REQUEST['table']) || $_REQUEST['table'] == '') {
 			die('沒指定匯出資料表！');
 		}
-		if (!isset($_REQUEST['_wpnonce']) || !wp_verify_nonce($_REQUEST['_wpnonce'], 'mxp-mysqldump-' . $_REQUEST['database'] . '-' . $_REQUEST['table'])) {
+		if (!isset($_REQUEST['_wpnonce']) || !wp_verify_nonce($_REQUEST['_wpnonce'], 'mxp-mysqldump-' . ($_REQUEST['database'] ?? '') . '-' . ($_REQUEST['table'] ?? ''))) {
 			die('請求驗證有誤！');
 		}
 		$export_database = sanitize_text_field($_REQUEST['database']);
@@ -223,7 +223,7 @@ trait DatabaseOptimize {
 	}
 
 	public function mxp_ajax_mysqldump_large() {
-		$step = sanitize_text_field($_REQUEST['step']);
+		$step = sanitize_text_field($_REQUEST['step'] ?? '');
 		if (empty($step)) {
 			wp_send_json(array('success' => false, 'data' => array(), 'msg' => '缺少 step 階段的參數'));
 		}
@@ -413,7 +413,7 @@ trait DatabaseOptimize {
 		if (!is_super_admin()) {
 			wp_send_json(array('success' => false, 'data' => array(), 'msg' => '此功能僅限網站最高權限管理人員使用！'));
 		}
-		$step = sanitize_text_field($_REQUEST['step']);
+		$step = sanitize_text_field($_REQUEST['step'] ?? '');
 		if ($step == '') {
 			wp_send_json(array('success' => false, 'data' => array(), 'msg' => '缺少 step 階段的參數'));
 		}
@@ -434,12 +434,12 @@ trait DatabaseOptimize {
 		$step_0_option_name = 'mxp_dev_packfile_step0';
 		//第一階段先取得所有要打包的檔案資訊
 		if ($step == 0) {
-			$path = sanitize_text_field($_REQUEST['path']);
-			$type = sanitize_text_field($_REQUEST['type']);
-			$context = sanitize_text_field($_REQUEST['context']);
-			$exclude_path = sanitize_text_field($_REQUEST['exclude_path']);
+			$path = sanitize_text_field($_REQUEST['path'] ?? '');
+			$type = sanitize_text_field($_REQUEST['type'] ?? '');
+			$context = sanitize_text_field($_REQUEST['context'] ?? '');
+			$exclude_path = sanitize_text_field($_REQUEST['exclude_path'] ?? '');
 			//僅接受資料夾格式的打包
-			if (empty($path) || empty($type) || !in_array($type, array('folder'), true) || empty($context) || !wp_verify_nonce($_REQUEST['nonce'], 'mxp-download-current-plugins-' . $path)) {
+			if (empty($path) || empty($type) || !in_array($type, array('folder'), true) || empty($context) || !wp_verify_nonce($_REQUEST['nonce'] ?? '', 'mxp-download-current-plugins-' . $path)) {
 				wp_send_json(array('success' => false, 'data' => array(), 'msg' => '驗證請求失敗，請再試一次。'));
 			}
 			$path = base64_decode($path, true);
@@ -617,12 +617,12 @@ trait DatabaseOptimize {
 		}
 		//取得批次打包的資訊後開始打包
 		if ($step == 2) {
-			$zip_file_name = sanitize_text_field($_REQUEST['zip_file_name']);
-			$zip_file_path = sanitize_text_field($_REQUEST['zip_file_path']);
-			$option_key = sanitize_text_field($_REQUEST['option_key']);
-			$path = sanitize_text_field($_REQUEST['path']);
-			$type = sanitize_text_field($_REQUEST['type']);
-			if (empty($zip_file_name) || empty($zip_file_path) || !in_array($type, array('folder'), true) || empty($option_key) || !wp_verify_nonce($_REQUEST['nonce'], 'mxp-download-current-plugins-' . $path)) {
+			$zip_file_name = sanitize_text_field($_REQUEST['zip_file_name'] ?? '');
+			$zip_file_path = sanitize_text_field($_REQUEST['zip_file_path'] ?? '');
+			$option_key = sanitize_text_field($_REQUEST['option_key'] ?? '');
+			$path = sanitize_text_field($_REQUEST['path'] ?? '');
+			$type = sanitize_text_field($_REQUEST['type'] ?? '');
+			if (empty($zip_file_name) || empty($zip_file_path) || !in_array($type, array('folder'), true) || empty($option_key) || !wp_verify_nonce($_REQUEST['nonce'] ?? '', 'mxp-download-current-plugins-' . $path)) {
 				wp_send_json(array('success' => false, 'data' => array(), 'msg' => '驗證請求失敗，請再試一次。'));
 			}
 			$item = get_site_option($option_key, '');
@@ -660,11 +660,11 @@ trait DatabaseOptimize {
 		}
 		//打包下載與刪除options
 		if ($step == 3) {
-			$zip_file_name = sanitize_text_field($_REQUEST['zip_file_name']);
-			$zip_file_path = sanitize_text_field($_REQUEST['zip_file_path']);
-			$path = sanitize_text_field($_REQUEST['path']);
-			$type = sanitize_text_field($_REQUEST['type']);
-			if (empty($zip_file_name) || empty($zip_file_path) || !in_array($type, array('folder'), true) || !wp_verify_nonce($_REQUEST['nonce'], 'mxp-download-current-plugins-' . $path)) {
+			$zip_file_name = sanitize_text_field($_REQUEST['zip_file_name'] ?? '');
+			$zip_file_path = sanitize_text_field($_REQUEST['zip_file_path'] ?? '');
+			$path = sanitize_text_field($_REQUEST['path'] ?? '');
+			$type = sanitize_text_field($_REQUEST['type'] ?? '');
+			if (empty($zip_file_name) || empty($zip_file_path) || !in_array($type, array('folder'), true) || !wp_verify_nonce($_REQUEST['nonce'] ?? '', 'mxp-download-current-plugins-' . $path)) {
 				wp_send_json(array('success' => false, 'data' => array(), 'msg' => '驗證請求失敗，請再試一次。'));
 			}
 
@@ -699,16 +699,16 @@ trait DatabaseOptimize {
 		if (!is_super_admin()) {
 			wp_send_json(array('success' => false, 'data' => array(), 'msg' => '此功能僅限網站最高權限管理人員使用！'));
 		}
-		$step = sanitize_text_field($_REQUEST['step']);
+		$step = sanitize_text_field($_REQUEST['step'] ?? '');
 		if ($step == '') {
 			wp_send_json(array('success' => false, 'data' => array(), 'msg' => '缺少 step 階段的參數'));
 		}
-		$path = sanitize_text_field($_REQUEST['path']);
-		$type = sanitize_text_field($_REQUEST['type']);
-		$context = sanitize_text_field($_REQUEST['context']);
-		$exclude_path = sanitize_text_field($_REQUEST['exclude_path']);
+		$path = sanitize_text_field($_REQUEST['path'] ?? '');
+		$type = sanitize_text_field($_REQUEST['type'] ?? '');
+		$context = sanitize_text_field($_REQUEST['context'] ?? '');
+		$exclude_path = sanitize_text_field($_REQUEST['exclude_path'] ?? '');
 		//僅接受資料夾格式的打包
-		if (empty($path) || empty($type) || !in_array($type, array('folder'), true) || empty($context) || !wp_verify_nonce($_REQUEST['nonce'], 'mxp-download-current-plugins-' . $path)) {
+		if (empty($path) || empty($type) || !in_array($type, array('folder'), true) || empty($context) || !wp_verify_nonce($_REQUEST['nonce'] ?? '', 'mxp-download-current-plugins-' . $path)) {
 			wp_send_json(array('success' => false, 'data' => array(), 'msg' => '驗證請求失敗，請再試一次。'));
 		}
 		$path = base64_decode($path, true);
@@ -949,7 +949,7 @@ trait DatabaseOptimize {
 		$search_op = array();
 		if ($step == 2 && isset($_REQUEST['search_op']) && is_array($_REQUEST['search_op'])) {
 			$search_op = array_map('sanitize_text_field', $_REQUEST['search_op']);
-			$force = sanitize_text_field($_REQUEST['force']);
+			$force = sanitize_text_field($_REQUEST['force'] ?? '0');
 			if ($force != '0') {
 				$force = true;
 			}

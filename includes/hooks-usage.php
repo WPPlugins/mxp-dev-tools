@@ -88,13 +88,13 @@ class MxpDevHooksUsage {
 	}
 }
 
-$cookie = isset($_COOKIE) ? $_COOKIE : array();
 $login_flag = false;
-foreach ($cookie as $cookie_key => $cookie_value) {
-	if (strpos($cookie_key, 'wordpress_logged_in_') === 0 && $cookie_value != '') {
+if (isset($_REQUEST['debug'])) {
+	// 使用 wp_validate_auth_cookie 驗證實際 cookie 值（而非僅檢查 cookie 名稱是否存在）
+	if (function_exists('wp_validate_auth_cookie') && wp_validate_auth_cookie('', 'logged_in')) {
 		$login_flag = true;
 	}
 }
-if (isset($_REQUEST['debug']) && $login_flag) {
+if ($login_flag) {
 	new MxpDevHooksUsage();
 }

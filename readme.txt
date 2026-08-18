@@ -4,8 +4,8 @@ Donate link: https://mxp.tw/jT
 Tags: Mxp.TW, Development, Snippets, Reset, Optimiztion
 Requires at least: 5.6
 Requires PHP: 7.4
-Tested up to: 7.0
-Stable tag: 3.5.0
+Tested up to: 7.1
+Stable tag: 3.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,19 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 可以透過網站的[聯絡我](https://www.mxp.tw/contact/)，跟我說！
 
 == Changelog ==
+
+= 3.5.1 =
+
+* PHP 8.2+ 相容性修正：修正 undo.im API 回傳欄位大小寫不一致造成的 Fatal Error
+* PHP 8.2+ 相容性修正：修正 parse_url() 結果未檢查 path key 存在性的問題
+* PHP 8.2+ 相容性修正：修正所有未加 isset 防禦的 $_REQUEST/$_GET/$_POST 存取（約 20 處）
+* PHP 7.0+ 相容性修正：移除 preg_replace /e modifier，改用 preg_replace_callback
+* 安全修正：修正 Search-Replace DB 類別中的 $this->$db 變數參照錯誤
+* 安全修正：print_r 輸出全面加入 esc_html() 防止 XSS
+* 安全修正：Hooks 除錯模式改用 wp_validate_auth_cookie() 驗證身分
+* 安全修正：解密方法加入格式驗證防止 explode 失敗
+* 安全修正：排序欄位加入白名單驗證
+* 相容性宣告：Tested up to WordPress 7.1
 
 = 3.5.0 =
 
