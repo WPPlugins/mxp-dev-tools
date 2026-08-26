@@ -6,8 +6,8 @@
  * Requires at least: 5.6
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.5.1
- * Version: 3.5.1
+ * Stable tag: 3.5.2
+ * Version: 3.5.2
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -38,7 +38,7 @@ if (!defined('MDT_SITES_INFO_KEY')) {
 
 class MDTSiteManager {
 	public $plugin_slug = 'mdt-site-manager';
-	public static $VERSION = '3.5.1';
+	public static $VERSION = '3.5.2';
 
 	public function __construct() {
 		// 註冊程式碼片段的勾點
@@ -152,6 +152,9 @@ class MDTSiteManager {
 	}
 
 	public function ajax_action() {
+		if (!is_super_admin()) {
+			wp_send_json(array('code' => 403, 'msg' => '權限不足，僅超級管理員可執行此操作。'));
+		}
 		if (!isset($_POST['method']) || $_POST['method'] == '' || !isset($_POST['data']) || $_POST['data'] == '') {
 			wp_send_json(array('code' => 401, 'msg' => '錯誤的請求參數。'));
 		}

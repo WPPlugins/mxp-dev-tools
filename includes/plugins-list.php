@@ -58,27 +58,26 @@ trait PluginsList {
     public function mxp_ajax_install_plugin() {
         $nonce = sanitize_text_field(isset($_POST['nonce']) == true ? $_POST['nonce'] : "");
         if (!wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-plugin-list') && !wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-themeforest-list')) {
-            wp_send_json_error(array('status' => false, 'data' => array('msg' => '錯誤的請求來源')));
+            wp_send_json_error(array('errorCode' => 'invalid_nonce', 'errorMessage' => '錯誤的請求來源，請重新整理頁面後再試。'));
         }
         $activated = sanitize_text_field(isset($_POST['activated']) == true ? $_POST['activated'] : "");
         $file      = sanitize_text_field(isset($_POST['file']) == true ? $_POST['file'] : "");
-        $dlink     = isset($_POST['dlink']) == true ? $_POST['dlink'] : "";
+        $dlink     = isset($_POST['dlink']) == true ? esc_url_raw($_POST['dlink']) : "";
         $slug      = sanitize_text_field(isset($_POST['slug']) == true ? $_POST['slug'] : "");
         $update    = sanitize_text_field(isset($_POST['update']) == true ? $_POST['update'] : "");
         $version   = sanitize_text_field(isset($_POST['version']) == true ? $_POST['version'] : "");
         $name      = sanitize_text_field(isset($_POST['name']) == true ? $_POST['name'] : "");
         if ($activated == "" || $dlink == "" || $slug == "" || $version == "" || $name == "") {
-            wp_send_json_error(array('status' => false, 'data' => array('msg' => '錯誤的請求資料')));
+            wp_send_json_error(array('errorCode' => 'missing_params', 'errorMessage' => '錯誤的請求資料，缺少必要欄位。'));
         }
         if (empty($update) && ($activated === 'true' || $file != 'false')) {
-            wp_send_json_error(array('status' => false, 'data' => array('msg' => '已經安裝')));
+            wp_send_json_error(array('errorCode' => 'already_installed', 'errorMessage' => '此外掛已經安裝。'));
         }
         if (!wp_is_file_mod_allowed('mxp_ajax_install_plugin')) {
-            wp_send_json_error(array('status' => false, 'data' => array('msg' => '系統禁止檔案操作')));
+            wp_send_json_error(array('errorCode' => 'file_mod_disallowed', 'errorMessage' => '系統禁止檔案操作（目前登入的使用者不在允許清單中）。'));
         }
         include_once ABSPATH . 'wp-admin/includes/file.php';
         include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-        //code reference from wp-admin/includes/ajax-actions.php
         $skin = new \WP_Ajax_Upgrader_Skin();
         $args = array();
         if (!empty($update)) {
@@ -86,9 +85,9 @@ trait PluginsList {
         }
         $upgrader = new \Plugin_Upgrader($skin);
         $result   = $upgrader->install($dlink, $args);
-        if (defined('WP_DEBUG') && WP_DEBUG) {
-            $status['debug'] = $skin->get_upgrade_messages();
-        }
+        $status   = array('messages' => $skin->get_upgrade_messages());
+
+        // 硬錯誤：安裝流程本身失敗
         if (is_wp_error($result)) {
             $status['errorCode']    = $result->get_error_code();
             $status['errorMessage'] = $result->get_error_message();
@@ -97,19 +96,22 @@ trait PluginsList {
             $status['errorCode']    = $skin->result->get_error_code();
             $status['errorMessage'] = $skin->result->get_error_message();
             wp_send_json_error($status);
-        } elseif ($skin->get_errors()->get_error_code()) {
-            $status['errorMessage'] = $skin->get_error_messages();
-            wp_send_json_error($status);
         } elseif (is_null($result)) {
             global $wp_filesystem;
             $status['errorCode']    = 'unable_to_connect_to_filesystem';
             $status['errorMessage'] = __('Unable to connect to the filesystem. Please confirm your credentials.');
-            // Pass through the error from WP_Filesystem if one was raised.
-            if ($wp_filesystem instanceof WP_Filesystem_Base && is_wp_error($wp_filesystem->errors) && $wp_filesystem->errors->get_error_code()) {
+            if ($wp_filesystem instanceof \WP_Filesystem_Base && is_wp_error($wp_filesystem->errors) && $wp_filesystem->errors->get_error_code()) {
                 $status['errorMessage'] = esc_html($wp_filesystem->errors->get_error_message());
             }
             wp_send_json_error($status);
         }
+
+        // 走到這裡 = 外掛安裝/更新本身成功（$result === true）
+        // skin->get_errors() 可能包含語言包等附帶操作的非致命錯誤
+        if ($skin->get_errors()->get_error_code()) {
+            $status['warning'] = $skin->get_error_messages();
+        }
+
         if (!function_exists('install_plugin_install_status')) {
             require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
         }
@@ -120,31 +122,29 @@ trait PluginsList {
 
     public function mxp_ajax_install_plugin_from_url() {
         if (!wp_is_file_mod_allowed('mxp_ajax_install_plugin_from_url')) {
-            wp_send_json_error(array('status' => false, 'data' => array('msg' => '系統禁止檔案操作')));
+            wp_send_json_error(array('errorCode' => 'file_mod_disallowed', 'errorMessage' => '系統禁止檔案操作（目前登入的使用者不在允許清單中）。'));
         }
         $nonce = sanitize_text_field(isset($_POST['nonce']) == true ? $_POST['nonce'] : "");
         if (!wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-search-plugins')) {
-            wp_send_json_error(array('status' => false, 'data' => array('msg' => '錯誤的請求來源')));
+            wp_send_json_error(array('errorCode' => 'invalid_nonce', 'errorMessage' => '錯誤的請求來源，請重新整理頁面後再試。'));
         }
 
-        $dlink = isset($_POST['dlink']) == true ? $_POST['dlink'] : "";
+        $dlink = isset($_POST['dlink']) == true ? esc_url_raw($_POST['dlink']) : "";
         if ($dlink == "") {
-            wp_send_json_error(array('status' => false, 'data' => array('msg' => '錯誤，無帶入下載連結')));
+            wp_send_json_error(array('errorCode' => 'missing_dlink', 'errorMessage' => '錯誤，無帶入下載連結。'));
         }
         $slug = sanitize_text_field(isset($_POST['slug']) == true ? $_POST['slug'] : "");
         $name = sanitize_text_field(isset($_POST['name']) == true ? $_POST['name'] : "");
         if ($slug == "" || $name == "") {
-            wp_send_json_error(array('status' => false, 'data' => array('msg' => '錯誤的外掛資料')));
+            wp_send_json_error(array('errorCode' => 'missing_params', 'errorMessage' => '錯誤的外掛資料，缺少 slug 或 name。'));
         }
         include_once ABSPATH . 'wp-admin/includes/file.php';
         include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-        //code reference from wp-admin/includes/ajax-actions.php
         $skin     = new \WP_Ajax_Upgrader_Skin();
         $upgrader = new \Plugin_Upgrader($skin);
         $result   = $upgrader->install($dlink);
-        if (defined('WP_DEBUG') && WP_DEBUG) {
-            $status['debug'] = $skin->get_upgrade_messages();
-        }
+        $status   = array('messages' => $skin->get_upgrade_messages());
+
         if (is_wp_error($result)) {
             $status['errorCode']    = $result->get_error_code();
             $status['errorMessage'] = $result->get_error_message();
@@ -153,28 +153,30 @@ trait PluginsList {
             $status['errorCode']    = $skin->result->get_error_code();
             $status['errorMessage'] = $skin->result->get_error_message();
             wp_send_json_error($status);
-        } elseif ($skin->get_errors()->get_error_code()) {
-            $status['errorMessage'] = $skin->get_error_messages();
-            wp_send_json_error($status);
         } elseif (is_null($result)) {
             global $wp_filesystem;
             $status['errorCode']    = 'unable_to_connect_to_filesystem';
             $status['errorMessage'] = __('Unable to connect to the filesystem. Please confirm your credentials.');
-            // Pass through the error from WP_Filesystem if one was raised.
-            if ($wp_filesystem instanceof WP_Filesystem_Base && is_wp_error($wp_filesystem->errors) && $wp_filesystem->errors->get_error_code()) {
+            if ($wp_filesystem instanceof \WP_Filesystem_Base && is_wp_error($wp_filesystem->errors) && $wp_filesystem->errors->get_error_code()) {
                 $status['errorMessage'] = esc_html($wp_filesystem->errors->get_error_message());
             }
             wp_send_json_error($status);
         }
+
+        // 安裝成功，附帶 warning（語言包等非致命錯誤）
+        if ($skin->get_errors()->get_error_code()) {
+            $status['warning'] = $skin->get_error_messages();
+        }
+
         if (!function_exists('install_plugin_install_status')) {
             require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
         }
         $pluginInfo     = install_plugin_install_status(array('name' => $name, 'slug' => $slug, 'version' => '0.1'));
         $status['info'] = $pluginInfo;
         if (isset($_POST['active']) && $_POST['active'] == 1) {
-            $result = activate_plugin($pluginInfo['file']);
-            if (is_wp_error($result)) {
-                wp_send_json_error($result);
+            $activate_result = activate_plugin($pluginInfo['file']);
+            if (is_wp_error($activate_result)) {
+                $status['warning'] = trim(($status['warning'] ?? '') . ' 外掛已安裝，但啟用失敗：' . wp_strip_all_tags($activate_result->get_error_message()));
             }
         }
         wp_send_json_success($status);
@@ -183,38 +185,39 @@ trait PluginsList {
     public function mxp_ajax_activate_plugin() {
         $nonce = sanitize_text_field(isset($_POST['nonce']) == true ? $_POST['nonce'] : "");
         if (!wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-plugin-list') && !wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-themeforest-list')) {
-            wp_send_json_error(array('activated' => false, 'data' => array('msg' => '錯誤的請求')));
+            wp_send_json_error(array('activated' => false, 'errorCode' => 'invalid_nonce', 'errorMessage' => '錯誤的請求來源，請重新整理頁面後再試。'));
         }
         $name = sanitize_text_field(isset($_POST['name']) == true ? $_POST['name'] : "");
-        $file = isset($_POST['file']) ? sanitize_text_field(isset($_POST['file']) == true ? $_POST['file'] : "") : $this->get_plugin_file($name);
-        if (!isset($file)) {
-            wp_send_json_error(array('activated' => false, 'data' => array('msg' => '找不到啟動來源')));
+        $file = isset($_POST['file']) ? sanitize_text_field($_POST['file']) : $this->get_plugin_file($name);
+        if (empty($file)) {
+            wp_send_json_error(array('activated' => false, 'errorCode' => 'plugin_not_found', 'errorMessage' => '找不到外掛檔案，無法啟用（name: ' . $name . '）。'));
         }
-        activate_plugins($file);
+        $activate_result = activate_plugin($file);
+        if (is_wp_error($activate_result)) {
+            wp_send_json_error(array('activated' => false, 'errorCode' => $activate_result->get_error_code(), 'errorMessage' => wp_strip_all_tags($activate_result->get_error_message())));
+        }
         if (is_plugin_active($file)) {
             wp_send_json_success(array('activated' => true));
         } else {
-            wp_send_json_error(array('activated' => false));
+            wp_send_json_error(array('activated' => false, 'errorCode' => 'activation_failed', 'errorMessage' => '外掛啟用失敗（file: ' . $file . '），可能有 fatal error 或相依性問題。'));
         }
     }
 
     public function mxp_ajax_install_theme() {
         if (!wp_is_file_mod_allowed('mxp_ajax_install_theme')) {
-            wp_send_json_error(array('status' => false, 'data' => array('msg' => '系統禁止檔案操作')));
+            wp_send_json_error(array('errorCode' => 'file_mod_disallowed', 'errorMessage' => '系統禁止檔案操作（目前登入的使用者不在允許清單中）。'));
         }
         $nonce = sanitize_text_field(isset($_POST['nonce']) == true ? $_POST['nonce'] : "");
-        $dlink = isset($_POST['dlink']) == true ? $_POST['dlink'] : "";
+        $dlink = isset($_POST['dlink']) == true ? esc_url_raw($_POST['dlink']) : "";
         if (!wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-themeforest-list') || $dlink == "") {
-            wp_send_json_error(array('data' => array('msg' => '錯誤的請求')));
+            wp_send_json_error(array('errorCode' => 'invalid_request', 'errorMessage' => '錯誤的請求（nonce 驗證失敗或缺少下載連結）。'));
         }
         include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-        //code reference from wp-admin/includes/ajax-actions.php
         $skin     = new \WP_Ajax_Upgrader_Skin();
         $upgrader = new \Theme_Upgrader($skin);
         $result   = $upgrader->install($dlink);
-        if (defined('WP_DEBUG') && WP_DEBUG) {
-            $status['debug'] = $skin->get_upgrade_messages();
-        }
+        $status   = array('messages' => $skin->get_upgrade_messages());
+
         if (is_wp_error($result)) {
             $status['errorCode']    = $result->get_error_code();
             $status['errorMessage'] = $result->get_error_message();
@@ -223,19 +226,21 @@ trait PluginsList {
             $status['errorCode']    = $skin->result->get_error_code();
             $status['errorMessage'] = $skin->result->get_error_message();
             wp_send_json_error($status);
-        } elseif ($skin->get_errors()->get_error_code()) {
-            $status['errorMessage'] = $skin->get_error_messages();
-            wp_send_json_error($status);
         } elseif (is_null($result)) {
             global $wp_filesystem;
             $status['errorCode']    = 'unable_to_connect_to_filesystem';
             $status['errorMessage'] = __('Unable to connect to the filesystem. Please confirm your credentials.');
-            // Pass through the error from WP_Filesystem if one was raised.
-            if ($wp_filesystem instanceof WP_Filesystem_Base && is_wp_error($wp_filesystem->errors) && $wp_filesystem->errors->get_error_code()) {
+            if ($wp_filesystem instanceof \WP_Filesystem_Base && is_wp_error($wp_filesystem->errors) && $wp_filesystem->errors->get_error_code()) {
                 $status['errorMessage'] = esc_html($wp_filesystem->errors->get_error_message());
             }
             wp_send_json_error($status);
         }
+
+        // 安裝成功，附帶 warning（語言包等非致命錯誤）
+        if ($skin->get_errors()->get_error_code()) {
+            $status['warning'] = $skin->get_error_messages();
+        }
+
         wp_send_json_success($status);
     }
 

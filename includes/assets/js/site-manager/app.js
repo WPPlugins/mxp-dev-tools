@@ -95,6 +95,7 @@
             alert('請求有誤。');
             return;
         }
+        $(self).prop('disabled', true).text('刪除中...');
         var data = {
             'action': 'mxp_ajax_site_mamager',
             'nonce': MXP.nonce,
@@ -107,7 +108,11 @@
                 location.reload();
             } else {
                 alert(res.msg);
+                $(self).prop('disabled', false).text('刪除');
             }
+        }).fail(function() {
+            alert('請求失敗，請稍後重試。');
+            $(self).prop('disabled', false).text('刪除');
         });
     }
 
@@ -118,6 +123,7 @@
             alert('請求有誤。');
             return;
         }
+        $(self).prop('disabled', true).text('登入中...');
         var data = {
             'action': 'mxp_ajax_site_mamager',
             'nonce': MXP.nonce,
@@ -131,6 +137,10 @@
             } else {
                 alert(res.msg);
             }
+            $(self).prop('disabled', false).text('登入');
+        }).fail(function() {
+            alert('請求失敗，請稍後重試。');
+            $(self).prop('disabled', false).text('登入');
         });
     }
     // 複製匯出資料
@@ -210,6 +220,8 @@
             if (!confirm('你是否確認要重置本站的設定資料？')) {
                 return;
             }
+            var self = this;
+            $(self).prop('disabled', true).text('重置中...');
             var data = {
                 'action': 'mxp_ajax_site_mamager',
                 'nonce': MXP.nonce,
@@ -222,7 +234,11 @@
                     location.reload();
                 } else {
                     alert(res.msg);
+                    $(self).prop('disabled', false).text('重置網站密鑰');
                 }
+            }).fail(function() {
+                alert('請求失敗，請稍後重試。');
+                $(self).prop('disabled', false).text('重置網站密鑰');
             });
         });
         // 匯入其它網站資訊
@@ -232,6 +248,8 @@
                 alert('匯入資料不得為空。');
                 return;
             }
+            var self = this;
+            $(self).prop('disabled', true).text('匯入中...');
             var data = {
                 'action': 'mxp_ajax_site_mamager',
                 'nonce': MXP.nonce,
@@ -244,11 +262,17 @@
                     location.reload();
                 } else {
                     alert(res.msg);
+                    $(self).prop('disabled', false).text('匯入網站設定');
                 }
+            }).fail(function() {
+                alert('請求失敗，請稍後重試。');
+                $(self).prop('disabled', false).text('匯入網站設定');
             });
         });
         // 匯出當前網站資訊
         $('#export_site').click(function() {
+            var self = this;
+            $(self).prop('disabled', true).text('匯出中...');
             var data = {
                 'action': 'mxp_ajax_site_mamager',
                 'nonce': MXP.nonce,
@@ -261,6 +285,10 @@
                 } else {
                     alert(res.msg);
                 }
+                $(self).prop('disabled', false).text('匯出網站設定');
+            }).fail(function() {
+                alert('請求失敗，請稍後重試。');
+                $(self).prop('disabled', false).text('匯出網站設定');
             });
         });
     });

@@ -5,7 +5,7 @@ Tags: Mxp.TW, Development, Snippets, Reset, Optimiztion
 Requires at least: 5.6
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.5.1
+Stable tag: 3.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,14 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 可以透過網站的[聯絡我](https://www.mxp.tw/contact/)，跟我說！
 
 == Changelog ==
+
+= 3.5.2 =
+
+* 修正外掛與主題安裝流程的錯誤處理，改用一致的 errorCode/errorMessage 回應格式。
+* 修正安裝成功但語言包等非致命錯誤時誤判失敗的問題，改為成功並顯示警告。
+* 修正資料庫搜尋與取代實際執行時仍帶入 dry_run 的問題。
+* 改善資料庫最佳化與站點管理 AJAX 操作失敗時的前端狀態回復。
+* 安全強化：限制外掛搜尋 iframe 訊息來源，並跳脫 AJAX 錯誤與警告訊息避免 XSS。
 
 = 3.5.1 =
 

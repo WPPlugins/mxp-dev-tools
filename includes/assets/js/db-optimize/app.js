@@ -192,8 +192,12 @@
                             method: "POST",
                             url: MXP.ajaxurl,
                             cache: false,
-                            error: function(res) {
-                                console.log('Error', res);
+                            context: { option_names: tmp },
+                            error: function(jqXHR, textStatus, errorThrown) {
+                                console.log('Error', textStatus, errorThrown);
+                                for (var j = 0; j < this.option_names.length; j++) {
+                                    $('#res_' + $.escapeSelector(this.option_names[j])).html(this.option_names[j] + '<font color="red"> 》操作失敗（' + textStatus + '），請稍後重試。</font>');
+                                }
                             },
                             success: function(res) {
                                 if (res.success) {
@@ -205,8 +209,7 @@
                                             $('#res_' + $.escapeSelector(res.data[i])).html('<del>' + res.data[i] + '</del><font color="red"> 》已' + action + '清除！</font>');
                                         }
                                     } else {
-                                        var get_slug = this.data.split('=');
-                                        var el_id = get_slug[get_slug.length - 1];
+                                        var el_id = this.option_names[0];
                                         $('#res_' + $.escapeSelector(el_id)).html('<del>' + el_id + '</del><font color="blue"> 》使用中的參數，不清除。</font>');
                                     }
                                 }
@@ -290,8 +293,12 @@
                             method: "POST",
                             url: MXP.ajaxurl,
                             cache: false,
-                            error: function(res) {
-                                console.log('Error', res);
+                            context: { meta_ids: tmp, prefix: 'postmeta' },
+                            error: function(jqXHR, textStatus, errorThrown) {
+                                console.log('Error', textStatus, errorThrown);
+                                for (var j = 0; j < this.meta_ids.length; j++) {
+                                    $('#res_postmeta_' + $.escapeSelector(this.meta_ids[j])).html('<font color="red"> 》操作失敗（' + textStatus + '）</font>');
+                                }
                             },
                             success: function(res) {
                                 if (res.success) {
@@ -380,8 +387,12 @@
                             method: "POST",
                             url: MXP.ajaxurl,
                             cache: false,
-                            error: function(res) {
-                                console.log('Error', res);
+                            context: { meta_ids: tmp, prefix: 'usermeta' },
+                            error: function(jqXHR, textStatus, errorThrown) {
+                                console.log('Error', textStatus, errorThrown);
+                                for (var j = 0; j < this.meta_ids.length; j++) {
+                                    $('#res_usermeta_' + $.escapeSelector(this.meta_ids[j])).html('<font color="red"> 》操作失敗（' + textStatus + '）</font>');
+                                }
                             },
                             success: function(res) {
                                 if (res.success) {

@@ -14,6 +14,15 @@
             }
         }
     }
+
+    function formatError(res) {
+        return window.MxpAjaxHelpers.formatErrorHtml(res, '安裝/更新失敗');
+    }
+
+    function formatSuccess(res, defaultMsg) {
+        return window.MxpAjaxHelpers.formatSuccess(res, defaultMsg, '安裝/更新');
+    }
+
     $(document).ajaxStop(function() {
         reload_status();
     });
@@ -41,11 +50,10 @@
                         var update_info = JSON.parse(res.data.info);
                         info.file = update_info.file;
                         info.status = update_info.status;
-                        $('div.' + id).html('<font color=blue>安裝成功！</font>');
+                        $('div.' + id).html(formatSuccess(res, '安裝成功！'));
                         $('#' + id).val(JSON.stringify(info));
                     } else {
-                        var msg = res.data.errorMessage !== undefined ? res.data.errorMessage : res.data.data.msg;
-                        $('div.' + id).html('<font color=red>' + msg + '</font>');
+                        $('div.' + id).html('<font color=red>' + formatError(res) + '</font>');
                         $(self).prop('disabled', true);
                     }
                     next();
@@ -75,11 +83,10 @@
                         var update_info = JSON.parse(res.data.info);
                         info.file = update_info.file;
                         info.status = update_info.status;
-                        $('div.' + id).html('<font color=blue>更新成功！</font>');
+                        $('div.' + id).html(formatSuccess(res, '更新成功！'));
                         $('#' + id).val(JSON.stringify(info));
                     } else {
-                        var msg = res.data.errorMessage !== undefined ? res.data.errorMessage : res.data.data.msg;
-                        $('div.' + id).html('<font color=red>' + msg + '</font>');
+                        $('div.' + id).html('<font color=red>' + formatError(res) + '</font>');
                         $(self).prop('disabled', true);
                     }
                     next();
@@ -110,12 +117,13 @@
                         $('div.' + id).html('<font color=blue>啟動成功！</br>(需重新整理畫面)</font>');
                         $('#' + id).val(JSON.stringify(info));
                     } else {
-                        if (res.data) {
-                            $('div.' + id).html('<font color=red>' + res.data.msg + '</font>');
-                            $(self).prop('disabled', true);
+                        if (res.data && (res.data.msg || res.data.errorMessage)) {
+                            var msg = res.data.errorMessage || res.data.msg;
+                            $('div.' + id).html('<font color=red>' + window.MxpAjaxHelpers.escapeHtml(msg) + '</font>');
                         } else {
                             $('div.' + id).html('<font color=red>外掛有設定回應（待全部安裝完成後重新整理頁面即可）</font>');
                         }
+                        $(self).prop('disabled', true);
                     }
                     next();
                 });

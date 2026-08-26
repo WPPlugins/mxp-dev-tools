@@ -6,8 +6,8 @@
  * Requires at least: 5.6
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.5.1
- * Version: 3.5.1
+ * Stable tag: 3.5.2
+ * Version: 3.5.2
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -40,7 +40,7 @@ class MxpDevTools {
 	use SearchReplace;
 	use Utility;
 	use PluginReplace;
-	static $VERSION = '3.5.1';
+	static $VERSION = '3.5.2';
 	private $themeforest_api_base_url = 'https://api.envato.com/v3';
 	protected static $instance = null;
 	public $plugin_slug = 'mxp_wp_dev_tools';
@@ -100,9 +100,10 @@ class MxpDevTools {
 	}
 
 	public function load_assets() {
-		wp_register_script($this->plugin_slug . '-plugins-list', plugin_dir_url(__FILE__) . 'includes/assets/js/plugins-list/app.js', array('jquery'), self::$VERSION, false);
-		wp_register_script($this->plugin_slug . '-themeforest-list', plugin_dir_url(__FILE__) . 'includes/assets/js/themeforest-list/app.js', array('jquery'), self::$VERSION, false);
-		wp_register_script($this->plugin_slug . '-search-plugins', plugin_dir_url(__FILE__) . 'includes/assets/js/search-plugins/app.js', array('jquery'), self::$VERSION, false);
+		wp_register_script($this->plugin_slug . '-ajax-helpers', plugin_dir_url(__FILE__) . 'includes/assets/js/common/mxp-ajax-helpers.js', array(), self::$VERSION, false);
+		wp_register_script($this->plugin_slug . '-plugins-list', plugin_dir_url(__FILE__) . 'includes/assets/js/plugins-list/app.js', array('jquery', $this->plugin_slug . '-ajax-helpers'), self::$VERSION, false);
+		wp_register_script($this->plugin_slug . '-themeforest-list', plugin_dir_url(__FILE__) . 'includes/assets/js/themeforest-list/app.js', array('jquery', $this->plugin_slug . '-ajax-helpers'), self::$VERSION, false);
+		wp_register_script($this->plugin_slug . '-search-plugins', plugin_dir_url(__FILE__) . 'includes/assets/js/search-plugins/app.js', array('jquery', $this->plugin_slug . '-ajax-helpers'), self::$VERSION, false);
 		wp_register_script($this->plugin_slug . '-db-search-replace', plugin_dir_url(__FILE__) . 'includes/assets/js/search-replace/app.js', array('jquery'), self::$VERSION, false);
 		wp_register_script($this->plugin_slug . '-db-optimize', plugin_dir_url(__FILE__) . 'includes/assets/js/db-optimize/app.js', array('jquery'), self::$VERSION, false);
 		wp_register_script($this->plugin_slug . '-dashboard', plugin_dir_url(__FILE__) . 'includes/assets/js/dashboard/app.js', array('jquery'), self::$VERSION, false);

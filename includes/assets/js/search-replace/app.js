@@ -110,6 +110,7 @@
             // preview_result 
             $('#preview_result').html('<strong><font color="blue">執行中，如果修改的資料表數量很多，需要花費多一點時間，請耐心等待。</font></strong');
             $('#replace_preview').prop('disabled', true);
+            var pendingRequests = tables.length * replace_from.length;
             //重置「操作」資訊
             $('.table_result').each(function(i, e) {
                 $(e).html('');
@@ -131,6 +132,7 @@
                         },
                         error: function(res) {
                             console.log('Error', res);
+                            $('#preview_result').html('<strong><font color="red">預覽操作發生錯誤，請查看瀏覽器 Console 取得詳細資訊。</font></strong>');
                         },
                         success: function(res) {
                             var _self = this;
@@ -164,7 +166,10 @@
                             } else {
                                 console.log(res.data);
                             }
-                            if (_self.r_index == 0) {
+                        },
+                        complete: function() {
+                            pendingRequests--;
+                            if (pendingRequests === 0) {
                                 $('#replace_preview').prop('disabled', false);
                             }
                         },
@@ -212,6 +217,7 @@
             }
             $('#replace_result').html('<strong><font color="red">執行中，如果修改的資料表數量很多，需要花費多一點時間，請耐心等待。</font></strong');
             $('#go_replace').prop('disabled', true);
+            var pendingRequests = tables.length * replace_from.length;
             $('.table_result').each(function(i, e) {
                 $(e).html('');
             });
@@ -232,6 +238,8 @@
                         },
                         error: function(res) {
                             console.log('Error', res);
+                            $('#replace_result').html('<strong><font color="red">取代操作發生錯誤，請查看瀏覽器 Console 取得詳細資訊。</font></strong>');
+                            // Button is restored after every queued request completes.
                         },
                         success: function(res) {
                             var _self = this;
@@ -265,8 +273,11 @@
                             } else {
                                 console.log(res.data);
                             }
-                            if (_self.r_index == 0) {
-                                $('#replace_result').prop('disabled', false);
+                        },
+                        complete: function() {
+                            pendingRequests--;
+                            if (pendingRequests === 0) {
+                                $('#go_replace').prop('disabled', false);
                             }
                         },
                         data: {
@@ -275,8 +286,7 @@
                             'tables': [tables[t_index]],
                             'replace_from': [replace_from[r_index]],
                             'replace_to': [replace_to[r_index]],
-                            'dbname': dbname,
-                            'dry_run': true
+                            'dbname': dbname
                         }
                     };
                     $.ajaxQueue.addRequest(ajax_options);

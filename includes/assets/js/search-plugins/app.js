@@ -5,16 +5,16 @@ jQuery(document).ready(function() {
         document.getElementById('mxp-plugins-search').contentWindow.postMessage({
             key: 'mxp_dev_tools',
             value: MXP.install_plugins
-        }, '*');
+        }, 'https://live.mxp.tw');
     });
 });
 var eventMethod = window.addEventListener ? "addEventListener" : "attachEvent";
 var eventer = window[eventMethod];
 var messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
 eventer(messageEvent, function(e) {
-    // if (e.origin !== "*") return;
-    //if (e.data === "myevent" || e.message === "myevent")
-    // console.log("input", e);
+    if (e.origin !== 'https://live.mxp.tw' || !e.data || typeof e.data !== 'object') {
+        return;
+    }
     if (e.data.slug !== undefined) {
         if (document.mxp_install_plugins.includes(e.data.slug)) {
             alert('已安裝過此外掛。');
@@ -38,27 +38,31 @@ eventer(messageEvent, function(e) {
         }
         document.mxp_install_lock = 1;
         jQuery.post(MXP.ajaxurl, data, function(res) {
-            console.log(res);
+            console.log('[MXP Dev Tools] install_plugin_from_url response:', res);
             document.mxp_install_lock = 0;
             if (res.success !== undefined && res.success == true) {
                 document.mxp_install_plugins.push(e.data.slug);
                 document.getElementById('mxp-plugins-search').contentWindow.postMessage({
                     key: 'mxp_dev_tools',
                     value: MXP.install_plugins
-                }, '*');
+                }, 'https://live.mxp.tw');
                 document.getElementById('mxp-plugins-search').contentWindow.postMessage({
                     key: 'install_successfully',
                     value: e.data.slug
-                }, '*');
-                alert('安裝成功！');
+                }, 'https://live.mxp.tw');
+                var successMsg = '安裝成功！';
+                if (res.data && res.data.warning) {
+                    successMsg += '\n\n⚠ 附帶警告：' + res.data.warning;
+                    console.warn('[MXP Dev Tools] 安裝成功但有警告:', res.data.warning);
+                }
+                alert(successMsg);
             } else if (res.success == false) {
-                var code = res.data.errorCode !== undefined ? res.data.errorCode : 'NONE';
-                var msg = res.data.errorMessage !== undefined ? res.data.errorMessage : res.data.data.msg;
-                alert('安裝失敗： CODE: ' + code + '\n' + 'MSG: ' + msg);
+                var errorDetail = window.MxpAjaxHelpers.formatError(res, '外掛安裝失敗');
+                alert('安裝失敗：\n\n' + errorDetail);
                 document.getElementById('mxp-plugins-search').contentWindow.postMessage({
                     key: 'active_button',
                     value: e.data.slug
-                }, '*');
+                }, 'https://live.mxp.tw');
             }
         });
     }
