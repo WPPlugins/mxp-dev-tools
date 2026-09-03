@@ -6,8 +6,8 @@
  * Requires at least: 5.6
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.5.6
- * Version: 3.5.6
+ * Stable tag: 3.5.7
+ * Version: 3.5.7
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -1036,6 +1036,16 @@ class MDTSnippets {
 			$provider = isset($result['provider']) ? $result['provider'] : 'none';
 			$expiration = isset($result['selected_expiration']) ? $result['selected_expiration'] : null;
 			$errors = isset($result['errors']) && is_array($result['errors']) ? implode('; ', array_filter($result['errors'])) : '';
+			$display_domain = $this->domain_expiry_display_domain($domain, $result);
+			$checked_domain = !empty($result['registrable_domain']) ? $result['registrable_domain'] : $domain;
+			$source_types = $this->domain_expiry_result_source_types($result);
+			$source_meta = array();
+			if ($checked_domain !== $display_domain) {
+				$source_meta[] = '查詢網域: ' . $checked_domain;
+			}
+			if (!empty($source_types)) {
+				$source_meta[] = '來源: ' . implode(', ', $source_types);
+			}
 			if ($errors === '' && isset($result['errors']['normalizer'])) {
 				$errors = $result['errors']['normalizer'];
 			}
@@ -1049,7 +1059,7 @@ class MDTSnippets {
 			$status_class = preg_replace('/[^a-z0-9_-]+/i', '-', strtolower($status));
 			echo '<section class="mxp-domain-expiry-card">';
 			echo '<div class="mxp-domain-expiry-card-header">';
-			echo '<div class="mxp-domain-expiry-domain">' . esc_html($domain) . '<small class="mxp-domain-expiry-source">' . esc_html(!empty($result['source_hosts']) ? implode(', ', $result['source_hosts']) : '') . '</small></div>';
+			echo '<div class="mxp-domain-expiry-domain">' . esc_html($display_domain) . '<small class="mxp-domain-expiry-source">' . esc_html(implode(' | ', $source_meta)) . '</small></div>';
 			echo '<span class="mxp-domain-expiry-status mxp-domain-expiry-status-' . esc_attr($status_class) . '">' . esc_html($status) . '</span>';
 			echo '</div>';
 			echo '<dl>';
@@ -1090,7 +1100,8 @@ class MDTSnippets {
 			nocache_headers();
 		}
 		echo '<div class="wrap">';
-		echo '<h1>網域到期檢查完整資訊：' . esc_html($domain) . '</h1>';
+		$display_domain = $this->domain_expiry_display_domain($domain, $results[$domain]);
+		echo '<h1>網域到期檢查完整資訊：' . esc_html($display_domain) . '</h1>';
 		echo '<p><a class="button" href="' . esc_url(admin_url('index.php')) . '">返回控制台</a></p>';
 		echo '<p>此頁僅限管理員檢視。WHOIS 原始回應可能包含註冊聯絡資料，請勿公開分享。</p>';
 		echo '<pre style="box-sizing:border-box;width:100%;max-width:100%;white-space:pre-wrap;word-break:break-word;overflow:auto;max-height:70vh;padding:12px;background:#fff;border:1px solid #ccd0d4;">' . esc_html($this->domain_expiry_json_encode($results[$domain])) . '</pre>';
@@ -1122,33 +1133,52 @@ class MDTSnippets {
 		$checked = 0;
 		$now = time();
 		$active_keys = array();
+		$entries = array();
+		$metadata = array();
 		foreach ($domains as $input => $sources) {
+			$sources = is_array($sources) ? $sources : array($sources);
 			$normalized = $checker->normalize($input);
-			if (!empty($normalized['ok']) && !empty($normalized['registrable_domain'])) {
-				$active_keys[$normalized['registrable_domain']] = true;
+			$key = !empty($normalized['registrable_domain']) ? $normalized['registrable_domain'] : (!empty($normalized['ascii_host']) ? $normalized['ascii_host'] : strtolower($input));
+			$entries[] = array(
+				'input' => $input,
+				'sources' => $sources,
+				'normalized' => $normalized,
+				'key' => $key,
+			);
+			if (empty($normalized['ok']) || empty($normalized['registrable_domain'])) {
+				continue;
 			}
+			$active_keys[$key] = true;
+			$entry_metadata = $this->domain_expiry_metadata_from_entry($normalized, $sources);
+			$metadata[$key] = isset($metadata[$key]) ? $this->domain_expiry_merge_metadata($metadata[$key], $entry_metadata) : $entry_metadata;
 		}
 		foreach ($results as $domain => $result) {
 			if (empty($active_keys[$domain]) && isset($result['status']) && $result['status'] === 'skipped') {
 				unset($results[$domain]);
 			}
 		}
-		foreach ($domains as $input => $sources) {
-			$normalized = $checker->normalize($input);
-			$key = !empty($normalized['registrable_domain']) ? $normalized['registrable_domain'] : (!empty($normalized['ascii_host']) ? $normalized['ascii_host'] : strtolower($input));
+		foreach ($entries as $entry) {
+			$input = $entry['input'];
+			$sources = $entry['sources'];
+			$normalized = $entry['normalized'];
+			$key = $entry['key'];
 			if (empty($normalized['ok'])) {
 				unset($results[$key]);
 				continue;
 			}
+			$result_metadata = isset($metadata[$key]) ? $metadata[$key] : $this->domain_expiry_metadata_from_entry($normalized, $sources);
 			if (!$force && !empty($results[$key]['expires_at']) && (int) $results[$key]['expires_at'] > $now) {
-				$results[$key]['source_hosts'] = array_values(array_unique(array_merge(isset($results[$key]['source_hosts']) && is_array($results[$key]['source_hosts']) ? $results[$key]['source_hosts'] : array(), $sources)));
+				$results[$key] = $this->domain_expiry_apply_metadata($results[$key], $result_metadata);
 				continue;
 			}
 			if (!$force && $checked >= $max) {
+				if (isset($results[$key])) {
+					$results[$key] = $this->domain_expiry_apply_metadata($results[$key], $result_metadata);
+				}
 				continue;
 			}
 			$result = $checker->check($input, (int) MDT_DOMAIN_EXPIRY_QUERY_TIMEOUT);
-			$result['source_hosts'] = array_values(array_unique($sources));
+			$result = $this->domain_expiry_apply_metadata($result, $result_metadata);
 			if (empty($result['expires_at'])) {
 				$result['expires_at'] = time() + (empty($result['selected_expiration']) ? DAY_IN_SECONDS : $checker->result_ttl($result));
 			}
@@ -1223,6 +1253,129 @@ class MDTSnippets {
 		$domains[$domain] = array_values(array_unique($domains[$domain]));
 	}
 
+	private function domain_expiry_metadata_from_entry($normalized, $sources) {
+		$source_types = array();
+		foreach ((array) $sources as $source) {
+			if (is_scalar($source) && (string) $source !== '') {
+				$source_types[] = (string) $source;
+			}
+		}
+		$source_hosts = array();
+		if (!empty($normalized['ascii_host'])) {
+			$source_hosts[] = $normalized['ascii_host'];
+		} elseif (!empty($normalized['host'])) {
+			$source_hosts[] = $normalized['host'];
+		}
+		return array(
+			'source_types' => array_values(array_unique($source_types)),
+			'source_hosts' => array_values(array_unique($source_hosts)),
+		);
+	}
+
+	private function domain_expiry_merge_metadata($left, $right) {
+		return array(
+			'source_types' => array_values(array_unique(array_merge(
+				isset($left['source_types']) && is_array($left['source_types']) ? $left['source_types'] : array(),
+				isset($right['source_types']) && is_array($right['source_types']) ? $right['source_types'] : array()
+			))),
+			'source_hosts' => array_values(array_unique(array_merge(
+				isset($left['source_hosts']) && is_array($left['source_hosts']) ? $left['source_hosts'] : array(),
+				isset($right['source_hosts']) && is_array($right['source_hosts']) ? $right['source_hosts'] : array()
+			))),
+		);
+	}
+
+	private function domain_expiry_apply_metadata($result, $metadata) {
+		$metadata_types = isset($metadata['source_types']) && is_array($metadata['source_types']) ? $metadata['source_types'] : array();
+		$source_types = !empty($metadata_types) ? array_values(array_unique(array_filter(array_map('strval', $metadata_types)))) : $this->domain_expiry_result_source_types($result);
+		$hosts = array_merge(
+			$this->domain_expiry_result_hosts($result),
+			isset($metadata['source_hosts']) && is_array($metadata['source_hosts']) ? $metadata['source_hosts'] : array()
+		);
+		$result['source_types'] = $source_types;
+		$result['source_hosts'] = array_values(array_unique(array_filter(array_map('strval', $hosts))));
+		return $result;
+	}
+
+	private function domain_expiry_known_source_types() {
+		return array(
+			'home_url',
+			'site_url',
+			'current_host',
+			'observed_host',
+			'constant_extra',
+			'multisite_domain',
+			'multisite_home_url',
+			'multisite_site_url',
+			'filter',
+		);
+	}
+
+	private function domain_expiry_result_source_types($result) {
+		if (!empty($result['source_types']) && is_array($result['source_types'])) {
+			return array_values(array_unique(array_filter(array_map('strval', $result['source_types']))));
+		}
+		if (empty($result['source_hosts']) || !is_array($result['source_hosts'])) {
+			return array();
+		}
+		$known = $this->domain_expiry_known_source_types();
+		$types = array();
+		foreach ($result['source_hosts'] as $source) {
+			if (is_scalar($source) && in_array((string) $source, $known, true)) {
+				$types[] = (string) $source;
+			}
+		}
+		return array_values(array_unique($types));
+	}
+
+	private function domain_expiry_result_hosts($result) {
+		$hosts = array();
+		$known = $this->domain_expiry_known_source_types();
+		if (!empty($result['source_hosts']) && is_array($result['source_hosts'])) {
+			foreach ($result['source_hosts'] as $host) {
+				if (is_scalar($host) && !in_array((string) $host, $known, true)) {
+					$hosts[] = (string) $host;
+				}
+			}
+		}
+		foreach (array('ascii_host', 'host', 'domain', 'input') as $field) {
+			if (!empty($result[$field]) && is_scalar($result[$field])) {
+				$host = $this->domain_expiry_host_from_value((string) $result[$field]);
+				if ($host !== '') {
+					$hosts[] = $host;
+				}
+			}
+		}
+		return array_values(array_unique($hosts));
+	}
+
+	private function domain_expiry_host_from_value($value) {
+		$value = trim((string) $value);
+		if ($value === '') {
+			return '';
+		}
+		if (class_exists('\\MxpDevTools\\DomainExpiry\\DomainNormalizer')) {
+			$normalizer = new \MxpDevTools\DomainExpiry\DomainNormalizer();
+			$host = $normalizer->host_from_input($value);
+			if (!empty($host['ok']) && !empty($host['ascii_host'])) {
+				return $host['ascii_host'];
+			}
+		}
+		$parsed = parse_url($value);
+		if (is_array($parsed) && !empty($parsed['host'])) {
+			return strtolower($parsed['host']);
+		}
+		return strtolower($value);
+	}
+
+	private function domain_expiry_display_domain($domain, $result) {
+		$hosts = $this->domain_expiry_result_hosts($result);
+		if (!empty($hosts)) {
+			return implode(', ', $hosts);
+		}
+		return (string) $domain;
+	}
+
 	private function domain_expiry_extra_domains() {
 		$extra = MDT_DOMAIN_EXPIRY_EXTRA_DOMAINS;
 		if (is_string($extra)) {
@@ -1240,7 +1393,7 @@ class MDTSnippets {
 		$messages = array();
 		$pending_keys = array();
 		foreach ($results as $domain => $result) {
-			if (empty($result['selected_expiration']) || (isset($result['status']) && $result['status'] !== 'ok')) {
+			if (empty($result['selected_expiration']) || (isset($result['status']) && $result['status'] !== 'ok') || !$this->domain_expiry_result_should_notify($result)) {
 				continue;
 			}
 			$days_left = (int) ceil(((int) $result['selected_expiration'] - time()) / DAY_IN_SECONDS);
@@ -1257,8 +1410,11 @@ class MDTSnippets {
 			if (!empty($sent[$key])) {
 				continue;
 			}
+			$display_domain = $this->domain_expiry_display_domain($domain, $result);
+			$checked_domain = !empty($result['registrable_domain']) ? $result['registrable_domain'] : $domain;
+			$domain_label = $display_domain !== $checked_domain ? $display_domain . '（查詢網域 ' . $checked_domain . '）' : $display_domain;
 			$pending_keys[] = $key;
-			$messages[] = sprintf('%s 將於 %s 到期，剩餘 %d 天；門檻 %d 天；來源 %s。', $domain, $this->domain_expiry_format_date($result['selected_expiration']), $days_left, $matched_threshold, isset($result['provider']) ? $result['provider'] : 'unknown');
+			$messages[] = sprintf('%s 將於 %s 到期，剩餘 %d 天；門檻 %d 天；來源 %s。', $domain_label, $this->domain_expiry_format_date($result['selected_expiration']), $days_left, $matched_threshold, isset($result['provider']) ? $result['provider'] : 'unknown');
 		}
 		if (empty($messages)) {
 			return;
@@ -1270,6 +1426,11 @@ class MDTSnippets {
 			}
 			$repository->save_notices_sent($sent);
 		}
+	}
+
+	private function domain_expiry_result_should_notify($result) {
+		$source_types = $this->domain_expiry_result_source_types($result);
+		return !empty(array_intersect($source_types, array('home_url', 'site_url', 'multisite_home_url', 'multisite_site_url')));
 	}
 
 	private function domain_expiry_notice_days() {
