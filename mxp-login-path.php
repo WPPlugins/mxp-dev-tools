@@ -6,8 +6,8 @@
  * Requires at least: 5.6
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.5.1
- * Version: 3.5.1
+ * Stable tag: 3.5.5
+ * Version: 3.5.5
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -106,8 +106,9 @@ class MDTHideLoginPage {
 	public function plugins_loaded_action() {
 		global $pagenow;
 
-		$request = parse_url($_SERVER['REQUEST_URI']);
-		$request_path = $request['path'] ?? '/';
+		$request_uri = rawurldecode($_SERVER['REQUEST_URI'] ?? '/');
+		$request = parse_url($request_uri);
+		$request_path = is_array($request) && isset($request['path']) ? $request['path'] : '/';
 
 		$denied_slugs = array('wp-login', 'login', 'wp-activate', 'wp-register');
 
@@ -123,6 +124,7 @@ class MDTHideLoginPage {
 			$this->wp_login_php = true;
 			$pagenow = 'index.php';
 		} elseif ((untrailingslashit($request_path) === home_url(MDT_LOGIN_PATH, 'relative')) || (!get_option('permalink_structure') && isset($_GET[MDT_LOGIN_PATH]) && empty($_GET[MDT_LOGIN_PATH]))) {
+			$_SERVER['SCRIPT_NAME'] = MDT_LOGIN_PATH;
 			$pagenow = 'wp-login.php';
 		}
 	}
@@ -139,12 +141,13 @@ class MDTHideLoginPage {
 	public function wp_loaded_action() {
 		global $pagenow, $error;
 
-		if (is_admin() && !is_user_logged_in() && !defined('DOING_AJAX') && $pagenow !== 'admin-post.php') {
-			$this->set_error_404();
-		}
+		$request_uri = rawurldecode($_SERVER['REQUEST_URI'] ?? '/');
+		$request = parse_url($request_uri);
+		$request_path = is_array($request) && isset($request['path']) ? $request['path'] : '/';
 
-		$request = parse_url($_SERVER['REQUEST_URI']);
-		$request_path = $request['path'] ?? '/';
+		if (is_admin() && !is_user_logged_in() && !defined('WP_CLI') && !defined('DOING_AJAX') && !defined('DOING_CRON') && $pagenow !== 'admin-post.php') {
+			$this->redirect_to_404();
+		}
 
 		// 請求登入情境
 		if ($pagenow === 'wp-login.php' && $request_path !== $this->user_trailingslashit($request_path) && get_option('permalink_structure')) {
@@ -212,33 +215,59 @@ class MDTHideLoginPage {
 	}
 
 	public function set_error_404() {
-		global $wp_query;
+		global $pagenow, $wp_query;
 
-		if (function_exists('status_header')) {
-			status_header('404');
-			nocache_headers();
+		$pagenow = 'index.php';
+		$_SERVER['REQUEST_URI'] = $this->user_trailingslashit('/404');
+
+		if (!defined('WP_USE_THEMES')) {
+			define('WP_USE_THEMES', true);
 		}
+
+		wp();
 
 		if ($wp_query && is_object($wp_query)) {
 			$wp_query->set_404();
-			get_template_part(404);
-		} else {
-			global $pagenow;
-
-			$pagenow = 'index.php';
-
-			if (!defined('WP_USE_THEMES')) {
-				define('WP_USE_THEMES', true);
-			}
-
-			wp();
-
-			$_SERVER['REQUEST_URI'] = ($this->user_trailingslashit('/404'));
-
-			require_once ABSPATH . WPINC . '/template-loader.php';
 		}
 
+		$this->prepare_frontend_template_context();
+
+		if (function_exists('status_header')) {
+			status_header(404);
+			nocache_headers();
+		}
+
+		require_once ABSPATH . WPINC . '/template-loader.php';
 		exit();
+	}
+
+	private function redirect_to_404() {
+		wp_safe_redirect($this->not_found_url());
+		exit();
+	}
+
+	private function not_found_url($scheme = null) {
+		return $this->user_trailingslashit(home_url('/', $scheme) . '404');
+	}
+
+	private function prepare_frontend_template_context() {
+		if (!function_exists('WC') || !function_exists('wc_load_cart') || !function_exists('did_action') || !did_action('before_woocommerce_init')) {
+			return;
+		}
+
+		$woocommerce = WC();
+
+		if (!$woocommerce || !is_object($woocommerce)) {
+			return;
+		}
+
+		if (method_exists($woocommerce, 'frontend_includes')) {
+			$woocommerce->frontend_includes();
+		}
+
+		if (is_null($woocommerce->cart)) {
+			wc_load_cart();
+		}
 	}
 
 	public function site_url_filter($url, $path, $scheme) {

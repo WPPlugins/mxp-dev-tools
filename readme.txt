@@ -5,7 +5,7 @@ Tags: Mxp.TW, Development, Snippets, Reset, Optimiztion
 Requires at least: 5.6
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.5.2
+Stable tag: 3.5.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,23 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 可以透過網站的[聯絡我](https://www.mxp.tw/contact/)，跟我說！
 
 == Changelog ==
+
+= 3.5.5 =
+
+* 改善網域到期檢查資訊 Dashboard 呈現，改用 responsive card layout 避免小欄位控制台跑版。
+* 限制完整資訊頁原始資料區塊寬度與換行，避免 RDAP / WHOIS raw data 撐破版面。
+
+= 3.5.4 =
+
+* 新增網域到期檢查資訊 Dashboard：顯示查詢結果、通知設定、排程狀態與管理員專用完整資訊。
+* 新增 RDAP 查詢與 WHOIS fallback，支援 Public Suffix List、IDN 與原始查詢資料除錯紀錄。
+* 調整網域到期檢查表格，移除終端用戶不必要的信心欄位，並避免 WP-CLI / cron 的 127.0.0.1 current host 被記錄。
+
+= 3.5.3 =
+
+* 修正隱藏登入路徑在未登入後台與原始登入網址情境下渲染 404 的流程，改走 WordPress 前端 template-loader 並避免過早直接載入主題 404 模板。
+* 修正 WooCommerce 站台主題 header mini-cart 在 404 模板渲染時因 WC()->cart 尚未初始化造成的 Fatal Error。
+* 統一主外掛與子外掛版本號，避免同一發佈版本內顯示 3.5.1 與 3.5.2 混用。
 
 = 3.5.2 =
 
