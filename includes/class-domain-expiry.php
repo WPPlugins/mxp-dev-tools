@@ -536,7 +536,7 @@ class DomainExpiryRepository {
 		$response = $this->http_get($url, array('timeout' => 8, 'accept' => 'application/json'));
 		if (!$response['ok']) {
 			if (is_array($cached) && isset($cached['data'])) {
-				return array('ok' => true, 'data' => $cached['data'], 'source' => 'stale_cache', 'warning' => $response['error']);
+				return array('ok' => true, 'data' => $cached['data'], 'source' => 'expired_cache', 'warning' => $response['error']);
 			}
 			return array('ok' => false, 'error' => $response['error']);
 		}
@@ -556,7 +556,7 @@ class DomainExpiryRepository {
 		$response = $this->http_get($url, array('timeout' => 8, 'accept' => 'text/plain, */*'));
 		if (!$response['ok']) {
 			if (is_array($cached) && isset($cached['body'])) {
-				return array('ok' => true, 'body' => $cached['body'], 'source' => 'stale_cache', 'warning' => $response['error']);
+				return array('ok' => true, 'body' => $cached['body'], 'source' => 'expired_cache', 'warning' => $response['error']);
 			}
 			return array('ok' => false, 'error' => $response['error']);
 		}

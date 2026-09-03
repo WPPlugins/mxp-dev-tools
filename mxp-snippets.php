@@ -6,8 +6,8 @@
  * Requires at least: 5.6
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.5.5
- * Version: 3.5.5
+ * Stable tag: 3.5.6
+ * Version: 3.5.6
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -189,7 +189,7 @@ if (!defined('MDT_DOMAIN_EXPIRY_EXTRA_DOMAINS')) {
 if (!defined('MDT_DOMAIN_EXPIRY_QUERY_TIMEOUT')) {
 	define('MDT_DOMAIN_EXPIRY_QUERY_TIMEOUT', 8);
 }
-// 每次排程最多查詢的 stale 網域數，避免 WP-Cron 卡住訪客請求
+// 每次排程最多查詢需要更新快取的網域數，避免 WP-Cron 卡住訪客請求
 if (!defined('MDT_DOMAIN_EXPIRY_MAX_DOMAINS_PER_RUN')) {
 	define('MDT_DOMAIN_EXPIRY_MAX_DOMAINS_PER_RUN', 20);
 }
@@ -956,15 +956,22 @@ class MDTSnippets {
 		return true;
 	}
 
+	private function domain_expiry_user_can_manage() {
+		if (is_multisite()) {
+			return current_user_can('manage_network_options');
+		}
+		return current_user_can('manage_options');
+	}
+
 	public function domain_expiry_dashboard_setup() {
-		if (!class_exists('\\MxpDevTools\\DomainExpiry\\DomainExpiryRepository') || !current_user_can('manage_options')) {
+		if (!class_exists('\\MxpDevTools\\DomainExpiry\\DomainExpiryRepository') || !$this->domain_expiry_user_can_manage()) {
 			return;
 		}
 		wp_add_dashboard_widget('mxp_domain_expiry_dashboard', '網域到期檢查資訊', array($this, 'domain_expiry_dashboard_widget'), null, null, 'normal', 'high');
 	}
 
 	public function domain_expiry_dashboard_widget() {
-		if (!current_user_can('manage_options')) {
+		if (!$this->domain_expiry_user_can_manage()) {
 			return;
 		}
 		$repository = $this->domain_expiry_repository();
@@ -1001,7 +1008,7 @@ class MDTSnippets {
 		echo '<dt>通知收件人</dt><dd><code>' . esc_html($notice_email ? $notice_email : '未設定') . '</code></dd>';
 		echo '<dt>通知門檻</dt><dd>' . esc_html(empty($notice_days) ? '未設定' : implode('、', $notice_days) . ' 天') . '</dd>';
 		echo '<dt>通知紀錄</dt><dd>' . esc_html(number_format_i18n(count($repository->get_notices_sent()))) . ' 筆</dd>';
-		echo '<dt>排程設定</dt><dd>每次最多 ' . esc_html((int) MDT_DOMAIN_EXPIRY_MAX_DOMAINS_PER_RUN) . ' 個 stale 網域；逾時 ' . esc_html((int) MDT_DOMAIN_EXPIRY_QUERY_TIMEOUT) . ' 秒</dd>';
+		echo '<dt>排程設定</dt><dd>每次最多 ' . esc_html((int) MDT_DOMAIN_EXPIRY_MAX_DOMAINS_PER_RUN) . ' 個需要更新的網域；逾時 ' . esc_html((int) MDT_DOMAIN_EXPIRY_QUERY_TIMEOUT) . ' 秒</dd>';
 		echo '<dt>原始資料</dt><dd>' . esc_html(\MxpDevTools\DomainExpiry\DomainExpiryRepository::store_raw_data() ? '已儲存，僅管理員可檢視完整資訊' : '未儲存') . '</dd>';
 		echo '<dt>下次排程</dt><dd>' . esc_html($next_cron ? $this->domain_expiry_format_date($next_cron) : '尚未排程') . '</dd>';
 		echo '</dl>';
@@ -1013,7 +1020,7 @@ class MDTSnippets {
 		echo '<form class="mxp-domain-expiry-actions" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
 		echo '<input type="hidden" name="action" value="mxp_domain_expiry_refresh">';
 		wp_nonce_field('mxp_domain_expiry_refresh');
-		submit_button('立即重新檢查 stale 網域', 'secondary small', 'submit', false);
+		submit_button('立即更新網域到期資訊', 'secondary small', 'submit', false);
 		echo '</form>';
 
 		if (empty($results)) {
@@ -1059,7 +1066,7 @@ class MDTSnippets {
 	}
 
 	public function domain_expiry_manual_refresh() {
-		if (!current_user_can('manage_options')) {
+		if (!$this->domain_expiry_user_can_manage()) {
 			wp_die('Permission denied.');
 		}
 		check_admin_referer('mxp_domain_expiry_refresh');
@@ -1070,7 +1077,7 @@ class MDTSnippets {
 	}
 
 	public function domain_expiry_detail() {
-		if (!current_user_can('manage_options')) {
+		if (!$this->domain_expiry_user_can_manage()) {
 			wp_die('Permission denied.');
 		}
 		$domain = isset($_GET['domain']) ? sanitize_text_field(wp_unslash($_GET['domain'])) : '';
