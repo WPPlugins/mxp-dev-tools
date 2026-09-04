@@ -6,8 +6,8 @@
  * Requires at least: 5.6
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.5.7
- * Version: 3.5.7
+ * Stable tag: 3.5.8
+ * Version: 3.5.8
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -1006,7 +1006,7 @@ class MDTSnippets {
 		echo '<dl class="mxp-domain-expiry-meta">';
 		echo '<dt>狀態</dt><dd><strong>' . esc_html($enabled ? '已啟用' : '已停用') . '</strong></dd>';
 		echo '<dt>通知收件人</dt><dd><code>' . esc_html($notice_email ? $notice_email : '未設定') . '</code></dd>';
-		echo '<dt>通知門檻</dt><dd>' . esc_html(empty($notice_days) ? '未設定' : implode('、', $notice_days) . ' 天') . '</dd>';
+		echo '<dt>提醒時機</dt><dd>' . esc_html(empty($notice_days) ? '未設定' : '到期前 ' . implode('、', $notice_days) . ' 天內') . '</dd>';
 		echo '<dt>通知紀錄</dt><dd>' . esc_html(number_format_i18n(count($repository->get_notices_sent()))) . ' 筆</dd>';
 		echo '<dt>排程設定</dt><dd>每次最多 ' . esc_html((int) MDT_DOMAIN_EXPIRY_MAX_DOMAINS_PER_RUN) . ' 個需要更新的網域；逾時 ' . esc_html((int) MDT_DOMAIN_EXPIRY_QUERY_TIMEOUT) . ' 秒</dd>';
 		echo '<dt>原始資料</dt><dd>' . esc_html(\MxpDevTools\DomainExpiry\DomainExpiryRepository::store_raw_data() ? '已儲存，僅管理員可檢視完整資訊' : '未儲存') . '</dd>';
@@ -1046,6 +1046,7 @@ class MDTSnippets {
 			if (!empty($source_types)) {
 				$source_meta[] = '來源: ' . implode(', ', $source_types);
 			}
+			$details = $this->domain_expiry_result_details($result);
 			if ($errors === '' && isset($result['errors']['normalizer'])) {
 				$errors = $result['errors']['normalizer'];
 			}
@@ -1064,6 +1065,32 @@ class MDTSnippets {
 			echo '</div>';
 			echo '<dl>';
 			echo '<dt>查詢來源</dt><dd>' . esc_html($provider) . '</dd>';
+			$registrar = $this->domain_expiry_result_registrar($result);
+			if ($registrar !== '') {
+				echo '<dt>註冊商</dt><dd>' . esc_html($registrar) . '</dd>';
+			}
+			$registrar_ids = $this->domain_expiry_format_registrar_ids($details);
+			if ($registrar_ids !== '') {
+				echo '<dt>註冊商 ID</dt><dd>' . esc_html($registrar_ids) . '</dd>';
+			}
+			if (!empty($details['created_at'])) {
+				echo '<dt>註冊日期</dt><dd>' . esc_html($this->domain_expiry_format_date($details['created_at'])) . '</dd>';
+			}
+			if (!empty($details['updated_at'])) {
+				echo '<dt>最後變更</dt><dd>' . esc_html($this->domain_expiry_format_date($details['updated_at'])) . '</dd>';
+			}
+			$status_list = $this->domain_expiry_format_detail_list(isset($details['status']) ? $details['status'] : array(), 6);
+			if ($status_list !== '') {
+				echo '<dt>網域狀態</dt><dd>' . esc_html($status_list) . '</dd>';
+			}
+			$dnssec = $this->domain_expiry_format_dnssec($details);
+			if ($dnssec !== '') {
+				echo '<dt>DNSSEC</dt><dd>' . esc_html($dnssec) . '</dd>';
+			}
+			$nameservers = $this->domain_expiry_format_detail_list(isset($details['nameservers']) ? $details['nameservers'] : array(), 6);
+			if ($nameservers !== '') {
+				echo '<dt>Name Server</dt><dd>' . esc_html($nameservers) . '</dd>';
+			}
 			echo '<dt>到期日</dt><dd>' . esc_html($this->domain_expiry_format_date($expiration)) . '<br><small>' . esc_html(isset($result['selected_source']) ? $result['selected_source'] : '') . '</small></dd>';
 			echo '<dt>剩餘</dt><dd>' . esc_html($this->domain_expiry_days_left($expiration)) . '</dd>';
 			echo '<dt>最後檢查</dt><dd>' . esc_html($this->domain_expiry_format_date(isset($result['checked_at']) ? $result['checked_at'] : null)) . '</dd>';
@@ -1376,6 +1403,74 @@ class MDTSnippets {
 		return (string) $domain;
 	}
 
+	private function domain_expiry_result_details($result) {
+		$details = !empty($result['domain_details']) && is_array($result['domain_details']) ? $result['domain_details'] : array();
+		if (empty($details['domain']) && !empty($result['registrable_domain'])) {
+			$details['domain'] = $result['registrable_domain'];
+		}
+		if (empty($details['registrar']) && !empty($result['registrar'])) {
+			$details['registrar'] = $result['registrar'];
+		}
+		if (empty($details['whois_server']) && !empty($result['whois']['whois_server'])) {
+			$details['whois_server'] = $result['whois']['whois_server'];
+		}
+		return $details;
+	}
+
+	private function domain_expiry_result_registrar($result) {
+		$details = $this->domain_expiry_result_details($result);
+		return !empty($details['registrar']) && is_scalar($details['registrar']) ? (string) $details['registrar'] : '';
+	}
+
+	private function domain_expiry_format_registrar_ids($details) {
+		if (empty($details['registrar_ids']) || !is_array($details['registrar_ids'])) {
+			return '';
+		}
+		$ids = array();
+		foreach ($details['registrar_ids'] as $id) {
+			if (!is_array($id) || empty($id['identifier']) || !is_scalar($id['identifier'])) {
+				continue;
+			}
+			$type = !empty($id['type']) && is_scalar($id['type']) ? trim((string) $id['type']) : '';
+			$identifier = trim((string) $id['identifier']);
+			$ids[] = $type !== '' ? $type . ': ' . $identifier : $identifier;
+		}
+		return implode(', ', array_values(array_unique($ids)));
+	}
+
+	private function domain_expiry_format_detail_list($values, $limit = 6) {
+		if (!is_array($values)) {
+			return '';
+		}
+		$items = array();
+		foreach ($values as $value) {
+			if (is_scalar($value) && trim((string) $value) !== '') {
+				$items[] = trim((string) $value);
+			}
+		}
+		$items = array_values(array_unique($items));
+		if (empty($items)) {
+			return '';
+		}
+		$limit = max(1, (int) $limit);
+		$visible = array_slice($items, 0, $limit);
+		$suffix = count($items) > $limit ? ' ... 等 ' . count($items) . ' 筆' : '';
+		return implode(', ', $visible) . $suffix;
+	}
+
+	private function domain_expiry_format_dnssec($details) {
+		if (!array_key_exists('dnssec', $details)) {
+			return '';
+		}
+		if ($details['dnssec'] === true) {
+			return '已啟用';
+		}
+		if ($details['dnssec'] === false) {
+			return '未啟用';
+		}
+		return 'unknown';
+	}
+
 	private function domain_expiry_extra_domains() {
 		$extra = MDT_DOMAIN_EXPIRY_EXTRA_DOMAINS;
 		if (is_string($extra)) {
@@ -1414,7 +1509,9 @@ class MDTSnippets {
 			$checked_domain = !empty($result['registrable_domain']) ? $result['registrable_domain'] : $domain;
 			$domain_label = $display_domain !== $checked_domain ? $display_domain . '（查詢網域 ' . $checked_domain . '）' : $display_domain;
 			$pending_keys[] = $key;
-			$messages[] = sprintf('%s 將於 %s 到期，剩餘 %d 天；門檻 %d 天；來源 %s。', $domain_label, $this->domain_expiry_format_date($result['selected_expiration']), $days_left, $matched_threshold, isset($result['provider']) ? $result['provider'] : 'unknown');
+			$registrar = $this->domain_expiry_result_registrar($result);
+			$registrar_label = $registrar !== '' ? '；註冊商 ' . $registrar : '';
+			$messages[] = sprintf('%s 將於 %s 到期，剩餘 %d 天；已進入到期前 %d 天提醒%s；來源 %s。', $domain_label, $this->domain_expiry_format_date($result['selected_expiration']), $days_left, $matched_threshold, $registrar_label, isset($result['provider']) ? $result['provider'] : 'unknown');
 		}
 		if (empty($messages)) {
 			return;

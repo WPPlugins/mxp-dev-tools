@@ -681,6 +681,7 @@ class RDAPClient {
 		$registrar_expiration = $this->event_timestamp($events, 'registrar expiration');
 		$registry_expiration = $this->event_timestamp($events, 'expiration');
 		$selected = $registrar_expiration ?: $registry_expiration;
+		$result['domain_details'] = $this->extract_domain_details($data, $events, $domain);
 		if (!$selected) {
 			$result['status'] = 'no_expiration_found';
 			$result['error'] = 'rdap_no_expiration_event';
@@ -695,7 +696,7 @@ class RDAPClient {
 		$result['registrar_expiration'] = $registrar_expiration;
 		$result['selected_expiration'] = $selected;
 		$result['selected_source'] = $registrar_expiration ? 'registrar_expiration' : 'registry_expiration';
-		$result['registrar'] = $this->extract_registrar($data);
+		$result['registrar'] = $result['domain_details']['registrar'];
 		$result['raw_events'] = $events;
 		return $result;
 	}
@@ -753,22 +754,94 @@ class RDAPClient {
 	}
 
 	private function extract_registrar($data) {
+		$entity = $this->registrar_entity($data);
+		return $entity ? $this->vcard_field($entity, 'fn') : '';
+	}
+
+	private function extract_domain_details($data, $events, $domain) {
+		$registrar = $this->registrar_entity($data);
+		return array(
+			'domain' => !empty($data['ldhName']) && is_scalar($data['ldhName']) ? (string) $data['ldhName'] : $domain,
+			'unicode_domain' => !empty($data['unicodeName']) && is_scalar($data['unicodeName']) ? (string) $data['unicodeName'] : '',
+			'registrar' => $registrar ? $this->vcard_field($registrar, 'fn') : '',
+			'registrar_ids' => $registrar ? $this->extract_public_ids($registrar) : array(),
+			'status' => $this->extract_string_list(isset($data['status']) ? $data['status'] : array()),
+			'nameservers' => $this->extract_nameservers($data),
+			'dnssec' => isset($data['secureDNS']['delegationSigned']) ? (bool) $data['secureDNS']['delegationSigned'] : null,
+			'created_at' => $this->event_timestamp($events, 'registration'),
+			'updated_at' => $this->event_timestamp($events, 'last changed'),
+			'rdap_database_updated_at' => $this->event_timestamp($events, 'last update of rdap database'),
+			'whois_server' => !empty($data['port43']) && is_scalar($data['port43']) ? (string) $data['port43'] : '',
+		);
+	}
+
+	private function registrar_entity($data) {
 		if (empty($data['entities']) || !is_array($data['entities'])) {
-			return '';
+			return null;
 		}
 		foreach ($data['entities'] as $entity) {
-			if (!is_array($entity) || empty($entity['roles']) || !in_array('registrar', $entity['roles'], true)) {
-				continue;
+			if (is_array($entity) && !empty($entity['roles']) && is_array($entity['roles']) && in_array('registrar', $entity['roles'], true)) {
+				return $entity;
 			}
-			if (!empty($entity['vcardArray'][1]) && is_array($entity['vcardArray'][1])) {
-				foreach ($entity['vcardArray'][1] as $field) {
-					if (is_array($field) && isset($field[0], $field[3]) && $field[0] === 'fn') {
-						return (string) $field[3];
-					}
-				}
+		}
+		return null;
+	}
+
+	private function vcard_field($entity, $name) {
+		if (empty($entity['vcardArray'][1]) || !is_array($entity['vcardArray'][1])) {
+			return '';
+		}
+		foreach ($entity['vcardArray'][1] as $field) {
+			if (is_array($field) && isset($field[0], $field[3]) && $field[0] === $name && is_scalar($field[3])) {
+				return (string) $field[3];
 			}
 		}
 		return '';
+	}
+
+	private function extract_public_ids($entity) {
+		$ids = array();
+		if (empty($entity['publicIds']) || !is_array($entity['publicIds'])) {
+			return $ids;
+		}
+		foreach ($entity['publicIds'] as $id) {
+			if (!is_array($id) || empty($id['identifier']) || !is_scalar($id['identifier'])) {
+				continue;
+			}
+			$ids[] = array(
+				'type' => !empty($id['type']) && is_scalar($id['type']) ? (string) $id['type'] : '',
+				'identifier' => (string) $id['identifier'],
+			);
+		}
+		return $ids;
+	}
+
+	private function extract_nameservers($data) {
+		$nameservers = array();
+		if (empty($data['nameservers']) || !is_array($data['nameservers'])) {
+			return $nameservers;
+		}
+		foreach ($data['nameservers'] as $nameserver) {
+			if (!is_array($nameserver)) {
+				continue;
+			}
+			$name = !empty($nameserver['ldhName']) && is_scalar($nameserver['ldhName']) ? (string) $nameserver['ldhName'] : (!empty($nameserver['unicodeName']) && is_scalar($nameserver['unicodeName']) ? (string) $nameserver['unicodeName'] : '');
+			$name = strtolower(trim($name, ". \t\n\r\0\x0B"));
+			if ($name !== '') {
+				$nameservers[] = $name;
+			}
+		}
+		return array_values(array_unique($nameservers));
+	}
+
+	private function extract_string_list($values) {
+		$list = array();
+		foreach ((array) $values as $value) {
+			if (is_scalar($value) && (string) $value !== '') {
+				$list[] = (string) $value;
+			}
+		}
+		return array_values(array_unique($list));
 	}
 }
 
@@ -840,6 +913,7 @@ class WhoisClient {
 		$result['registry_expiration'] = $parsed['registry_expiration'];
 		$result['registrar_expiration'] = $parsed['registrar_expiration'];
 		$result['raw_matches'] = $parsed['raw_matches'];
+		$result['domain_details'] = $parsed['domain_details'];
 		return $result;
 	}
 
@@ -993,6 +1067,7 @@ class WhoisParser {
 			'registry_expiration' => $registry_expiration,
 			'registrar' => $registrar,
 			'raw_matches' => $matches,
+			'domain_details' => $this->domain_details($body, $domain, $server, $registrar),
 		);
 	}
 
@@ -1028,6 +1103,83 @@ class WhoisParser {
 
 	private function is_unregistered($body) {
 		return preg_match('/No match|No Data Found|NOT FOUND|not found|No entries found|Domain Not Found|Domain is not registered|No Object Found/i', $body) === 1;
+	}
+
+	private function domain_details($body, $domain, $server, $registrar) {
+		return array(
+			'domain' => $this->first_match('/Domain Name:\s*(.+)$/im', $body) ?: $domain,
+			'unicode_domain' => '',
+			'registrar' => $registrar,
+			'registrar_ids' => $this->registrar_ids($body),
+			'status' => $this->all_matches('/Domain Status:\s*(.+)$/im', $body, true, false),
+			'nameservers' => $this->all_matches('/Name Server:\s*(\S+)/im', $body, false, true),
+			'dnssec' => null,
+			'created_at' => $this->first_date(array(
+				'/Creation Date:\s*(.+)$/im',
+				'/Created Date:\s*(.+)$/im',
+				'/Created On:\s*(.+)$/im',
+				'/Record created on\s*(.+)$/im',
+				'/\[Created on\]\s*(.+)$/im',
+				'/\[登録年月日\]\s*(.+)$/um',
+			), $body),
+			'updated_at' => $this->first_date(array(
+				'/Updated Date:\s*(.+)$/im',
+				'/Last Updated:\s*(.+)$/im',
+				'/Last Modified:\s*(.+)$/im',
+				'/Record last updated on\s*(.+)$/im',
+				'/\[Last Update\]\s*(.+)$/im',
+				'/\[最終更新\]\s*(.+)$/um',
+			), $body),
+			'rdap_database_updated_at' => null,
+			'whois_server' => $server,
+		);
+	}
+
+	private function registrar_ids($body) {
+		$ids = array();
+		foreach (array('/Registrar IANA ID:\s*(.+)$/im', '/Registrar ID:\s*(.+)$/im') as $pattern) {
+			if (preg_match($pattern, $body, $matches)) {
+				$value = trim($matches[1]);
+				if ($value !== '') {
+					$ids[] = array('type' => strpos($pattern, 'IANA') !== false ? 'IANA Registrar ID' : 'Registrar ID', 'identifier' => $value);
+				}
+			}
+		}
+		return $ids;
+	}
+
+	private function first_date($patterns, $body) {
+		foreach ($patterns as $pattern) {
+			if (!preg_match($pattern, $body, $matches)) {
+				continue;
+			}
+			$timestamp = DateParser::parse(trim($matches[1]));
+			if ($this->is_sane_expiration($timestamp) || (!empty($timestamp) && $timestamp < time())) {
+				return $timestamp;
+			}
+		}
+		return null;
+	}
+
+	private function all_matches($pattern, $body, $strip_status_url = false, $lowercase = true) {
+		$values = array();
+		if (!preg_match_all($pattern, $body, $matches)) {
+			return $values;
+		}
+		foreach ($matches[1] as $value) {
+			$value = trim($value);
+			if ($strip_status_url) {
+				$value = preg_replace('/\s+https?:\/\/\S+$/i', '', $value);
+			}
+			$value = trim($value, ". \t\n\r\0\x0B");
+			if ($lowercase) {
+				$value = strtolower($value);
+			}
+			if ($value !== '') {
+				$values[] = $value;
+			}
+		}
+		return array_values(array_unique($values));
 	}
 }
 
@@ -1164,6 +1316,7 @@ class DomainExpiryChecker {
 		$result['registry_expiration'] = isset($provider_result['registry_expiration']) ? $provider_result['registry_expiration'] : null;
 		$result['registrar_expiration'] = isset($provider_result['registrar_expiration']) ? $provider_result['registrar_expiration'] : null;
 		$result['registrar'] = isset($provider_result['registrar']) ? $provider_result['registrar'] : '';
+		$result['domain_details'] = isset($provider_result['domain_details']) && is_array($provider_result['domain_details']) ? $provider_result['domain_details'] : array();
 		$result['expires_at'] = time() + $this->result_ttl($result);
 		return $result;
 	}
