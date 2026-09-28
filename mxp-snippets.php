@@ -6,8 +6,8 @@
  * Requires at least: 5.6
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.5.8
- * Version: 3.5.8
+ * Stable tag: 3.5.9
+ * Version: 3.5.9
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -184,6 +184,14 @@ if (!defined('MDT_DOMAIN_EXPIRY_NOTICE_DAYS')) {
 // 額外指定要檢查的網域，支援陣列或逗號分隔字串
 if (!defined('MDT_DOMAIN_EXPIRY_EXTRA_DOMAINS')) {
 	define('MDT_DOMAIN_EXPIRY_EXTRA_DOMAINS', '');
+}
+// 是否自動觀察並記錄非設定來源的 HTTP_HOST，預設關閉，避免 wildcard / 掃描 Host 汙染網域清單
+if (!defined('MDT_DOMAIN_EXPIRY_OBSERVE_HOSTS')) {
+	define('MDT_DOMAIN_EXPIRY_OBSERVE_HOSTS', false);
+}
+// 自動觀察到的 HTTP_HOST 紀錄保留天數
+if (!defined('MDT_DOMAIN_EXPIRY_OBSERVED_HOST_RETENTION_DAYS')) {
+	define('MDT_DOMAIN_EXPIRY_OBSERVED_HOST_RETENTION_DAYS', 180);
 }
 // 單次 RDAP / WHOIS 查詢逾時秒數
 if (!defined('MDT_DOMAIN_EXPIRY_QUERY_TIMEOUT')) {
@@ -461,6 +469,8 @@ class MDTSnippets {
 		add_action('wp_dashboard_setup', array($this, 'domain_expiry_dashboard_setup'));
 		add_action('admin_post_mxp_domain_expiry_refresh', array($this, 'domain_expiry_manual_refresh'));
 		add_action('admin_post_mxp_domain_expiry_detail', array($this, 'domain_expiry_detail'));
+		add_action('admin_post_mxp_domain_expiry_observed_hosts', array($this, 'domain_expiry_observed_hosts_detail'));
+		add_action('admin_post_mxp_domain_expiry_delete_observed_host', array($this, 'domain_expiry_delete_observed_host'));
 		add_action('init', array($this, 'domain_expiry_observe_current_host'), 20);
 		// 顯示使用者帳號的註冊時間，移植此款外掛 https://tw.wordpress.org/plugins/recently-registered/
 		if (MDT_ENABLE_RECENTLY_REGISTERED) {
@@ -929,7 +939,7 @@ class MDTSnippets {
 	}
 
 	public function domain_expiry_observe_current_host() {
-		if (!$this->domain_expiry_can_use_current_host() || !$this->domain_expiry_is_enabled() || !class_exists('\\MxpDevTools\\DomainExpiry\\DomainNormalizer')) {
+		if (!MDT_DOMAIN_EXPIRY_OBSERVE_HOSTS || !$this->domain_expiry_can_use_current_host() || !$this->domain_expiry_is_enabled() || !class_exists('\\MxpDevTools\\DomainExpiry\\DomainNormalizer')) {
 			return;
 		}
 		$normalizer = new \MxpDevTools\DomainExpiry\DomainNormalizer();
@@ -937,10 +947,7 @@ class MDTSnippets {
 		if (empty($host['ok']) || empty($host['ascii_host'])) {
 			return;
 		}
-		$repository = $this->domain_expiry_repository();
-		$hosts = $repository->get_observed_hosts();
-		$hosts[] = $host['ascii_host'];
-		$repository->save_observed_hosts($hosts);
+		$this->domain_expiry_repository()->record_observed_host($host['ascii_host']);
 	}
 
 	private function domain_expiry_can_use_current_host() {
@@ -976,6 +983,9 @@ class MDTSnippets {
 		}
 		$repository = $this->domain_expiry_repository();
 		$results = $repository->get_results();
+		$dashboard_results = $this->domain_expiry_dashboard_results($results);
+		$observed_records = $repository->get_observed_host_records();
+		$observed_url = wp_nonce_url(add_query_arg(array('action' => 'mxp_domain_expiry_observed_hosts'), admin_url('admin-post.php')), 'mxp_domain_expiry_observed_hosts');
 		$enabled = $this->domain_expiry_is_enabled();
 		$notice_days = $this->domain_expiry_notice_days();
 		$notice_email = apply_filters('mxp_domain_expiry_notice_email', get_option('admin_email'));
@@ -1011,6 +1021,7 @@ class MDTSnippets {
 		echo '<dt>排程設定</dt><dd>每次最多 ' . esc_html((int) MDT_DOMAIN_EXPIRY_MAX_DOMAINS_PER_RUN) . ' 個需要更新的網域；逾時 ' . esc_html((int) MDT_DOMAIN_EXPIRY_QUERY_TIMEOUT) . ' 秒</dd>';
 		echo '<dt>原始資料</dt><dd>' . esc_html(\MxpDevTools\DomainExpiry\DomainExpiryRepository::store_raw_data() ? '已儲存，僅管理員可檢視完整資訊' : '未儲存') . '</dd>';
 		echo '<dt>下次排程</dt><dd>' . esc_html($next_cron ? $this->domain_expiry_format_date($next_cron) : '尚未排程') . '</dd>';
+		echo '<dt>觀察 Host</dt><dd>' . esc_html(MDT_DOMAIN_EXPIRY_OBSERVE_HOSTS ? '已啟用' : '已停用') . '；保留 ' . esc_html((int) \MxpDevTools\DomainExpiry\DomainExpiryRepository::observed_host_retention_days()) . ' 天；<a href="' . esc_url($observed_url) . '">查看觀察紀錄 ' . esc_html(number_format_i18n(count($observed_records))) . ' 筆</a></dd>';
 		echo '</dl>';
 		if (!$enabled) {
 			echo '<p>可用 <code>MDT_DOMAIN_EXPIRY_CHECK</code> 常數或 <code>mxp_domain_expiry_enabled</code> option 關閉／啟用。</p>';
@@ -1023,15 +1034,15 @@ class MDTSnippets {
 		submit_button('立即更新網域到期資訊', 'secondary small', 'submit', false);
 		echo '</form>';
 
-		if (empty($results)) {
-			echo '<p>尚無檢查結果。等待每日排程，或按上方按鈕手動檢查。</p>';
+		if (empty($dashboard_results)) {
+			echo '<p>主要網域尚無檢查結果。等待每日排程，或按上方按鈕手動檢查。</p>';
 			echo '</div>';
 			return;
 		}
 
-		uasort($results, array($this, 'domain_expiry_sort_results'));
+		uasort($dashboard_results, array($this, 'domain_expiry_sort_results'));
 		echo '<div class="mxp-domain-expiry-list">';
-		foreach ($results as $domain => $result) {
+		foreach ($dashboard_results as $domain => $result) {
 			$status = isset($result['status']) ? $result['status'] : 'unknown';
 			$provider = isset($result['provider']) ? $result['provider'] : 'none';
 			$expiration = isset($result['selected_expiration']) ? $result['selected_expiration'] : null;
@@ -1136,6 +1147,91 @@ class MDTSnippets {
 		exit;
 	}
 
+	public function domain_expiry_observed_hosts_detail() {
+		if (!$this->domain_expiry_user_can_manage()) {
+			wp_die('Permission denied.');
+		}
+		check_admin_referer('mxp_domain_expiry_observed_hosts');
+		$repository = $this->domain_expiry_repository();
+		$records = $repository->get_observed_host_records();
+		$results = $repository->get_results();
+		uasort($records, function ($a, $b) {
+			$left = isset($a['last_seen']) ? (int) $a['last_seen'] : 0;
+			$right = isset($b['last_seen']) ? (int) $b['last_seen'] : 0;
+			if ($left === $right) {
+				return 0;
+			}
+			return $left > $right ? -1 : 1;
+		});
+		if (!headers_sent()) {
+			nocache_headers();
+		}
+		echo '<div class="wrap">';
+		echo '<h1>HTTP_HOST 觀察紀錄</h1>';
+		echo '<p><a class="button" href="' . esc_url(admin_url('index.php')) . '">返回控制台</a></p>';
+		echo '<p>此頁列出曾由 <code>HTTP_HOST</code> 自動觀察到的網域。預設不再新增紀錄；若要啟用，請在 <code>wp-config.php</code> 定義 <code>MDT_DOMAIN_EXPIRY_OBSERVE_HOSTS</code> 為 <code>true</code>。紀錄保留 ' . esc_html((int) \MxpDevTools\DomainExpiry\DomainExpiryRepository::observed_host_retention_days()) . ' 天。</p>';
+		if (empty($records)) {
+			echo '<p>目前沒有觀察紀錄。</p></div>';
+			exit;
+		}
+		echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="margin:12px 0;">';
+		echo '<input type="hidden" name="action" value="mxp_domain_expiry_delete_observed_host">';
+		echo '<input type="hidden" name="delete_all" value="1">';
+		wp_nonce_field('mxp_domain_expiry_delete_observed_host');
+		submit_button('刪除全部觀察紀錄', 'delete small', 'submit', false);
+		echo '</form>';
+		echo '<table class="widefat striped"><thead><tr><th>Host</th><th>首次看到</th><th>最後看到</th><th>檢查狀態</th><th>到期日</th><th>操作</th></tr></thead><tbody>';
+		foreach ($records as $host => $record) {
+			$result_key = $this->domain_expiry_result_key_for_observed_host($host, $results);
+			$result = $result_key !== '' && isset($results[$result_key]) ? $results[$result_key] : array();
+			$status = !empty($result['status']) ? (string) $result['status'] : '未檢查';
+			$expiration = !empty($result['selected_expiration']) ? $this->domain_expiry_format_date($result['selected_expiration']) : 'unknown';
+			$detail_url = $result_key !== '' ? wp_nonce_url(add_query_arg(array('action' => 'mxp_domain_expiry_detail', 'domain' => $result_key), admin_url('admin-post.php')), 'mxp_domain_expiry_detail_' . $result_key) : '';
+			echo '<tr>';
+			echo '<td><code>' . esc_html($host) . '</code></td>';
+			echo '<td>' . esc_html($this->domain_expiry_format_date(isset($record['first_seen']) ? $record['first_seen'] : null)) . '</td>';
+			echo '<td>' . esc_html($this->domain_expiry_format_date(isset($record['last_seen']) ? $record['last_seen'] : null)) . '</td>';
+			echo '<td>' . esc_html($status) . '</td>';
+			echo '<td>' . esc_html($expiration) . '</td>';
+			echo '<td>';
+			if ($detail_url !== '') {
+				echo '<a class="button button-small" href="' . esc_url($detail_url) . '">完整資訊</a> ';
+			}
+			echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" style="display:inline;">';
+			echo '<input type="hidden" name="action" value="mxp_domain_expiry_delete_observed_host">';
+			echo '<input type="hidden" name="host" value="' . esc_attr($host) . '">';
+			wp_nonce_field('mxp_domain_expiry_delete_observed_host');
+			submit_button('刪除', 'delete small', 'submit', false);
+			echo '</form>';
+			echo '</td></tr>';
+		}
+		echo '</tbody></table></div>';
+		exit;
+	}
+
+	public function domain_expiry_delete_observed_host() {
+		if (!$this->domain_expiry_user_can_manage()) {
+			wp_die('Permission denied.');
+		}
+		check_admin_referer('mxp_domain_expiry_delete_observed_host');
+		$repository = $this->domain_expiry_repository();
+		if (!empty($_POST['delete_all'])) {
+			$hosts = $repository->get_observed_hosts();
+			$repository->delete_observed_hosts();
+		} else {
+			$host = isset($_POST['host']) ? sanitize_text_field(wp_unslash($_POST['host'])) : '';
+			$hosts = $host !== '' ? array($host) : array();
+			if (!empty($hosts)) {
+				$repository->delete_observed_hosts($hosts);
+			}
+		}
+		if (!empty($hosts)) {
+			$this->domain_expiry_remove_observed_hosts_from_results($hosts);
+		}
+		wp_safe_redirect(wp_nonce_url(add_query_arg(array('action' => 'mxp_domain_expiry_observed_hosts', 'deleted' => '1'), admin_url('admin-post.php')), 'mxp_domain_expiry_observed_hosts'));
+		exit;
+	}
+
 	public function domain_expiry_cron_action() {
 		if (!$this->domain_expiry_is_enabled()) {
 			return;
@@ -1180,7 +1276,7 @@ class MDTSnippets {
 			$metadata[$key] = isset($metadata[$key]) ? $this->domain_expiry_merge_metadata($metadata[$key], $entry_metadata) : $entry_metadata;
 		}
 		foreach ($results as $domain => $result) {
-			if (empty($active_keys[$domain]) && isset($result['status']) && $result['status'] === 'skipped') {
+			if (empty($active_keys[$domain]) && (!$this->domain_expiry_result_should_show_on_dashboard($result) || (isset($result['status']) && $result['status'] === 'skipped'))) {
 				unset($results[$domain]);
 			}
 		}
@@ -1222,7 +1318,7 @@ class MDTSnippets {
 		$domains = array();
 		$this->domain_expiry_add_domain_source($domains, home_url(), 'home_url');
 		$this->domain_expiry_add_domain_source($domains, site_url(), 'site_url');
-		if ($this->domain_expiry_can_use_current_host()) {
+		if (MDT_DOMAIN_EXPIRY_OBSERVE_HOSTS && $this->domain_expiry_can_use_current_host()) {
 			$this->domain_expiry_add_domain_source($domains, wp_unslash($_SERVER['HTTP_HOST']), 'current_host');
 		}
 		$repository = $this->domain_expiry_repository();
@@ -1322,6 +1418,71 @@ class MDTSnippets {
 		$result['source_types'] = $source_types;
 		$result['source_hosts'] = array_values(array_unique(array_filter(array_map('strval', $hosts))));
 		return $result;
+	}
+
+	private function domain_expiry_dashboard_results($results) {
+		$dashboard_results = array();
+		foreach ((array) $results as $domain => $result) {
+			if ($this->domain_expiry_result_should_show_on_dashboard($result)) {
+				$dashboard_results[$domain] = $result;
+			}
+		}
+		return $dashboard_results;
+	}
+
+	private function domain_expiry_direct_source_types() {
+		return array('home_url', 'site_url', 'constant_extra', 'multisite_domain', 'multisite_home_url', 'multisite_site_url', 'filter');
+	}
+
+	private function domain_expiry_result_should_show_on_dashboard($result) {
+		return !empty(array_intersect($this->domain_expiry_result_source_types($result), $this->domain_expiry_direct_source_types()));
+	}
+
+	private function domain_expiry_result_key_for_observed_host($host, $results) {
+		$host = strtolower(trim((string) $host, ". \t\n\r\0\x0B"));
+		if ($host === '') {
+			return '';
+		}
+		foreach ((array) $results as $domain => $result) {
+			if (in_array($host, $this->domain_expiry_result_hosts($result), true)) {
+				return (string) $domain;
+			}
+		}
+		return '';
+	}
+
+	private function domain_expiry_remove_observed_hosts_from_results($hosts) {
+		$remove = array();
+		foreach ((array) $hosts as $host) {
+			$host = strtolower(trim((string) $host, ". \t\n\r\0\x0B"));
+			if ($host !== '') {
+				$remove[$host] = true;
+			}
+		}
+		if (empty($remove)) {
+			return;
+		}
+		$repository = $this->domain_expiry_repository();
+		$results = $repository->get_results();
+		foreach ($results as $domain => $result) {
+			$hosts_before = $this->domain_expiry_result_hosts($result);
+			if (empty(array_intersect_key(array_flip($hosts_before), $remove))) {
+				continue;
+			}
+			$result['source_hosts'] = array_values(array_filter($hosts_before, function ($host) use ($remove) {
+				return !isset($remove[$host]);
+			}));
+			if (!$this->domain_expiry_result_should_show_on_dashboard($result)) {
+				unset($results[$domain]);
+				continue;
+			}
+			$remaining_observed = array_intersect($result['source_hosts'], $repository->get_observed_hosts());
+			if (empty($remaining_observed) && !empty($result['source_types']) && is_array($result['source_types'])) {
+				$result['source_types'] = array_values(array_diff($result['source_types'], array('observed_host')));
+			}
+			$results[$domain] = $result;
+		}
+		$repository->save_results($results);
 	}
 
 	private function domain_expiry_known_source_types() {

@@ -1,53 +1,141 @@
 === 一介資男(Mxp.TW) 開發工具箱 ===
 Contributors: mxp
-Donate link: https://mxp.tw/jT
-Tags: Mxp.TW, Development, Snippets, Reset, Optimiztion
+Donate link: https://mxp.tw/lw
+Tags: development, snippets, database, migration, security
 Requires at least: 5.6
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.5.8
-License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Stable tag: 3.5.9
+License: GPLv3
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-此外掛為 Chun (Mxp.TW) 開發常用外掛整理之批次安裝工具
+WordPress 開發與維運工具箱，整合外掛安裝、資料庫維護、搬站輔助、安全片段與站點管理。
 
 == Description ==
 
-[Chun](https://www.mxp.tw/) 的 WordPress 開發實用外掛整理。
+一介資男(Mxp.TW) 開發工具箱不是單一功能外掛，而是一個 WordPress 開發、維運、搬站與站點管理工具包。套件內含主要工具箱與三個可獨立啟用的子外掛，讓管理員只啟用目前站台需要的能力。
 
-特色功能(Features):
+= 套件架構 =
 
-- 作者開發常用外掛列表。
-- Themeforest 網站外掛主題下載安裝工具（需自行輸入授權碼）。
-- 批次修改內容類型（Post Type）作者的工具。
-- 快速搜尋與安裝外掛的工具。
-- 外掛打包下載的工具
-- 主題打包下載的工具。
-- 查看 `wp-config.php` 與網站主機檔案相關設定工具。
-- 資料庫打包匯出工具。
-- 網站 `wp-content` 目錄打包下載工具。
-- 資料庫關鍵字搜尋與取代工具。
-- 資料庫最佳化設定的工具。
+* `Dev Tools - Mxp.TW`：主要工具箱。提供外掛/主題安裝、打包、取代、資料庫維護、網站設定檢視與檔案異動檢查。
+* `Dev Tools: Snippets - Mxp.TW`：常用維運片段。集中處理安全強化、登入/後台調整、媒體上傳政策、報告排程與網域到期檢查。
+* `Dev Tools: Site Manager - Mxp.TW`：多站管理輔助。匯出/匯入站台資訊，並以 passkey、加密 token 與 HMAC 提供跨站快速登入。
+* `Dev Tools: Hide Login Page - Mxp.TW`：登入路徑防護。將預設登入入口改為自訂路徑，並把原始登入與未登入後台入口導向 404。
 
+= Dev Tools - Mxp.TW（主要工具箱） =
 
-需求(Requirements):
+主要工具箱面向高權限管理員與開發者，功能集中在「安裝、搬站、檢查、替換」：
 
-> 需使用最高管理員身分使用。
+* 開發常用外掛清單：從遠端清單與 WordPress.org API 取得外掛資訊，支援安裝、更新與啟用。
+* Themeforest List：輸入 Envato 或 MXP 授權碼後，列出可下載的主題、外掛與其他檔案，並支援線上安裝。
+* 外掛搜尋工具：在後台嵌入作者整理的外掛搜尋介面，從可信來源帶回下載連結後安裝。
+* 外掛/主題打包：可從外掛列表、主題工具、最近異動檔案、`wp-content` 或 `wp-config.php` 產生 ZIP 下載。
+* 外掛/主題取代：上傳 ZIP 後解析外掛或主題資訊，比對既有項目，取代前建立備份，失敗時回滾。
+* 調整內容作者工具：依 Post Type 批次改寫內容作者。
+* 查看網站各項設定：顯示外部網路資訊、`wp-config.php` 常數、使用者定義常數、`.htaccess` 與 `.user.ini`。
+* 主機 PHP 設定：在 `phpinfo()` 可用時顯示 PHP/主機設定。
+* 資料庫檢視與匯出：列出資料庫與資料表，支援單表、全表、背景 SQL 匯出與 `wp-content` 打包。
+* 資料庫關鍵字取代：以 Search Replace DB 類別處理序列化資料安全的預覽與實際取代。
+* WP 資料庫最佳化：檢視大型 autoload options，清理 orphan/duplicate meta、未使用 option、使用者 metabox，也提供重置 WordPress 的高風險操作。
+* 查看最近變更檔案：掃描並分類近期異動的核心、上傳、主題、外掛與其他檔案。
+* Hook 執行時間除錯：登入狀態下加上 `?debug` 時，在 admin bar 顯示 hook 執行時間統計。
 
+= Dev Tools: Snippets - Mxp.TW（常用片段與站台行為） =
+
+Snippets 子外掛會直接接管多個 WordPress hook，適合用 `wp-config.php` 先定義 `MDT_*` 常數後再啟用。
+
+* 安全強化：停用 XML-RPC、隱藏 REST 使用者資料、移除多種前端 metadata/oEmbed/shortlink 輸出、隱藏作者資訊與頭像、停用 self-ping。
+* HTTP 標頭：可輸出 frame-options、XSS protection、content type options、cross-domain policy 與 HSTS 類型標頭。
+* 檔案修改保護：預設啟用 `DISALLOW_FILE_MODS` / `DISALLOW_FILE_EDIT`，並保護指定管理員不被一般後台列表、編輯、刪除或降權流程影響。
+* 登入與後台調整：登入頁 Logo、登入後導向、管理信箱同步、註冊開關、封鎖使用者登入、顯示內容/分類/使用者 ID、使用者註冊時間欄位、隱藏非管理員更新提示與 Customize 選單。
+* 媒體與上傳政策：可停用縮圖產生、停用大圖縮放、上傳圖片大小限制、自動填入圖片標題/alt/content，並對特權管理員與一般使用者套用不同的檔案大小與 MIME 規則。
+* Bot/垃圾防護：登入、註冊、WooCommerce 與留言表單加入 honeypot 與時間戳檢查。
+* 前台 Basic Auth：可啟用簡易前台驗證，並以指定 query key/cookie 暫時略過。
+* 外部 HTTP 請求管控：可封鎖指定網域，或啟用全域封鎖後只允許白名單。
+* 站台健康回報與自動更新排程：可透過排程回報站台資訊，也可在排程內更新指定外掛。
+* 網域到期檢查：Dashboard widget 顯示 `home_url()`、`site_url()`、多站、額外指定網域與 filter 網域的 RDAP/WHOIS 結果，包含到期日、註冊商、狀態、DNSSEC、Name Server、原始資料與通知狀態。
+
+網域到期檢查常用設定：
+
+* `MDT_DOMAIN_EXPIRY_CHECK`：是否啟用網域到期檢查，預設 `true`。
+* `MDT_DOMAIN_EXPIRY_NOTICE_DAYS`：到期通知門檻，預設 `90, 60, 30, 14, 7, 3, 1` 天。
+* `MDT_DOMAIN_EXPIRY_EXTRA_DOMAINS`：額外指定檢查網域，支援陣列或逗號分隔字串。
+* `MDT_DOMAIN_EXPIRY_OBSERVE_HOSTS`：是否自動記錄非設定來源的 HTTP_HOST，預設 `false`。
+* `MDT_DOMAIN_EXPIRY_OBSERVED_HOST_RETENTION_DAYS`：觀察到的 HTTP_HOST 紀錄保留天數，預設 `180`。
+* `MDT_DOMAIN_EXPIRY_MAX_DOMAINS_PER_RUN`：單次排程最多查詢數量，預設 `20`。
+* `MDT_DOMAIN_EXPIRY_STORE_RAW_DATA`：是否儲存 RDAP/WHOIS 原始資料，預設 `true`。
+
+= Dev Tools: Site Manager - Mxp.TW（多站管理） =
+
+Site Manager 用來把多個 WordPress 站台整理成一張管理表。
+
+* 匯出目前站台資訊：包含站台 URL、站名、管理員信箱、IPv4、IPv6、DNS A/NS 記錄與 Whois/網域到期資訊。
+* 匯入其他站台匯出的設定字串，儲存在 `mxp_dev_sites_info_db` 站台選項。
+* 管理表以 DataTables 顯示站台 URL、站名、信箱、IP、DNS、網域到期日與操作。
+* 快速登入：對已匯入站台產生加密 token 與 HMAC，POST 到目標站後由目標站驗證 passkey 與 15 秒時間窗，再登入最高權限管理員。
+* 重置站台密鑰：刪除本機 passkey 並在下次使用時重建；既有匯出字串會因此失效。
+* 支援單站 Tools 頁面與 multisite Network Admin 頁面。
+
+匯出的字串包含 passkey。請只在可信任管理員與可信任傳輸渠道中保存或分享。
+
+= Dev Tools: Hide Login Page - Mxp.TW（登入路徑防護） =
+
+Hide Login Page 沒有設定頁，透過常數控制：
+
+* `MDT_LOGIN_PATH`：預設 `admin-staff`，登入網址會變成 `/admin-staff/`；未啟用 pretty permalink 時使用 `/?admin-staff`。
+* `MDT_LOGIN_PATH_DISPLAY`：預設 `true`；設為 `false` 時可在外掛列表隱藏此子外掛。
+
+啟用後，`wp-login.php`、`/login`、`wp-register`、`wp-activate` 與非 multisite 的 `wp-signup` 會走 404 流程；未登入的 `/wp-admin/` 請求也會被導到 `/404`。此外掛也會改寫 WordPress 產生的登入 URL、redirect URL、welcome email 中的登入連結，以及 WooCommerce 密碼重設連結。
+
+= 使用風險與外部服務 =
+
+* 此套件設計給可信任管理員、開發者與站台維護者使用，不適合開放給一般後台使用者。
+* 搜尋取代、資料庫最佳化、WordPress 重置、批次改作者、外掛/主題取代都會改寫資料或檔案；操作前請先確認備份可還原。
+* 主要工具箱會讀取並顯示 `wp-config.php`、`.htaccess`、`.user.ini`、PHP 設定與資料庫資訊。
+* 部分功能依賴外部服務：GitHub 清單、WordPress.org API、Envato/MXP 購買清單、live.mxp.tw 外掛搜尋、undo.im 網路/Whois API、RDAP/WHOIS/Public Suffix List。
+* `ZipArchive`、網路連線、檔案系統權限與主機 PHP 限制會影響打包、匯出、安裝與替換功能。
 
 == Installation ==
 
-* 一般
+1. Upload the plugin files to the `/wp-content/plugins/mxp-dev-tools/` directory, or install the plugin from the WordPress Plugins screen.
+2. Activate the main `Dev Tools - Mxp.TW` plugin through the **Plugins** screen in WordPress.
+3. Activate optional sub-plugins only when needed: `Dev Tools: Snippets - Mxp.TW`, `Dev Tools: Site Manager - Mxp.TW`, or `Dev Tools: Hide Login Page - Mxp.TW`.
+4. Open 「開發工具箱」 or the relevant sub-plugin admin page in the WordPress admin menu.
+5. For advanced behavior, define the documented `MDT_*` constants in `wp-config.php` before WordPress loads.
 
-> 進入網站後台，「外掛」->「安裝外掛」搜尋此外掛名稱
+== Frequently Asked Questions ==
 
-* 進階
+= Why are there multiple plugin entries after installation? =
 
-1. 上傳外掛至外掛目錄 `wp-content/plugins/` 下。 Upload the plugin files to the `/wp-content/plugins/` directory
-2. 於後台外掛功能處啟動外掛。 Activate the plugin through the 'Plugins' screen in WordPress
-3. 啟用後在後台選單可找到「開發工具箱設定」進行參數調整。 Use the 「開發工具箱設定」 screen to configure the plugin
-4. 完成。 Done
+The package intentionally contains a main plugin plus optional sub-plugins. This lets a site enable only the tools it needs while keeping one shared release package and update path.
 
+= Should I activate every sub-plugin? =
+
+No. Activate the main toolbox for development and maintenance tools. Activate Snippets, Site Manager, or Hide Login Page only when the site needs those behaviors, because each sub-plugin changes runtime hooks.
+
+= Where are Snippets settings configured? =
+
+Most Snippets behavior is controlled with `MDT_*` constants defined before WordPress loads, usually in `wp-config.php`. Some behavior also has filters documented in the source.
+
+= Will observed HTTP_HOST domains be shown on the domain expiry dashboard? =
+
+No by default. Since 3.5.9, `MDT_DOMAIN_EXPIRY_OBSERVE_HOSTS` defaults to `false`, and observed-only hosts are kept behind a separate detail page instead of the main dashboard list.
+
+= How do I add extra domains to the expiry check? =
+
+Define `MDT_DOMAIN_EXPIRY_EXTRA_DOMAINS` in `wp-config.php` as an array or comma-separated string.
+
+= How do I change the hidden login URL? =
+
+Define `MDT_LOGIN_PATH` before WordPress loads. The default slug is `admin-staff`.
+
+= Is Site Manager passwordless login safe to share? =
+
+No. The exported site string includes the passkey used to create login tokens. Treat it like an administrator credential and share it only through trusted channels.
+
+= Do I need to back up before using database or replacement tools? =
+
+Yes. Database search/replace, optimization, cleanup, reset, bulk author changes, and file replacement tools can modify production data or files. Always keep a verified backup before running destructive actions.
 
 == Screenshots ==
 
@@ -67,15 +155,18 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 8. ** 資料庫關鍵字搜尋與取代工具 ** - 指定或全站資料表掃描固定字眼並取代的功能，搬家時換網域常用。
 
-== Frequently Asked Questions ==
+== Upgrade Notice ==
 
-常見問題
+= 3.5.9 =
+HTTP_HOST 自動觀察預設關閉；既有 observed host 會遷移為含首次/最後看到時間的紀錄，主控制台僅顯示直接相關網域。
 
-* 也想加入推薦的外掛？
-
-可以透過網站的[聯絡我](https://www.mxp.tw/contact/)，跟我說！
 
 == Changelog ==
+
+= 3.5.9 =
+
+* 調整網域到期檢查的 observed host 行為：預設不再自動記錄 HTTP_HOST，可用 `MDT_DOMAIN_EXPIRY_OBSERVE_HOSTS` 啟用。
+* 新增 observed host 180 天保留規則、獨立檢視頁與刪除操作，避免非主要網域直接出現在控制台。
 
 = 3.5.8 =
 
@@ -95,389 +186,4 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 * 改善網域到期檢查資訊 Dashboard 呈現，改用 responsive card layout 避免小欄位控制台跑版。
 * 限制完整資訊頁原始資料區塊寬度與換行，避免 RDAP / WHOIS raw data 撐破版面。
-
-= 3.5.4 =
-
-* 新增網域到期檢查資訊 Dashboard：顯示查詢結果、通知設定、排程狀態與管理員專用完整資訊。
-* 新增 RDAP 查詢與 WHOIS fallback，支援 Public Suffix List、IDN 與原始查詢資料除錯紀錄。
-* 調整網域到期檢查表格，移除終端用戶不必要的信心欄位，並避免 WP-CLI / cron 的 127.0.0.1 current host 被記錄。
-
-= 3.5.3 =
-
-* 修正隱藏登入路徑在未登入後台與原始登入網址情境下渲染 404 的流程，改走 WordPress 前端 template-loader 並避免過早直接載入主題 404 模板。
-* 修正 WooCommerce 站台主題 header mini-cart 在 404 模板渲染時因 WC()->cart 尚未初始化造成的 Fatal Error。
-* 統一主外掛與子外掛版本號，避免同一發佈版本內顯示 3.5.1 與 3.5.2 混用。
-
-= 3.5.2 =
-
-* 修正外掛與主題安裝流程的錯誤處理，改用一致的 errorCode/errorMessage 回應格式。
-* 修正安裝成功但語言包等非致命錯誤時誤判失敗的問題，改為成功並顯示警告。
-* 修正資料庫搜尋與取代實際執行時仍帶入 dry_run 的問題。
-* 改善資料庫最佳化與站點管理 AJAX 操作失敗時的前端狀態回復。
-* 安全強化：限制外掛搜尋 iframe 訊息來源，並跳脫 AJAX 錯誤與警告訊息避免 XSS。
-
-= 3.5.1 =
-
-* PHP 8.2+ 相容性修正：修正 undo.im API 回傳欄位大小寫不一致造成的 Fatal Error
-* PHP 8.2+ 相容性修正：修正 parse_url() 結果未檢查 path key 存在性的問題
-* PHP 8.2+ 相容性修正：修正所有未加 isset 防禦的 $_REQUEST/$_GET/$_POST 存取（約 20 處）
-* PHP 7.0+ 相容性修正：移除 preg_replace /e modifier，改用 preg_replace_callback
-* 安全修正：修正 Search-Replace DB 類別中的 $this->$db 變數參照錯誤
-* 安全修正：print_r 輸出全面加入 esc_html() 防止 XSS
-* 安全修正：Hooks 除錯模式改用 wp_validate_auth_cookie() 驗證身分
-* 安全修正：解密方法加入格式驗證防止 explode 失敗
-* 安全修正：排序欄位加入白名單驗證
-* 相容性宣告：Tested up to WordPress 7.1
-
-= 3.5.0 =
-
-* 新增「外掛/主題取代」功能：上傳 ZIP 自動比對並取代現有版本，支援單檔外掛與資料夾型外掛/主題
-* 安全修正：HMAC 改用 timing-safe 比較、SQL identifier 白名單驗證、路徑邊界檢查、下載檔名改用 CSPRNG
-* 安全修正：XSS 防護（HTTP_HOST 跳脫）、URL 輸出加入 esc_url()
-* 效能改善：檔案下載改用 readfile() 取代 file_get_contents()、記憶體限制改為 512M
-* 重構：抽出 get_mxpdev_tmp_dir()、create_download_symlink()、disconnect_and_continue() 共用方法
-* 修正 disconnect_and_continue() 支援所有 HTTP 環境（PHP-FPM、LiteSpeed、Apache mod_php、IIS）
-* 修正跨分區 rename 失敗問題（加入 copy+unlink fallback）
-* AJAX 回應統一使用 wp_send_json() 系列
-* 目錄權限從 0777 改為 0755
-* 執行時間限制從無限改為 900 秒
-* 版本需求更新：PHP 7.4+、WordPress 5.6+、Tested up to 7.0
-
-= 3.4.0 =
-
-* 強化留言、登入與註冊表單的 Honeypot 防禦邏輯
-* 加入加密時間戳驗證，有效防止機器人自動化注入
-* 加入誘餌欄位(Trap Field)，提高對無 JS 機器人的攔截率
-* 修正留言表單 JS 監聽事件，由 click 改為 submit 提升穩定性
-
-= 3.3.9 =
-
-* 新增 Hook: mxp_dev_upload_file_size_limit 讓設定上傳檔案大小更彈性運用
-* 新增 Hook: mxp_dev_image_size_limit 讓設定上傳圖片檔案大小更彈性運用
-
-= 3.3.8 =
-
-* 新增 Hook: mxp_dev_site_health_report_cron 讓網站回報的功能配合不同主機權限更彈性運用
-
-= 3.3.7 =
-
-* 調整授權管理員的上傳為無限制(伺服器最高上限)，其他用戶預設 1 MB
-* 預設未指定授權管理員時指定為網站當前的管理員群
-
-= 3.3.5 =
-
-* 新增備份目錄的忽略匯出清單。更新外掛表頭支援的 WP Core 版本到 v6.8 up
-
-= 3.3.4 =
-
-* 新增開始 Basic Auth 驗證的跳脫關鍵字方式，以及設定 cookie 紀錄的時間長，預設一個月
-
-= 3.3.3 =
-
-* 調整輸出的蜜罐欄位為短碼形式
-
-= 3.3.2 =
-
-* 新增過濾的 filter `mxp_dev_basic_auth_bypass_check` 處理如果不想透過 Basic Auth 驗證封鎖的前端頁面判斷功能
-
-= 3.3.1 =
-
-* 新增防範嘗試暴力註冊與登入的機器人方法
-* 新增可以打開基礎驗證的維護模式方法保護前端內容
-
-= 3.2.7 =
-
-* 調整站點管理的顯示與使用的權限設計
-
-= 3.2.5 =
-
-* 調整封鎖使用者權限設定的彈性
-* 修正 Snippets 造成 WooCommerce 首頁讀取的問題
-
-= 3.2.3 =
-
-* 修正留言防堵機器人的前端功能
-
-= 3.2.1 =
-
-* 修正權限設定造成的錯誤
-* 調整一些樣式
-* 最佳化一些功能
-
-= 3.2.0 =
-
-* 時隔多月沒更新，補上支援的 Core 版本 v6.6
-* 新增留言防堵垃圾機器人的功能
-* 修正多站網路（Multi Site Network）的支援
-* 修正封鎖用戶功能的使用權限
-* 修正一些判斷例外
-
-= 3.1.16 =
-
-* 增加判斷匯出打包目錄是否可寫入，不可寫入則改為輸出至下載目錄處理
-* 修正暫存下載目錄建立問題
-
-= 3.1.14 =
-
-* 修正後台文章作者因為安全性顯示「小編」的問題
-* 增加判斷伺服器是否有啟用 ZipArchive 功能
-
-= 3.1.13 =
-
-* 新增 Snippets 子主題下 languages 目錄繼承翻譯 mo 檔案的功能
-* 修正小問題
-
-= 3.1.10 =
-
-* 修正 Snippets 登入轉址問題 
-
-= 3.1.9 =
-
-* 新增顯示後台系統編號功能，參考：[Show IDs by DraftPress](https://tw.wordpress.org/plugins/wpsite-show-ids/) 
-
-= 3.1.7 =
-
-* 新增清除重複 User/Post Meta 資料的最佳化資料庫的功能，參考：[Cleanup Duplicate Meta](https://tw.wordpress.org/plugins/cleanup-duplicate-meta/) 
-* 修正一些操作體驗
-
-= 3.1.4 =
-
-* 新增批次打包模式，避免嚴苛環境的主機無法完成打包作業
-* 調整打包暫存目錄的常數選項，可以調整為網站的下載目錄
-
-= 3.1.3 =
-
-* 修正打包暫存目錄使用的 sys_get_temp_dir() 方法
-* 增加在 LANMP 架構下的打包相容性
-
-= 3.1.1 =
-
-* 新增 Snipets 中預設把特殊管理權限的使用者隱藏
-* 關閉 作者外掛列表 頁籤
-
-= 3.1.0 =
-
-* 修正工具箱中重置網站的功能會被其他外掛影響的錯誤
-
-= 3.0.18 =
-
-* Snippets 新增與調整外網請求的封鎖功能
-* 調整打包資料庫請求的功能，避免超時無法存取
-
-= 3.0.17 =
-
-* 修正保護模式下可能還有刪除外掛的問題
-
-= 3.0.16 =
-
-* 修正 Site Manager 的資料載入問題
-* 修正 Snippets REST API 的權限判斷與勾點置入問題
-* 向下相容 v4.4 版本的 REST API 勾點
-
-= 3.0.13 =
-
-* 調整程式碼命名
-* 新增移除外掛時不留自動更新資訊
-
-= 3.0.12 =
-
-* Snippets 新增禁止使用者登入功能
-
-= 3.0.11 =
-
-* 修正外掛自動更新機制
-* 新增外掛自動更新勾點，增加客製化指定更新與安裝外掛的方法
-
-= 3.0.10 =
-
-* Snippets 新增 `?opcache_reset=1` 這樣 URL 請求方式清除 PHP OPCache 的功能
-* Snippets 新增 預設除了管理員之外，其他使用者的前端 Admin Bar 選單最小化整理
-
-= 3.0.9 =
-
-* 新增工具箱外掛列表的「更新」外掛功能
-
-= 3.0.8 =
-
-* 新增程式碼片段功能「非管理員隱藏自訂」
-* 修正 rest_index 關閉 REST API 首頁顯示的錯誤
-
-= 3.0.7 =
-
-* 新增多網站登入管理子外掛
-* 修正匯入網站設定值為 null 時的判斷
-* 站點管理工具頁面表格使用 datatables 工具處理
-* 修正加解密方法的相容性問題
-* 修正單獨啟用站點管理的工具的錯誤
-* 修正 DataTables 註冊表格中按鈕事件失效的錯誤
-* 修正站點管理外掛登入時有可能不是總管理員的問題
-* Snippets 子外掛新增使用者註冊時間排序功能
-
-= 2.9.9.12 =
-
-* 新增子外掛，將平常使用的程式碼片段整合進去。開放使用 `wp-config.php` 來定義常數啟用或停用這些片段。更多關於這些程式碼片段的定義請參考外掛中 `mxp-snippets.php` 檔案。
-* 修正隱藏登入位置功能的一些 PHP 警示
-* 移除外掛的「刪除」功能，避免造成同時間其他外掛啟用狀態遭強制拔除的可能問題
-* 調整子外掛的更新機制以主外掛為主。
-* 調整打包時放置檔案的方法
-* 新增檔案權限管理機制的設定，指定管理員才能授權操作檔案
-* 新增保護指定的總管理員措施
-* 調整主外掛安裝外掛方法跟隨系統權限設定 & 新增預設顯示使用者ID的方法
-* 新增關閉網站註冊 & 鎖定與調整網站管理員信箱
-* 新增網站回報機制 & 新增對 wp-config.php / mu-plugins 的打包匯出功能
-* 修正一些少邏輯判斷產生的錯誤QQ
-* 強化對 Windows 環境的支援，改寫通用路徑方式處理打包功能
-* 調整輸出 JSON 資料的 HTTP Header
-* 調整對應環境設定，找出確切 `wp-config.php` 檔案路徑的方法
-* 修正 datepicker 不指定格式造成的預設格式變動的輸入問題
-* 修正打包的顯示 UX 問題與打包資料時的清除資料方法
-
-= 2.8 =
-
-* 新增子外掛，預設使用 `admin-staff` 關鍵字隱藏網站登入位置。路徑可以使用 `MDT_LOGIN_PATH` 常數於 `wp-config.php` 中覆寫。
-
-= 2.7.7 =
-
-* 搜尋外掛功能補上詢問是否需要啟用的功能。
-
-= 2.7.6 =
-
-* 參考 [Gist](https://gist.github.com/Viper007Bond/5192117) 方法，新增統計 Hooks 勾點的呼叫執行時間排名。使用 `debug=1` Query String 請求參數來查看，效能考量，預設不啟用。無 admin bar 的情況下，新增瀏覽器開發者模式 console 分頁觀看。
-
-= 2.7.4 =
-
-* 新增 `mxp_dev_default_exclude_dirs` 事件過濾（filter）方法，預設打包排除一些快取或是其他備份外掛目錄
-
-= 2.7.3 =
-
-* 調整打包檔案方法的步驟，改為背景執行模式，避開超時請求問題。
-
-= 2.7.2 =
-
-* 程式碼架構重組
-* 資料庫搜尋與取代功能拆解輕量化
-
-= 2.6.2 =
-
-* 修正背景處理時對 Apache 伺服器的標頭輸出方法。
-
-= 2.6.1 =
-
-* 新增背景處理匯出資料庫的方法，解決大型網站資料庫的處理超時問題。
-
-= 2.5.2 =
-
-* 調整打包 `wp-content` 全目錄功能的實作方式，避免請求超時問題。
-* 補上清除暫存檔案的功能
-* 修正一些小錯誤
-
-= 2.4.3 =
-
-* 新增打包 `wp-content` 全目錄功能。
-
-= 2.4.2 =
-
-* 新增一些資料庫方面最佳化的小功能。
-
-= 2.4.1 =
-
-* 新增查看主機 PHP 配置的頁面。
-* 修正記憶體使用問題。
-
-= 2.3.8 =
-
-* 新增一鍵重置 WordPress 網站的功能。
-* 新增保留重置之前的網站設定功能。
-* 重置網站如果不保留設定，自動抓取預設主題套用。
-* 新增查看網站主機網路資訊功能
-* 調整樣式，修正錯誤
-
-= 2.2.3 =
-
-* 應使用者回饋，補上「清除未使用的主題、外掛設定」功能的選項，可以針對指定想刪除的欄位，以及是否使用強制刪除的機制。
-* 修正寫法，減少錯誤輸出。
-
-= 2.2.1 =
-
-* 加入查詢網站最近變動過檔案的功能，尤其掃描系統隱藏檔案，確保可以清楚得知可能被駭的檔案。（預設這操作會刪除網站資料夾內 Mac 上常見的無用檔案 `.DS_Store `）
-* 修正下載目錄包含 URL 編碼過不正確打包的問題
-
-= 2.1 =
-
-* 加入清除孤立資料的功能、設定 Autoload 不啟用、查看站內常數與伺服器設定功能
-
-= 2.0.6 =
-
-* 加入 WordPress 最佳化設定資料表 `*_options` 的工具
-* 修正操作介面
-
-= 1.9.3 =
-
-* 修正字串取代功能頁面的前端呈現細節
-* 更新外掛描述說明與截圖
-
-= 1.9.2 =
-
-* 新增資料庫取代字串功能，此功能以 interconnect\it 的 [Search Replace DB](https://github.com/interconnectit/Search-Replace-DB/) 為基礎修改的功能。
-* 修正搜尋與取代的畫面操作使用體驗。
-
-= 1.8.2 =
-
-* 修正打包主題頁面的呈現、修正資料表顯示頁面的查詢指令
-
-= 1.8 =
-
-* 新增資料庫打包查看與匯出工具、修正打包外掛的壓縮檔案錯誤、移除外掛提示
-
-= 1.7 =
-
-* 新增外掛、主題打包與查看 WP Config 設定檔案工具
-
-= 1.6 =
-
-* 新增外掛搜尋與安裝介面工具
-
-= 1.5 =
-
-* 改善外掛列表顯示功能，整合內建預覽畫面
-
-= 1.4 =
-
-* 新增作者外掛頁面
-
-= 1.3 =
-
-* 改善非同步請求外掛資料方式，加速頁面載入
-
-= 1.2.7 =
-
-* 新增支援客製化 API，取得客製化外掛的方法
-
-= 1.2.6 = 
-
-* 新增支援針對內容類型修正作者的方法
-
-= 1.2.5 = 
-
-* 提升支援版本
-
-= 1.2.4 = 
-
-* 新增常用改內容所有權限功能
-
-= 1.2.3 =
-
-* 提交回報有過濾使用者輸入安全性的 issue 
-* 再提交！
-
-= 1.2.2 =
-
-* 2017.01.27
-* 提交
-
-更早版本略- -
-
-== Upgrade Notice ==
-
-無
 

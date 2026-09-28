@@ -430,6 +430,12 @@ class DomainExpiryRepository {
 		return true;
 	}
 
+	public static function observed_host_retention_days() {
+		$days = defined('MDT_DOMAIN_EXPIRY_OBSERVED_HOST_RETENTION_DAYS') ? (int) MDT_DOMAIN_EXPIRY_OBSERVED_HOST_RETENTION_DAYS : 180;
+		return max(1, $days);
+	}
+
+
 	public static function raw_data_max_bytes() {
 		$max = defined('MDT_DOMAIN_EXPIRY_RAW_DATA_MAX_BYTES') ? (int) MDT_DOMAIN_EXPIRY_RAW_DATA_MAX_BYTES : 200000;
 		return max(0, $max);
@@ -485,13 +491,93 @@ class DomainExpiryRepository {
 		self::update_option('mxp_domain_expiry_results', is_array($results) ? $results : array(), false);
 	}
 
+	public function get_observed_host_records() {
+		$stored = self::get_option('mxp_domain_expiry_observed_hosts', array());
+		$records = $this->normalize_observed_host_records($stored);
+		if ($stored !== $records) {
+			self::update_option('mxp_domain_expiry_observed_hosts', $records, false);
+		}
+		return $records;
+	}
+
 	public function get_observed_hosts() {
-		$hosts = self::get_option('mxp_domain_expiry_observed_hosts', array());
-		return is_array($hosts) ? $hosts : array();
+		return array_keys($this->get_observed_host_records());
 	}
 
 	public function save_observed_hosts($hosts) {
-		self::update_option('mxp_domain_expiry_observed_hosts', array_slice(array_values(array_unique($hosts)), -100), false);
+		self::update_option('mxp_domain_expiry_observed_hosts', $this->normalize_observed_host_records($hosts), false);
+	}
+
+	public function record_observed_host($host, $timestamp = null) {
+		$host = strtolower(trim((string) $host, ". \t\n\r\0\x0B"));
+		if ($host === '') {
+			return;
+		}
+		$now = $timestamp ? (int) $timestamp : time();
+		$records = $this->get_observed_host_records();
+		$records[$host] = array(
+			'host' => $host,
+			'first_seen' => isset($records[$host]['first_seen']) ? (int) $records[$host]['first_seen'] : $now,
+			'last_seen' => $now,
+		);
+		self::update_option('mxp_domain_expiry_observed_hosts', $this->normalize_observed_host_records($records, $now), false);
+	}
+
+	public function delete_observed_hosts($hosts = array()) {
+		$records = $this->get_observed_host_records();
+		if (empty($hosts)) {
+			$records = array();
+		} else {
+			foreach ((array) $hosts as $host) {
+				unset($records[strtolower(trim((string) $host, ". \t\n\r\0\x0B"))]);
+			}
+		}
+		self::update_option('mxp_domain_expiry_observed_hosts', $records, false);
+	}
+
+	private function normalize_observed_host_records($hosts, $now = null) {
+		$now = $now ? (int) $now : time();
+		$cutoff = $now - self::observed_host_retention_days() * self::day();
+		$records = array();
+		foreach ((array) $hosts as $key => $value) {
+			$host = '';
+			$first_seen = $now;
+			$last_seen = $now;
+			if (is_array($value)) {
+				$host = !empty($value['host']) && is_scalar($value['host']) ? (string) $value['host'] : (is_scalar($key) ? (string) $key : '');
+				$first_seen = !empty($value['first_seen']) ? (int) $value['first_seen'] : $now;
+				$last_seen = !empty($value['last_seen']) ? (int) $value['last_seen'] : $first_seen;
+			} elseif (is_string($value)) {
+				$host = $value;
+			} elseif (is_scalar($key) && is_numeric($value)) {
+				$host = (string) $key;
+				$first_seen = (int) $value;
+				$last_seen = (int) $value;
+			}
+			$host = strtolower(trim($host, ". \t\n\r\0\x0B"));
+			if ($host === '' || $last_seen < $cutoff) {
+				continue;
+			}
+			if (isset($records[$host])) {
+				$records[$host]['first_seen'] = min((int) $records[$host]['first_seen'], $first_seen);
+				$records[$host]['last_seen'] = max((int) $records[$host]['last_seen'], $last_seen);
+				continue;
+			}
+			$records[$host] = array(
+				'host' => $host,
+				'first_seen' => $first_seen,
+				'last_seen' => $last_seen,
+			);
+		}
+		uasort($records, function ($a, $b) {
+			$left = isset($a['last_seen']) ? (int) $a['last_seen'] : 0;
+			$right = isset($b['last_seen']) ? (int) $b['last_seen'] : 0;
+			if ($left === $right) {
+				return 0;
+			}
+			return $left < $right ? -1 : 1;
+		});
+		return array_slice($records, -100, null, true);
 	}
 
 	public function get_notices_sent() {
