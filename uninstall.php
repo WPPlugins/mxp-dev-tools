@@ -45,6 +45,20 @@ if (is_dir($mxpdev_folder)) {
     }
     closedir($folder);
 }
+// 清除 Feedback Reporter 檔案型 log / screenshot（預設移除）
+$delete_feedback_logs = !defined('MDT_FEEDBACK_REPORTER_DELETE_LOGS_ON_UNINSTALL') || MDT_FEEDBACK_REPORTER_DELETE_LOGS_ON_UNINSTALL;
+if ($delete_feedback_logs) {
+    $feedback_log_dir = defined('MDT_FEEDBACK_REPORTER_LOG_DIR') && MDT_FEEDBACK_REPORTER_LOG_DIR !== ''
+        ? untrailingslashit((string) MDT_FEEDBACK_REPORTER_LOG_DIR)
+        : trailingslashit(WP_CONTENT_DIR) . 'uploads/mxp-dev-tools/feedback-reporter';
+    if (is_dir($feedback_log_dir)) {
+        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($feedback_log_dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($iterator as $file) {
+            $file->isDir() ? @rmdir($file->getPathname()) : @unlink($file->getPathname());
+        }
+        @rmdir($feedback_log_dir);
+    }
+}
 // 清除自動更新的設定
 $asset        = 'mxp-dev-tools/index.php';
 $option       = 'auto_update_plugins';

@@ -5,15 +5,15 @@ Tags: development, snippets, database, migration, security
 Requires at least: 5.6
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.5.9
+Stable tag: 3.6.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-WordPress 開發與維運工具箱，整合外掛安裝、資料庫維護、搬站輔助、安全片段與站點管理。
+WordPress 開發與維運工具箱，整合外掛安裝、資料庫維護、搬站輔助、安全片段、站點管理與前端問題回報。
 
 == Description ==
 
-一介資男(Mxp.TW) 開發工具箱不是單一功能外掛，而是一個 WordPress 開發、維運、搬站與站點管理工具包。套件內含主要工具箱與三個可獨立啟用的子外掛，讓管理員只啟用目前站台需要的能力。
+一介資男(Mxp.TW) 開發工具箱不是單一功能外掛，而是一個 WordPress 開發、維運、搬站與站點管理工具包。套件內含主要工具箱與四個可獨立啟用的子外掛，讓管理員只啟用目前站台需要的能力。
 
 = 套件架構 =
 
@@ -21,6 +21,7 @@ WordPress 開發與維運工具箱，整合外掛安裝、資料庫維護、搬�
 * `Dev Tools: Snippets - Mxp.TW`：常用維運片段。集中處理安全強化、登入/後台調整、媒體上傳政策、報告排程與網域到期檢查。
 * `Dev Tools: Site Manager - Mxp.TW`：多站管理輔助。匯出/匯入站台資訊，並以 passkey、加密 token 與 HMAC 提供跨站快速登入。
 * `Dev Tools: Hide Login Page - Mxp.TW`：登入路徑防護。將預設登入入口改為自訂路徑，並把原始登入與未登入後台入口導向 404。
+* `Dev Tools: Feedback Reporter - Mxp.TW`：登入用戶全站問題回報。前台與後台可擷取目前頁面、標註截圖、填寫描述後由本站安全轉送 webhook。
 
 = Dev Tools - Mxp.TW（主要工具箱） =
 
@@ -87,19 +88,49 @@ Hide Login Page 沒有設定頁，透過常數控制：
 
 啟用後，`wp-login.php`、`/login`、`wp-register`、`wp-activate` 與非 multisite 的 `wp-signup` 會走 404 流程；未登入的 `/wp-admin/` 請求也會被導到 `/404`。此外掛也會改寫 WordPress 產生的登入 URL、redirect URL、welcome email 中的登入連結，以及 WooCommerce 密碼重設連結。
 
+= Dev Tools: Feedback Reporter - Mxp.TW（全站問題回報） =
+
+Feedback Reporter 沒有設定頁，透過 `MDT_FEEDBACK_REPORTER_*` 常數控制。啟用外掛後預設啟用回報功能；只允許登入並符合 role / user ID 規則的使用者在前台與後台看到回報入口。若要關閉，可在 `wp-config.php` 將 `MDT_FEEDBACK_REPORTER_ENABLE` 定義為 `false`。
+
+* 前台使用明確的「回報問題」浮動按鈕；後台使用低干擾的小型「回報」入口，避免遮住主要操作或一直提醒使用者回報。
+* 使用者點擊後才啟動回報流程，擷取目前頁面 DOM 畫面並開啟截圖標註工具。
+* 使用者可在截圖上畫框、箭頭、文字、自由畫筆與馬賽克，再填寫問題描述。
+* 前端只送到本站 REST endpoint；webhook URL 與 secret 不會輸出到瀏覽器。
+* WordPress server-side 驗證登入、nonce、role/user ID、rate limit、截圖 MIME，並在送出 webhook 前重新檢查與壓縮截圖大小，再以 multipart/form-data 轉送；Discord webhook 會自動使用 `payload_json` + `files[0]`，讓文字、SEO 資訊與截圖可直接進 Discord。
+* 本機保存 JSON log 與截圖檔案，不建立資料表、不新增 CPT；管理員可在「工具 → Feedback Logs」直接讀取 log、檢視 webhook 成功/失敗狀態、手動補送 webhook，並刪除單筆回報檔案。
+* log 目錄預設在 `wp-content/uploads/mxp-dev-tools/feedback-reporter/`，每次回報會寫入不可預測的隨機子目錄與隨機檔名，並建立 `index.html` 與 `.htaccess` 阻擋直接瀏覽，再依保留天數與檔案數上限自動清理；移除 Feedback Reporter 子外掛時預設會刪除 log。
+
+常用常數：
+
+* `MDT_FEEDBACK_REPORTER_ENABLE`：是否啟用全站回報，預設 `true`；可設為 `false` 關閉。
+* `MDT_FEEDBACK_REPORTER_ADMIN_ENABLE`：是否在 `wp-admin` 輸出低干擾後台回報入口，預設 `true`。
+* `MDT_FEEDBACK_REPORTER_ADMIN_BUTTON_MODE`：後台入口樣式，預設 `subtle-tab`，另可用 `compact-pill`。
+* `MDT_FEEDBACK_REPORTER_WEBHOOK_URL`：接收回報的 webhook URL；預設要求 HTTPS，未設定時不輸出回報入口。
+* `MDT_FEEDBACK_REPORTER_WEBHOOK_FORMAT`：webhook payload 格式，預設 `auto`；Discord webhook URL 會自動送出 Discord 相容格式，也可設為 `generic` 或 `discord`。
+* `MDT_FEEDBACK_REPORTER_WEBHOOK_SECRET`：webhook HMAC 簽章 secret，預設空字串。
+* `MDT_FEEDBACK_REPORTER_WEBHOOK_REQUIRE_HTTPS`：是否要求 webhook URL 使用 HTTPS，預設 `true`；設為 `false` 時可接受 HTTP，但仍會拒絕 private/reserved IP。
+* `MDT_FEEDBACK_REPORTER_WEBHOOK_SSL_VERIFY`：是否驗證 HTTPS 憑證，預設 `true`；設為 `false` 時可接受自簽憑證。
+* `MDT_FEEDBACK_REPORTER_ALLOWED_ROLES`：允許回報的角色，預設 `administrator`。
+* `MDT_FEEDBACK_REPORTER_ALLOWED_USER_IDS`：額外允許回報的使用者 ID。
+* `MDT_FEEDBACK_REPORTER_DENIED_USER_IDS`：禁止回報的使用者 ID，優先權最高。
+* `MDT_FEEDBACK_REPORTER_DENIED_PATHS`：不輸出回報入口的 path prefix，預設只排除 `/wp-login.php`。
+* `MDT_FEEDBACK_REPORTER_LOG_RETENTION_DAYS`：本機 log/截圖保留天數，預設 `30`。
+* `MDT_FEEDBACK_REPORTER_MAX_LOG_FILES`：本機 log/截圖檔案數上限，預設 `500`。
+* `MDT_FEEDBACK_REPORTER_DELETE_LOGS_ON_UNINSTALL`：移除 Feedback Reporter 子外掛時是否刪除 log/截圖，預設 `true`。
+
 = 使用風險與外部服務 =
 
 * 此套件設計給可信任管理員、開發者與站台維護者使用，不適合開放給一般後台使用者。
 * 搜尋取代、資料庫最佳化、WordPress 重置、批次改作者、外掛/主題取代都會改寫資料或檔案；操作前請先確認備份可還原。
 * 主要工具箱會讀取並顯示 `wp-config.php`、`.htaccess`、`.user.ini`、PHP 設定與資料庫資訊。
-* 部分功能依賴外部服務：GitHub 清單、WordPress.org API、Envato/MXP 購買清單、live.mxp.tw 外掛搜尋、undo.im 網路/Whois API、RDAP/WHOIS/Public Suffix List。
-* `ZipArchive`、網路連線、檔案系統權限與主機 PHP 限制會影響打包、匯出、安裝與替換功能。
+* 部分功能依賴外部服務：GitHub 清單、WordPress.org API、Envato/MXP 購買清單、live.mxp.tw 外掛搜尋、undo.im 網路/Whois API、RDAP/WHOIS/Public Suffix List，以及 Feedback Reporter 指定的 webhook。
+* `ZipArchive`、網路連線、檔案系統權限與主機 PHP 限制會影響打包、匯出、安裝、替換與前端回報轉送功能。
 
 == Installation ==
 
 1. Upload the plugin files to the `/wp-content/plugins/mxp-dev-tools/` directory, or install the plugin from the WordPress Plugins screen.
 2. Activate the main `Dev Tools - Mxp.TW` plugin through the **Plugins** screen in WordPress.
-3. Activate optional sub-plugins only when needed: `Dev Tools: Snippets - Mxp.TW`, `Dev Tools: Site Manager - Mxp.TW`, or `Dev Tools: Hide Login Page - Mxp.TW`.
+3. Activate optional sub-plugins only when needed: `Dev Tools: Snippets - Mxp.TW`, `Dev Tools: Site Manager - Mxp.TW`, `Dev Tools: Hide Login Page - Mxp.TW`, or `Dev Tools: Feedback Reporter - Mxp.TW`.
 4. Open 「開發工具箱」 or the relevant sub-plugin admin page in the WordPress admin menu.
 5. For advanced behavior, define the documented `MDT_*` constants in `wp-config.php` before WordPress loads.
 
@@ -133,6 +164,14 @@ Define `MDT_LOGIN_PATH` before WordPress loads. The default slug is `admin-staff
 
 No. The exported site string includes the passkey used to create login tokens. Treat it like an administrator credential and share it only through trusted channels.
 
+= How do I configure Feedback Reporter? =
+
+Activate the Feedback Reporter sub-plugin and set `MDT_FEEDBACK_REPORTER_WEBHOOK_URL` before WordPress loads. The reporter is enabled by default after activation; define `MDT_FEEDBACK_REPORTER_ENABLE` as `false` to disable it. By default the webhook must be HTTPS with a valid certificate; set `MDT_FEEDBACK_REPORTER_WEBHOOK_REQUIRE_HTTPS` or `MDT_FEEDBACK_REPORTER_WEBHOOK_SSL_VERIFY` to `false` only for trusted internal/self-signed receivers. Use `MDT_FEEDBACK_REPORTER_ALLOWED_ROLES`, `MDT_FEEDBACK_REPORTER_ALLOWED_USER_IDS`, and `MDT_FEEDBACK_REPORTER_DENIED_USER_IDS` to limit who can submit reports.
+
+= Does Feedback Reporter expose my webhook secret to visitors? =
+
+No. The browser only receives the local REST endpoint and nonce. WordPress sends the webhook server-side and signs it with `MDT_FEEDBACK_REPORTER_WEBHOOK_SECRET` when configured.
+
 = Do I need to back up before using database or replacement tools? =
 
 Yes. Database search/replace, optimization, cleanup, reset, bulk author changes, and file replacement tools can modify production data or files. Always keep a verified backup before running destructive actions.
@@ -157,11 +196,18 @@ Yes. Database search/replace, optimization, cleanup, reset, bulk author changes,
 
 == Upgrade Notice ==
 
-= 3.5.9 =
-HTTP_HOST 自動觀察預設關閉；既有 observed host 會遷移為含首次/最後看到時間的紀錄，主控制台僅顯示直接相關網域。
+= 3.6.0 =
+新增 Feedback Reporter 子外掛：登入用戶可在前台與後台擷取並標註目前頁面，填寫問題描述後由 WordPress server-side 安全轉送指定 webhook，並以檔案型 log/截圖做薄紀錄與自動清理。
 
 
 == Changelog ==
+
+= 3.6.0 =
+
+* 新增 `Dev Tools: Feedback Reporter - Mxp.TW` 子外掛，支援前台與後台登入用戶截圖、標註、填寫描述與 webhook 回報。
+* 新增 `MDT_FEEDBACK_REPORTER_*` 常數設定：啟用狀態、後台低干擾入口、webhook、HTTPS/憑證嚴格度、role/user ID 限制、截圖大小、遮罩 selector、rate limit、log 保留天數與檔案數上限。
+* 新增本機 JSON log + screenshot 檔案薄紀錄與每日清理機制；管理員可從「工具 → Feedback Logs」讀取檔案型回報紀錄、檢查 webhook 送出狀態、手動補送 webhook，並刪除紀錄；移除子外掛時預設刪除 log。
+* 強化 Feedback Reporter 送出流程：後端在 webhook 前重新壓縮超限截圖，並將截圖頁面的 SEO meta/canonical/Open Graph/Twitter/H1/JSON-LD 型別摘要一併寫入 log 與 webhook。
 
 = 3.5.9 =
 
@@ -181,9 +227,4 @@ HTTP_HOST 自動觀察預設關閉；既有 observed host 會遷移為含首次/
 = 3.5.6 =
 
 * 調整網域到期檢查資訊的後台文案，移除不易理解的英文術語。
-
-= 3.5.5 =
-
-* 改善網域到期檢查資訊 Dashboard 呈現，改用 responsive card layout 避免小欄位控制台跑版。
-* 限制完整資訊頁原始資料區塊寬度與換行，避免 RDAP / WHOIS raw data 撐破版面。
 
