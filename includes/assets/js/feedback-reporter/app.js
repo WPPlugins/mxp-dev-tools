@@ -69,7 +69,6 @@
     if (state.submitting) {
       return;
     }
-    lockFeedbackUi();
     state.lastFocus = document.activeElement;
     setButtonLoading(true);
     showStatus(label('capturing', 'Capturing current screen...'));
@@ -78,9 +77,11 @@
       state.originalBlob = blob;
       hideStatus();
       setButtonLoading(false);
+      lockFeedbackUi();
       openPainter(blob);
     } catch (err) {
       setButtonLoading(false);
+      lockFeedbackUi();
       showFormError('capture_failed', err && err.message ? err.message : 'Screen capture failed.');
     }
   }
@@ -97,34 +98,14 @@
     const restore = preparePrivacyOverlays();
     await nextFrame();
     try {
-      const width = Math.min(window.innerWidth || target.scrollWidth, Number(config.maxCanvasWidth || 1920));
-      const height = Math.min(window.innerHeight || target.scrollHeight, Number(config.maxCanvasHeight || 3000));
+      const metrics = viewportCaptureMetrics(target);
+      const width = metrics.width;
+      const height = metrics.height;
       let blob = null;
       const snapdom = await loadSnapdom();
       if (snapdom) {
         try {
-          const options = {
-            backgroundColor: '#ffffff',
-            dpr: Math.min(window.devicePixelRatio || 1, 2),
-            exclude: '.mxp-feedback-ignore,[data-mxp-feedback-ignore]',
-            excludeMode: 'hide'
-          };
-          if (config.captureViewportOnly) {
-            options.clip = {
-              x: window.scrollX || window.pageXOffset || 0,
-              y: window.scrollY || window.pageYOffset || 0,
-              width: width,
-              height: height
-            };
-          }
-          const result = await withTimeout(snapdom(target, options), 4000, 'SnapDOM capture timed out.');
-          if (result && typeof result.toBlob === 'function') {
-            blob = await withTimeout(result.toBlob({ format: 'png' }), 4000, 'SnapDOM blob export timed out.');
-          }
-          if (!blob && result && typeof result.toCanvas === 'function') {
-            const canvas = await withTimeout(result.toCanvas(), 4000, 'SnapDOM canvas export timed out.');
-            blob = await canvasToBlob(canvas, 'image/png');
-          }
+          blob = config.captureViewportOnly ? await captureViewportWithSnapdom(snapdom, target, metrics) : await captureElementWithSnapdom(snapdom, target, metrics);
         } catch (err) {
           blob = null;
         }
@@ -133,7 +114,7 @@
         blob = await fallbackDomCapture(target, width, height);
       }
       if (blob.size > Number(config.maxImageBytes || 3145728)) {
-        blob = await shrinkBlob(blob, width, height);
+        blob = await shrinkBlob(blob);
       }
       if (blob.size > Number(config.maxImageBytes || 3145728)) {
         throw new Error('Screenshot exceeds the size limit.');
@@ -142,6 +123,87 @@
     } finally {
       restore();
     }
+  }
+
+  function viewportCaptureMetrics(target) {
+    const viewport = window.visualViewport || null;
+    const width = Math.max(1, Math.min(Math.round(viewport && viewport.width ? viewport.width : (window.innerWidth || target.clientWidth || 1)), Number(config.maxCanvasWidth || 1920)));
+    const height = Math.max(1, Math.min(Math.round(viewport && viewport.height ? viewport.height : (window.innerHeight || target.clientHeight || 1)), Number(config.maxCanvasHeight || 3000)));
+    const scrollX = Math.max(0, Math.round(window.scrollX || window.pageXOffset || 0));
+    const scrollY = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
+    const doc = document.documentElement || document.body;
+    return {
+      width: width,
+      height: height,
+      scrollX: scrollX,
+      scrollY: scrollY,
+      scrollWidth: Math.max(width + scrollX, target.scrollWidth || 0, doc.scrollWidth || 0, document.body ? document.body.scrollWidth || 0 : 0),
+      scrollHeight: Math.max(height + scrollY, target.scrollHeight || 0, doc.scrollHeight || 0, document.body ? document.body.scrollHeight || 0 : 0)
+    };
+  }
+
+  function snapdomOptions() {
+    return {
+      backgroundColor: '#ffffff',
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      exclude: '.mxp-feedback-ignore,[data-mxp-feedback-ignore]',
+      excludeMode: 'hide'
+    };
+  }
+
+  async function captureElementWithSnapdom(snapdom, target, metrics) {
+    const options = snapdomOptions();
+    if (config.captureViewportOnly) {
+      options.clip = {
+        x: metrics.scrollX,
+        y: metrics.scrollY,
+        width: metrics.width,
+        height: metrics.height
+      };
+    }
+    const result = await withTimeout(snapdom(target, options), 4000, 'SnapDOM capture timed out.');
+    return snapdomResultToBlob(result);
+  }
+
+  async function captureViewportWithSnapdom(snapdom, target, metrics) {
+    const full = await withTimeout(snapdom(target, snapdomOptions()), 5500, 'SnapDOM viewport capture timed out.');
+    if (!full || typeof full.toCanvas !== 'function') {
+      return captureElementWithSnapdom(snapdom, target, metrics);
+    }
+    const canvas = await withTimeout(full.toCanvas(), 5500, 'SnapDOM viewport canvas export timed out.');
+    const cropped = cropCanvasToViewport(canvas, metrics);
+    return canvasToBlob(cropped, 'image/png');
+  }
+
+  async function snapdomResultToBlob(result) {
+    let blob = null;
+    if (result && typeof result.toBlob === 'function') {
+      blob = await withTimeout(result.toBlob({ format: 'png' }), 4000, 'SnapDOM blob export timed out.');
+    }
+    if (!blob && result && typeof result.toCanvas === 'function') {
+      const canvas = await withTimeout(result.toCanvas(), 4000, 'SnapDOM canvas export timed out.');
+      blob = await canvasToBlob(canvas, 'image/png');
+    }
+    return blob;
+  }
+
+  function cropCanvasToViewport(source, metrics) {
+    const scaleX = source.width / Math.max(metrics.scrollWidth, metrics.width);
+    const scaleY = source.height / Math.max(metrics.scrollHeight, metrics.height);
+    const sourceWidth = Math.max(1, Math.min(source.width, Math.round(metrics.width * scaleX)));
+    const sourceHeight = Math.max(1, Math.min(source.height, Math.round(metrics.height * scaleY)));
+    const maxX = Math.max(0, source.width - sourceWidth);
+    const maxY = Math.max(0, source.height - sourceHeight);
+    const sourceX = Math.max(0, Math.min(maxX, Math.round(metrics.scrollX * scaleX)));
+    const sourceY = Math.max(0, Math.min(maxY, Math.round(metrics.scrollY * scaleY)));
+    const output = document.createElement('canvas');
+    output.width = Math.max(1, sourceWidth);
+    output.height = Math.max(1, sourceHeight);
+    const ctx = output.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, output.width, output.height);
+    ctx.drawImage(source, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, output.width, output.height);
+    return output;
   }
 
   async function loadSnapdom() {
@@ -174,13 +236,16 @@
     clone.querySelectorAll('.mxp-feedback-ignore,[data-mxp-feedback-ignore],script,style').forEach(function (el) {
       el.parentNode && el.parentNode.removeChild(el);
     });
+    const metrics = viewportCaptureMetrics(target);
     clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
     clone.style.margin = '0';
-    clone.style.width = width + 'px';
-    clone.style.minHeight = height + 'px';
+    clone.style.width = metrics.scrollWidth + 'px';
+    clone.style.minHeight = metrics.scrollHeight + 'px';
     clone.style.background = '#fff';
+    clone.style.transform = 'translate(' + (-metrics.scrollX) + 'px,' + (-metrics.scrollY) + 'px)';
+    clone.style.transformOrigin = '0 0';
     const html = new XMLSerializer().serializeToString(clone);
-    const svg = '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"' + width + '\" height=\"' + height + '\"><foreignObject width=\"100%\" height=\"100%\">' + html + '</foreignObject></svg>';
+    const svg = '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"' + width + '\" height=\"' + height + '\"><foreignObject width=\"' + metrics.scrollWidth + '\" height=\"' + metrics.scrollHeight + '\">' + html + '</foreignObject></svg>';
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
     try {
       const img = await imageFromUrl(url);
@@ -426,6 +491,60 @@
     });
   }
 
+  async function normalizeReplacementImage(input) {
+    const blob = input instanceof Blob ? input : null;
+    if (!blob || !/^image\/(png|jpeg|webp)$/i.test(blob.type || '')) {
+      throw new Error(label('unsupportedImage', 'Only PNG, JPEG, or WebP images are supported.'));
+    }
+    const img = await blobToImage(blob);
+    const canvas = document.createElement('canvas');
+    const ratio = Math.min(1, Number(config.maxCanvasWidth || 1920) / img.width, Number(config.maxCanvasHeight || 3000) / img.height);
+    canvas.width = Math.max(1, Math.round(img.width * ratio));
+    canvas.height = Math.max(1, Math.round(img.height * ratio));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    let output = await canvasToBlob(canvas, 'image/png');
+    if (output.size > Number(config.maxImageBytes || 3145728)) {
+      output = await canvasToBlob(canvas, 'image/jpeg', 0.82);
+    }
+    if (output.size > Number(config.maxImageBytes || 3145728)) {
+      output = await shrinkBlob(output);
+    }
+    if (output.size > Number(config.maxImageBytes || 3145728)) {
+      throw new Error('Screenshot exceeds the size limit.');
+    }
+    return output;
+  }
+
+  function imageFromPasteEvent(event) {
+    const items = event && event.clipboardData && event.clipboardData.items ? event.clipboardData.items : [];
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (item && item.kind === 'file' && /^image\//i.test(item.type || '')) {
+        return item.getAsFile();
+      }
+    }
+    return null;
+  }
+
+  async function readClipboardImage() {
+    if (!navigator.clipboard || typeof navigator.clipboard.read !== 'function') {
+      throw new Error('Clipboard image read is unavailable.');
+    }
+    const items = await navigator.clipboard.read();
+    for (let i = 0; i < items.length; i++) {
+      const type = (items[i].types || []).find(function (candidate) {
+        return /^image\/(png|jpeg|webp)$/i.test(candidate);
+      });
+      if (type) {
+        return await items[i].getType(type);
+      }
+    }
+    return null;
+  }
+
   async function openPainter(blob) {
     if (config.responsiveEditor !== false) {
       return openCanvasEditor(blob);
@@ -467,7 +586,7 @@
 
   async function openCanvasEditor(blob) {
     await blobToDataUrl(blob);
-    const img = await blobToImage(blob);
+    let img = await blobToImage(blob);
     const modal = document.createElement('div');
     modal.className = 'mxp-feedback-modal mxp-feedback-ignore mxp-feedback-editor-modal';
     modal.setAttribute('role', 'dialog');
@@ -476,6 +595,14 @@
       '<div class=\"mxp-feedback-dialog mxp-feedback-editor-dialog\">' +
       '<h2>' + escapeHtml(label('editorTitle', 'Annotate screenshot')) + '</h2>' +
       '<p class=\"mxp-feedback-help\">' + escapeHtml(label('editorHelp', 'Select a tool, then drag on the screenshot. Text annotations can be dragged after creation.')) + '</p>' +
+      '<div class=\"mxp-feedback-replace\" data-replace-zone tabindex=\"0\">' +
+      '<strong>' + escapeHtml(label('replaceScreenshot', 'Replace screenshot')) + '</strong>' +
+      '<span>' + escapeHtml(label('pasteHint', 'Paste an image here, or choose an image file.')) + '</span>' +
+      '<input type=\"file\" accept=\"image/png,image/jpeg,image/webp,image/*\" data-action=\"replace-input\" hidden>' +
+      '<button type=\"button\" class=\"mxp-feedback-secondary\" data-action=\"replace-file\">' + escapeHtml(label('uploadScreenshot', 'Upload screenshot')) + '</button>' +
+      '<button type=\"button\" class=\"mxp-feedback-secondary\" data-action=\"paste-image\">' + escapeHtml(label('pasteScreenshot', 'Paste screenshot')) + '</button>' +
+      '<em data-replace-status></em>' +
+      '</div>' +
       '<div class=\"mxp-feedback-toolbar\" role=\"toolbar\" aria-label=\"' + escapeHtml(label('editorTitle', 'Annotation tools')) + '\">' +
       '<button type=\"button\" data-tool=\"rect\" class=\"is-active\">' + escapeHtml(label('rect', 'Box')) + '</button>' +
       '<button type=\"button\" data-tool=\"arrow\">' + escapeHtml(label('arrow', 'Arrow')) + '</button>' +
@@ -492,14 +619,16 @@
       '</div>';
     document.body.appendChild(modal);
     const canvas = modal.querySelector('canvas');
-    const viewportWidth = window.visualViewport && window.visualViewport.width ? window.visualViewport.width : window.innerWidth;
-    const viewportHeight = window.visualViewport && window.visualViewport.height ? window.visualViewport.height : window.innerHeight;
-    const maxWidth = Math.max(280, Math.min(viewportWidth - 48, img.width));
-    const maxHeight = Math.max(180, Math.min(viewportHeight - 260, img.height));
-    const scale = Math.min(1, maxWidth / img.width, maxHeight / img.height);
-    canvas.width = Math.max(1, Math.round(img.width * scale));
-    canvas.height = Math.max(1, Math.round(img.height * scale));
     const ctx = canvas.getContext('2d');
+    const configureCanvasForImage = function () {
+      const viewportWidth = window.visualViewport && window.visualViewport.width ? window.visualViewport.width : window.innerWidth;
+      const viewportHeight = window.visualViewport && window.visualViewport.height ? window.visualViewport.height : window.innerHeight;
+      const maxWidth = Math.max(280, Math.min(viewportWidth - 48, img.width));
+      const maxHeight = Math.max(180, Math.min(viewportHeight - 320, img.height));
+      const scale = Math.min(1, maxWidth / img.width, maxHeight / img.height);
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+    };
     const operations = [];
     const history = [];
     let selectedTextIndex = -1;
@@ -584,6 +713,7 @@
         drawOperation(ctx, preview);
       }
     };
+    configureCanvasForImage();
     render();
     updateHistoryButtons();
     modal.querySelectorAll('[data-tool]').forEach(function (button) {
@@ -616,6 +746,63 @@
       selectedTextIndex = -1;
       updateHistoryButtons();
       render();
+    });
+    const fileInput = modal.querySelector('[data-action=\"replace-input\"]');
+    const replaceStatus = modal.querySelector('[data-replace-status]');
+    const setReplaceStatus = function (message, isError) {
+      replaceStatus.textContent = message || '';
+      replaceStatus.classList.toggle('is-error', !!isError);
+    };
+    const replaceImageBlob = async function (nextBlob, message) {
+      img = await blobToImage(nextBlob);
+      operations.length = 0;
+      history.length = 0;
+      selectedTextIndex = -1;
+      activeOperation = null;
+      drawing = false;
+      draggingText = false;
+      configureCanvasForImage();
+      render();
+      updateHistoryButtons();
+      setReplaceStatus(message || label('replacementReady', 'Replacement screenshot loaded.'), false);
+    };
+    const handleReplacementBlob = async function (candidate) {
+      try {
+        const nextBlob = await normalizeReplacementImage(candidate);
+        await replaceImageBlob(nextBlob, label('replacementReady', 'Replacement screenshot loaded.'));
+      } catch (err) {
+        setReplaceStatus(err && err.message ? err.message : label('unsupportedImage', 'Unsupported image.'), true);
+      }
+    };
+    modal.querySelector('[data-action=\"replace-file\"]').addEventListener('click', function () {
+      fileInput.click();
+    });
+    fileInput.addEventListener('change', function () {
+      const file = fileInput.files && fileInput.files[0];
+      if (file) {
+        handleReplacementBlob(file);
+      }
+      fileInput.value = '';
+    });
+    modal.querySelector('[data-action=\"paste-image\"]').addEventListener('click', async function () {
+      try {
+        const pasted = await readClipboardImage();
+        if (!pasted) {
+          setReplaceStatus(label('noClipboardImage', 'No image found on the clipboard.'), true);
+          return;
+        }
+        await handleReplacementBlob(pasted);
+      } catch (err) {
+        setReplaceStatus(label('clipboardUnavailable', 'Clipboard image access is unavailable. Press Ctrl/Cmd+V in this dialog or upload an image.'), true);
+      }
+    });
+    modal.addEventListener('paste', function (event) {
+      const pasted = imageFromPasteEvent(event);
+      if (!pasted) {
+        return;
+      }
+      event.preventDefault();
+      handleReplacementBlob(pasted);
     });
     modal.querySelector('[data-action=\"cancel\"]').addEventListener('click', function () { modal.parentNode.removeChild(modal); unlockFeedbackUi(); restoreFocus(); });
     modal.querySelector('[data-action=\"save\"]').addEventListener('click', async function () {
@@ -848,7 +1035,7 @@
     const close = function () { if (modal.parentNode) modal.parentNode.removeChild(modal); unlockFeedbackUi(); restoreFocus(); };
     modal.querySelector('.mxp-feedback-close').addEventListener('click', close);
     modal.querySelector('[data-action="cancel"]').addEventListener('click', close);
-    modal.querySelector('[data-action="retake"]').addEventListener('click', function () { if (modal.parentNode) modal.parentNode.removeChild(modal); startReport(); });
+    modal.querySelector('[data-action="retake"]').addEventListener('click', function () { if (modal.parentNode) modal.parentNode.removeChild(modal); unlockFeedbackUi(); startReport(); });
     modal.querySelector('[data-action="submit"]').addEventListener('click', function () { submitReport(modal, blob); });
     modal.addEventListener('keydown', trapKeys);
     message.focus();
@@ -1035,7 +1222,7 @@
     modal.innerHTML = '<div class="mxp-feedback-dialog"><h2>' + escapeHtml(label('unableTitle', 'Could not create report')) + '</h2><div class="mxp-feedback-alert" role="alert">' + escapeHtml(message) + ' <code>' + escapeHtml(code) + '</code></div><div class="mxp-feedback-actions"><button type="button" class="mxp-feedback-secondary" data-action="cancel">' + escapeHtml(label('cancel', 'Cancel')) + '</button><button type="button" class="mxp-feedback-primary" data-action="retry">' + escapeHtml(label('retry', 'Retry')) + '</button></div></div>';
     document.body.appendChild(modal);
     modal.querySelector('[data-action="cancel"]').addEventListener('click', function () { modal.parentNode.removeChild(modal); unlockFeedbackUi(); restoreFocus(); });
-    modal.querySelector('[data-action="retry"]').addEventListener('click', function () { modal.parentNode.removeChild(modal); startReport(); });
+    modal.querySelector('[data-action="retry"]').addEventListener('click', function () { modal.parentNode.removeChild(modal); unlockFeedbackUi(); startReport(); });
     modal.querySelector('[data-action="retry"]').focus();
   }
 

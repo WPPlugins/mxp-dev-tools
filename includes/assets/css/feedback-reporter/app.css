@@ -233,6 +233,48 @@ body.mxp-feedback-ui-active {
   cursor: pointer;
 }
 
+.mxp-feedback-replace {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px dashed #9ca3af;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.mxp-feedback-replace:focus {
+  border-color: #0f766e;
+  outline: 3px solid rgba(13, 148, 136, .18);
+}
+
+.mxp-feedback-replace strong,
+.mxp-feedback-replace span,
+.mxp-feedback-replace em {
+  overflow-wrap: anywhere;
+}
+
+.mxp-feedback-replace strong {
+  color: #111827;
+}
+
+.mxp-feedback-replace span {
+  flex: 1 1 220px;
+  color: #4b5563;
+}
+
+.mxp-feedback-replace em {
+  flex: 1 1 100%;
+  color: #0f766e;
+  font-style: normal;
+}
+
+.mxp-feedback-replace em.is-error {
+  color: #991b1b;
+}
+
 .mxp-feedback-editor-dialog {
   display: flex;
   flex-direction: column;

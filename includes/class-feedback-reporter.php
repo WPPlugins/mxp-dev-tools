@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 class MDTFeedbackReporter {
-	const VERSION = '3.6.2';
+	const VERSION = '3.6.3';
 	const REST_NAMESPACE = 'mxp-dev-tools/v1';
 	const REST_ROUTE = '/feedback-report';
 	const CRON_HOOK = 'mxp_feedback_reporter_cleanup_cron';
@@ -418,7 +418,7 @@ class MDTFeedbackReporter {
 				'cancel' => '取消',
 				'done' => '完成',
 				'editorTitle' => '標註截圖',
-				'editorHelp' => '選擇工具後在截圖上拖曳。文字工具會要求輸入標註文字。',
+				'editorHelp' => '選擇工具後在截圖上拖曳。若自動截圖沒有抓到當前畫面，可上傳圖片或貼上剪貼簿截圖取代。',
 				'rect' => '框線',
 				'arrow' => '箭頭',
 				'brush' => '畫筆',
@@ -438,6 +438,14 @@ class MDTFeedbackReporter {
 				'emptyMessage' => '請填寫問題描述。',
 				'unableTitle' => '無法建立回報',
 				'retry' => '重試',
+				'replaceScreenshot' => '取代截圖',
+				'uploadScreenshot' => '上傳截圖',
+				'pasteScreenshot' => '貼上截圖',
+				'pasteHint' => '也可在此視窗按 Ctrl/⌘+V 貼上圖片。',
+				'replacementReady' => '已改用你提供的截圖，可繼續標註。',
+				'clipboardUnavailable' => '無法直接讀取剪貼簿，請在此視窗按 Ctrl/⌘+V，或改用上傳截圖。',
+				'noClipboardImage' => '剪貼簿沒有可用的圖片。',
+				'unsupportedImage' => '只支援 PNG、JPEG 或 WebP 圖片。',
 			),
 		);
 
