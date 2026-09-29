@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 class MDTFeedbackReporter {
-	const VERSION = '3.6.4';
+	const VERSION = '3.6.5';
 	const REST_NAMESPACE = 'mxp-dev-tools/v1';
 	const REST_ROUTE = '/feedback-report';
 	const CRON_HOOK = 'mxp_feedback_reporter_cleanup_cron';
@@ -34,6 +34,7 @@ class MDTFeedbackReporter {
 		add_action('admin_menu', array($this, 'add_admin_menu'));
 		add_action('admin_post_mxp_feedback_reporter_delete_log', array($this, 'handle_delete_log'));
 		add_action('admin_post_mxp_feedback_reporter_resend_log', array($this, 'handle_resend_log'));
+		add_action('admin_post_mxp_feedback_reporter_view_screenshot', array($this, 'handle_view_screenshot'));
 	}
 
 	public function modify_action_link($actions, $plugin_file, $plugin_data, $context) {
@@ -166,6 +167,8 @@ class MDTFeedbackReporter {
 			$view_url = add_query_arg(array('page' => 'mxp-feedback-reporter-logs', 'log' => $relative), admin_url('tools.php'));
 			$resend_url = wp_nonce_url(admin_url('admin-post.php?action=mxp_feedback_reporter_resend_log&log=' . rawurlencode($relative)), 'mxp_feedback_resend_log_' . $relative);
 			$delete_url = wp_nonce_url(admin_url('admin-post.php?action=mxp_feedback_reporter_delete_log&log=' . rawurlencode($relative)), 'mxp_feedback_delete_log_' . $relative);
+			$screenshot_relative = isset($log['files']['screenshot']) ? (string) $log['files']['screenshot'] : '';
+			$screenshot_url = $this->screenshot_view_url($screenshot_relative);
 			$is_selected = $selected_relative !== '' && $selected_relative === $relative;
 			echo '<tr' . ($is_selected ? ' class="is-selected"' : '') . '>';
 			echo '<td>' . esc_html(isset($log['created_at']) ? (string) $log['created_at'] : '') . '</td>';
@@ -173,7 +176,7 @@ class MDTFeedbackReporter {
 			echo '<td>' . esc_html($this->short_text($page_title !== '' ? $page_title : $page_url, 80)) . '</td>';
 			echo '<td>' . esc_html($user_login) . '</td>';
 			echo '<td>' . $this->webhook_status_badge($webhook) . '<br><small>' . esc_html($this->webhook_format_label($this->log_webhook_format($webhook)) . ' · ' . $this->webhook_status_text($webhook)) . '</small></td>';
-			echo '<td><code>' . esc_html($relative) . '</code><br>' . esc_html($this->format_bytes((int) $item['size'])) . '</td>';
+			echo '<td>' . $this->render_log_file_cell($relative, (int) $item['size'], $screenshot_relative, $screenshot_url) . '</td>';
 			echo '<td><div class="mxp-feedback-log-actions"><a class="button" href="' . esc_url($view_url) . '#mxp-feedback-log-detail">檢視</a>' . $this->resend_action_link($resend_url) . '<a class="button button-link-delete" href="' . esc_url($delete_url) . '" onclick="return confirm(\'確定刪除此回報 log 與截圖？\');">刪除</a></div></td>';
 			echo '</tr>';
 		}
@@ -198,6 +201,13 @@ class MDTFeedbackReporter {
 		.mxp-feedback-log-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff}
 		.mxp-feedback-log-table tr.is-selected td{background:#f0f6fc}
 		.mxp-feedback-log-actions{display:flex;flex-wrap:wrap;gap:6px}
+		.mxp-feedback-log-file-cell{display:grid;gap:6px;max-width:220px}
+		.mxp-feedback-log-thumb{display:block;max-width:180px;max-height:96px;width:auto;height:auto;border:1px solid #dcdcde;background:#fff;object-fit:contain}
+		.mxp-feedback-log-screenshot{margin:16px 0 24px}
+		.mxp-feedback-log-screenshot h3{margin:0 0 10px}
+		.mxp-feedback-log-screenshot__frame{display:inline-block;max-width:100%;padding:8px;border:1px solid #dcdcde;background:#f6f7f7}
+		.mxp-feedback-log-screenshot__frame img{display:block;max-width:100%;height:auto;max-height:72vh;background:#fff}
+		.mxp-feedback-log-screenshot__meta{margin:8px 0 0;color:#50575e}
 		.mxp-feedback-webhook-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.8}
 		.mxp-feedback-webhook-badge.is-success{background:#edfaef;color:#0a6b19}
 		.mxp-feedback-webhook-badge.is-failed{background:#fcf0f1;color:#8a2424}
@@ -209,6 +219,7 @@ class MDTFeedbackReporter {
 			.mxp-feedback-log-kv{grid-template-columns:1fr}
 			.mxp-feedback-log-kv dt{margin-top:8px}
 			.mxp-feedback-log-actions .button{width:100%;text-align:center}
+			.mxp-feedback-log-thumb{max-width:100%;max-height:180px}
 		}
 		</style>';
 	}
@@ -279,6 +290,7 @@ class MDTFeedbackReporter {
 			'Screenshot' => isset($files['screenshot']) ? $files['screenshot'] : '',
 		));
 		echo '</div>';
+		$this->render_log_screenshot_preview($files);
 		echo '<h3>使用者描述</h3><div class="mxp-feedback-log-card mxp-feedback-log-message">' . nl2br(esc_html(isset($log['message']) ? (string) $log['message'] : '')) . '</div>';
 		$console_errors = isset($context['consoleerrors']) && is_array($context['consoleerrors']) ? $context['consoleerrors'] : (isset($context['consoleErrors']) && is_array($context['consoleErrors']) ? $context['consoleErrors'] : array());
 		if (!empty($console_errors)) {
@@ -325,6 +337,43 @@ class MDTFeedbackReporter {
 		echo '</dl></div>';
 	}
 
+	private function render_log_file_cell($log_relative, $log_size, $screenshot_relative, $screenshot_url) {
+		$html = '<div class="mxp-feedback-log-file-cell">';
+		$html .= '<div><strong>Log</strong><br><code>' . esc_html($log_relative) . '</code><br>' . esc_html($this->format_bytes($log_size)) . '</div>';
+		if ($screenshot_url !== '') {
+			$html .= '<div><strong>Screenshot</strong><br><a href="' . esc_url($screenshot_url) . '" target="_blank" rel="noopener noreferrer"><img class="mxp-feedback-log-thumb" src="' . esc_url($screenshot_url) . '" alt="截圖預覽" loading="lazy"></a><code>' . esc_html($screenshot_relative) . '</code></div>';
+		} elseif ($screenshot_relative !== '') {
+			$html .= '<div><strong>Screenshot</strong><br><code>' . esc_html($screenshot_relative) . '</code><br><span aria-hidden="true">找不到檔案</span></div>';
+		}
+		$html .= '</div>';
+		return $html;
+	}
+
+	private function render_log_screenshot_preview($files) {
+		$screenshot_relative = isset($files['screenshot']) ? (string) $files['screenshot'] : '';
+		$screenshot_url = $this->screenshot_view_url($screenshot_relative);
+		echo '<section class="mxp-feedback-log-screenshot">';
+		echo '<h3>截圖預覽</h3>';
+		if ($screenshot_url === '') {
+			echo '<div class="mxp-feedback-log-card">找不到此回報的截圖檔案。</div>';
+			echo '</section>';
+			return;
+		}
+		echo '<a class="mxp-feedback-log-screenshot__frame" href="' . esc_url($screenshot_url) . '" target="_blank" rel="noopener noreferrer">';
+		echo '<img src="' . esc_url($screenshot_url) . '" alt="Feedback Reporter 截圖預覽" loading="eager">';
+		echo '</a>';
+		echo '<p class="mxp-feedback-log-screenshot__meta"><code>' . esc_html($screenshot_relative) . '</code></p>';
+		echo '</section>';
+	}
+
+	private function screenshot_view_url($relative) {
+		$relative = $this->sanitize_report_relative_file($relative, array('png', 'jpg', 'jpeg', 'webp'));
+		if ($relative === '' || $this->absolute_report_file_path($relative, array('png', 'jpg', 'jpeg', 'webp')) === '') {
+			return '';
+		}
+		return wp_nonce_url(admin_url('admin-post.php?action=mxp_feedback_reporter_view_screenshot&file=' . rawurlencode($relative)), 'mxp_feedback_view_screenshot_' . $relative);
+	}
+
 	private function format_log_value($value) {
 		if (is_array($value)) {
 			$value = wp_json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -360,6 +409,28 @@ class MDTFeedbackReporter {
 		$result = $relative !== '' ? $this->resend_report_for_log($relative) : new \WP_Error('missing_log', '找不到指定的 log 檔案。');
 		$notice = is_wp_error($result) ? 'resend_failed' : (!empty($result['success']) ? 'resent' : 'resend_failed');
 		wp_safe_redirect(add_query_arg(array('page' => 'mxp-feedback-reporter-logs', 'log' => $relative, 'mxp_feedback_notice' => $notice), admin_url('tools.php')));
+		exit;
+	}
+
+	public function handle_view_screenshot() {
+		if (!current_user_can('manage_options')) {
+			wp_die(esc_html__('Sorry, you are not allowed to access this page.', 'default'), 403);
+		}
+		$relative = isset($_GET['file']) ? $this->sanitize_report_relative_file(wp_unslash($_GET['file']), array('png', 'jpg', 'jpeg', 'webp')) : '';
+		if ($relative === '') {
+			wp_die('找不到指定的截圖檔案。', 404);
+		}
+		check_admin_referer('mxp_feedback_view_screenshot_' . $relative);
+		$absolute = $this->absolute_report_file_path($relative, array('png', 'jpg', 'jpeg', 'webp'));
+		if ($absolute === '') {
+			wp_die('找不到指定的截圖檔案。', 404);
+		}
+		nocache_headers();
+		header('Content-Type: ' . $this->image_content_type($relative));
+		header('Content-Length: ' . filesize($absolute));
+		header('Content-Disposition: inline; filename="' . sanitize_file_name(basename($relative)) . '"');
+		header('X-Content-Type-Options: nosniff');
+		readfile($absolute);
 		exit;
 	}
 
