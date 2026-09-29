@@ -5,7 +5,7 @@ Tags: development, snippets, database, migration, security
 Requires at least: 5.6
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.6.1
+Stable tag: 3.6.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -96,8 +96,8 @@ Feedback Reporter 沒有設定頁，透過 `MDT_FEEDBACK_REPORTER_*` 常數控�
 * 使用者點擊後才啟動回報流程，擷取目前頁面 DOM 畫面並開啟截圖標註工具。
 * 使用者可在截圖上畫框、箭頭、文字、自由畫筆與馬賽克，再填寫問題描述。
 * 前端只送到本站 REST endpoint；webhook URL 與 secret 不會輸出到瀏覽器。
-* WordPress server-side 驗證登入、nonce、role/user ID、rate limit、截圖 MIME，並在送出 webhook 前重新檢查與壓縮截圖大小，再以 multipart/form-data 轉送；Discord webhook 會自動使用 `payload_json` + `files[0]`，讓文字、SEO 資訊與截圖可直接進 Discord。
-* 本機保存 JSON log 與截圖檔案，不建立資料表、不新增 CPT；管理員可在「工具 → Feedback Logs」直接讀取 log、檢視 webhook 成功/失敗狀態、手動補送 webhook，並刪除單筆回報檔案。
+* WordPress server-side 驗證登入、nonce、role/user ID、rate limit、截圖 MIME，並在 webhook 前重新檢查與壓縮截圖大小；未設定 webhook 時仍會保存本機 log/截圖，設定 webhook 後才送出外部通知。
+* Discord webhook 會自動使用 `payload_json` + `files[0]`，讓文字、SEO 資訊與截圖可直接進 Discord；Slack incoming webhook 會自動使用 JSON + Block Kit 送出文字摘要與本機 log/截圖路徑。
 * log 目錄預設在 `wp-content/uploads/mxp-dev-tools/feedback-reporter/`，每次回報會寫入不可預測的隨機子目錄與隨機檔名，並建立 `index.html` 與 `.htaccess` 阻擋直接瀏覽，再依保留天數與檔案數上限自動清理；移除 Feedback Reporter 子外掛時預設會刪除 log。
 
 常用常數：
@@ -105,8 +105,8 @@ Feedback Reporter 沒有設定頁，透過 `MDT_FEEDBACK_REPORTER_*` 常數控�
 * `MDT_FEEDBACK_REPORTER_ENABLE`：是否啟用全站回報，預設 `true`；可設為 `false` 關閉。
 * `MDT_FEEDBACK_REPORTER_ADMIN_ENABLE`：是否在 `wp-admin` 輸出低干擾後台回報入口，預設 `true`。
 * `MDT_FEEDBACK_REPORTER_ADMIN_BUTTON_MODE`：後台入口樣式，預設 `subtle-tab`，另可用 `compact-pill`。
-* `MDT_FEEDBACK_REPORTER_WEBHOOK_URL`：接收回報的 webhook URL；預設要求 HTTPS，未設定時不輸出回報入口。
-* `MDT_FEEDBACK_REPORTER_WEBHOOK_FORMAT`：webhook payload 格式，預設 `auto`；Discord webhook URL 會自動送出 Discord 相容格式，也可設為 `generic` 或 `discord`。
+* `MDT_FEEDBACK_REPORTER_WEBHOOK_URL`：接收回報的 webhook URL；預設要求 HTTPS，未設定時仍可回報並保存本機 log/截圖，但不送出外部通知。
+* `MDT_FEEDBACK_REPORTER_WEBHOOK_FORMAT`：webhook payload 格式，預設 `auto`；Discord 與 Slack incoming webhook URL 會自動送出相容格式，也可設為 `generic`、`discord` 或 `slack`。
 * `MDT_FEEDBACK_REPORTER_WEBHOOK_SECRET`：webhook HMAC 簽章 secret，預設空字串。
 * `MDT_FEEDBACK_REPORTER_WEBHOOK_REQUIRE_HTTPS`：是否要求 webhook URL 使用 HTTPS，預設 `true`；設為 `false` 時可接受 HTTP，但仍會拒絕 private/reserved IP。
 * `MDT_FEEDBACK_REPORTER_WEBHOOK_SSL_VERIFY`：是否驗證 HTTPS 憑證，預設 `true`；設為 `false` 時可接受自簽憑證。
@@ -118,12 +118,11 @@ Feedback Reporter 沒有設定頁，透過 `MDT_FEEDBACK_REPORTER_*` 常數控�
 * `MDT_FEEDBACK_REPORTER_MAX_LOG_FILES`：本機 log/截圖檔案數上限，預設 `500`。
 * `MDT_FEEDBACK_REPORTER_DELETE_LOGS_ON_UNINSTALL`：移除 Feedback Reporter 子外掛時是否刪除 log/截圖，預設 `true`。
 
-= 使用風險與外部服務 =
+= 使用風險 =
 
 * 此套件設計給可信任管理員、開發者與站台維護者使用，不適合開放給一般後台使用者。
 * 搜尋取代、資料庫最佳化、WordPress 重置、批次改作者、外掛/主題取代都會改寫資料或檔案；操作前請先確認備份可還原。
 * 主要工具箱會讀取並顯示 `wp-config.php`、`.htaccess`、`.user.ini`、PHP 設定與資料庫資訊。
-* 部分功能依賴外部服務：GitHub 清單、WordPress.org API、Envato/MXP 購買清單、live.mxp.tw 外掛搜尋、undo.im 網路/Whois API、RDAP/WHOIS/Public Suffix List，以及 Feedback Reporter 指定的 webhook。
 * `ZipArchive`、網路連線、檔案系統權限與主機 PHP 限制會影響打包、匯出、安裝、替換與前端回報轉送功能。
 
 == Installation ==
@@ -166,7 +165,7 @@ No. The exported site string includes the passkey used to create login tokens. T
 
 = How do I configure Feedback Reporter? =
 
-Activate the Feedback Reporter sub-plugin and set `MDT_FEEDBACK_REPORTER_WEBHOOK_URL` before WordPress loads. The reporter is enabled by default after activation; define `MDT_FEEDBACK_REPORTER_ENABLE` as `false` to disable it. By default the webhook must be HTTPS with a valid certificate; set `MDT_FEEDBACK_REPORTER_WEBHOOK_REQUIRE_HTTPS` or `MDT_FEEDBACK_REPORTER_WEBHOOK_SSL_VERIFY` to `false` only for trusted internal/self-signed receivers. Use `MDT_FEEDBACK_REPORTER_ALLOWED_ROLES`, `MDT_FEEDBACK_REPORTER_ALLOWED_USER_IDS`, and `MDT_FEEDBACK_REPORTER_DENIED_USER_IDS` to limit who can submit reports.
+Activate the Feedback Reporter sub-plugin. The reporter is enabled by default after activation and can save local logs/screenshots even before a webhook is configured; define `MDT_FEEDBACK_REPORTER_ENABLE` as `false` to disable it. Set `MDT_FEEDBACK_REPORTER_WEBHOOK_URL` before WordPress loads when you want external notifications. `auto` detects Discord and Slack incoming webhook URLs; set `MDT_FEEDBACK_REPORTER_WEBHOOK_FORMAT` to `generic`, `discord`, or `slack` only when you need to force a payload type. By default the webhook must be HTTPS with a valid certificate; set `MDT_FEEDBACK_REPORTER_WEBHOOK_REQUIRE_HTTPS` or `MDT_FEEDBACK_REPORTER_WEBHOOK_SSL_VERIFY` to `false` only for trusted internal/self-signed receivers. Use `MDT_FEEDBACK_REPORTER_ALLOWED_ROLES`, `MDT_FEEDBACK_REPORTER_ALLOWED_USER_IDS`, and `MDT_FEEDBACK_REPORTER_DENIED_USER_IDS` to limit who can submit reports.
 
 = Does Feedback Reporter expose my webhook secret to visitors? =
 
@@ -196,6 +195,9 @@ Yes. Database search/replace, optimization, cleanup, reset, bulk author changes,
 
 == Upgrade Notice ==
 
+= 3.6.2 =
+Feedback Reporter 啟用後預設可保存本機回報；log 頁面會提示 webhook 設定狀態，並新增 Slack incoming webhook 與 WordPress Playground 即時預覽支援。
+
 = 3.6.1 =
 更新 Feedback Reporter 使用的 SnapDOM 至 3.2.0，並確認截圖、遮罩、SEO 資訊、後台 log 檢視、webhook 補送與 RWD 介面相容。
 
@@ -204,6 +206,14 @@ Yes. Database search/replace, optimization, cleanup, reset, bulk author changes,
 
 
 == Changelog ==
+
+= 3.6.2 =
+
+* Feedback Reporter 啟用子外掛後預設可直接回報並保存本機 log/截圖；`MDT_FEEDBACK_REPORTER_ENABLE=false` 仍可覆寫關閉。
+* Feedback Logs 頁面新增 webhook 設定提醒：未設定時顯示通知，已設定時顯示目前通知類型與 host。
+* 新增 Slack incoming webhook 自動偵測與 `MDT_FEEDBACK_REPORTER_WEBHOOK_FORMAT=slack`，使用 JSON + Block Kit 送出摘要與本機 log/截圖路徑。
+* 新增 WordPress Playground `assets/blueprints/blueprint.json`，支援 WordPress.org 外掛頁即時預覽。
+* 移除外部服務依賴說明段落。
 
 = 3.6.1 =
 

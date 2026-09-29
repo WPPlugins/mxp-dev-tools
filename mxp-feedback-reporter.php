@@ -6,8 +6,8 @@
  * Requires at least: 5.6
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.1
- * Version: 3.6.1
+ * Stable tag: 3.6.2
+ * Version: 3.6.2
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -52,7 +52,7 @@ if (!defined('MDT_FEEDBACK_REPORTER_WEBHOOK_TIMEOUT')) {
 }
 
 if (!defined('MDT_FEEDBACK_REPORTER_WEBHOOK_FORMAT')) {
-	define('MDT_FEEDBACK_REPORTER_WEBHOOK_FORMAT', 'auto'); // auto|generic|discord
+	define('MDT_FEEDBACK_REPORTER_WEBHOOK_FORMAT', 'auto'); // auto|generic|discord|slack
 }
 
 if (!defined('MDT_FEEDBACK_REPORTER_WEBHOOK_REQUIRE_HTTPS')) {

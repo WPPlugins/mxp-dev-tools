@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 class MDTFeedbackReporter {
-	const VERSION = '3.6.1';
+	const VERSION = '3.6.2';
 	const REST_NAMESPACE = 'mxp-dev-tools/v1';
 	const REST_ROUTE = '/feedback-report';
 	const CRON_HOOK = 'mxp_feedback_reporter_cleanup_cron';
@@ -139,6 +139,7 @@ class MDTFeedbackReporter {
 			return;
 		}
 		$this->render_logs_admin_styles();
+		$this->render_webhook_config_notice();
 		echo '<p>Log 直接讀取 <code>' . esc_html($base['absolute']) . '</code>，不使用資料庫。</p>';
 
 		if ($selected_error !== '') {
@@ -171,9 +172,9 @@ class MDTFeedbackReporter {
 			echo '<td><code>' . esc_html($trace_id) . '</code></td>';
 			echo '<td>' . esc_html($this->short_text($page_title !== '' ? $page_title : $page_url, 80)) . '</td>';
 			echo '<td>' . esc_html($user_login) . '</td>';
-			echo '<td>' . $this->webhook_status_badge($webhook) . '<br><small>' . esc_html($this->webhook_status_text($webhook)) . '</small></td>';
+			echo '<td>' . $this->webhook_status_badge($webhook) . '<br><small>' . esc_html($this->webhook_format_label($this->log_webhook_format($webhook)) . ' · ' . $this->webhook_status_text($webhook)) . '</small></td>';
 			echo '<td><code>' . esc_html($relative) . '</code><br>' . esc_html($this->format_bytes((int) $item['size'])) . '</td>';
-			echo '<td><div class="mxp-feedback-log-actions"><a class="button" href="' . esc_url($view_url) . '#mxp-feedback-log-detail">檢視</a><a class="button" href="' . esc_url($resend_url) . '">補送 webhook</a><a class="button button-link-delete" href="' . esc_url($delete_url) . '" onclick="return confirm(\'確定刪除此回報 log 與截圖？\');">刪除</a></div></td>';
+			echo '<td><div class="mxp-feedback-log-actions"><a class="button" href="' . esc_url($view_url) . '#mxp-feedback-log-detail">檢視</a>' . $this->resend_action_link($resend_url) . '<a class="button button-link-delete" href="' . esc_url($delete_url) . '" onclick="return confirm(\'確定刪除此回報 log 與截圖？\');">刪除</a></div></td>';
 			echo '</tr>';
 		}
 		echo '</tbody></table>';
@@ -201,6 +202,7 @@ class MDTFeedbackReporter {
 		.mxp-feedback-webhook-badge.is-success{background:#edfaef;color:#0a6b19}
 		.mxp-feedback-webhook-badge.is-failed{background:#fcf0f1;color:#8a2424}
 		.mxp-feedback-webhook-badge.is-pending{background:#f0f0f1;color:#50575e}
+		.mxp-feedback-webhook-badge.is-skipped{background:#fff8e5;color:#7a4b00}
 		@media (max-width:782px){
 			.mxp-feedback-log-detail{margin-right:0;padding:12px}
 			.mxp-feedback-log-grid{grid-template-columns:1fr}
@@ -225,7 +227,7 @@ class MDTFeedbackReporter {
 
 		echo '<section id="mxp-feedback-log-detail" class="mxp-feedback-log-detail">';
 		echo '<div class="mxp-feedback-log-detail__head"><div><h2>Log 詳細內容</h2><p><code>' . esc_html($relative) . '</code></p></div>';
-		echo '<div class="mxp-feedback-log-actions"><a class="button button-primary" href="' . esc_url($resend_url) . '">補送 webhook</a><a class="button button-link-delete" href="' . esc_url($delete_url) . '" onclick="return confirm(\'確定刪除此回報 log 與截圖？\');">刪除</a></div></div>';
+		echo '<div class="mxp-feedback-log-actions">' . $this->resend_action_link($resend_url, 'button button-primary') . '<a class="button button-link-delete" href="' . esc_url($delete_url) . '" onclick="return confirm(\'確定刪除此回報 log 與截圖？\');">刪除</a></div></div>';
 		echo '<div class="mxp-feedback-log-grid">';
 		$this->render_log_card('摘要', array(
 			'Trace ID' => isset($log['trace_id']) ? $log['trace_id'] : '',
@@ -236,6 +238,7 @@ class MDTFeedbackReporter {
 		));
 		$this->render_log_card('Webhook', array(
 			'狀態' => $this->webhook_status_text($webhook),
+			'類型' => $this->webhook_format_label($this->log_webhook_format($webhook)),
 			'Host' => isset($webhook['url_host']) ? $webhook['url_host'] : '',
 			'HTTP' => isset($webhook['status_code']) && $webhook['status_code'] !== null ? $webhook['status_code'] : '-',
 			'錯誤' => isset($webhook['error']) ? $webhook['error'] : '',
@@ -285,8 +288,33 @@ class MDTFeedbackReporter {
 			}
 			echo '</ol></div>';
 		}
+
 		echo '<details><summary>Raw JSON</summary><pre class="mxp-feedback-log-raw">' . esc_html(wp_json_encode($log, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '</pre></details>';
 		echo '</section>';
+	}
+	private function render_webhook_config_notice() {
+		$webhook_url = $this->configured_webhook_url();
+		if (!MDT_FEEDBACK_REPORTER_ENABLE) {
+			echo '<div class="notice notice-warning inline"><p><strong>Feedback Reporter 已被常數關閉。</strong>目前 `MDT_FEEDBACK_REPORTER_ENABLE` 為 false；啟用子外掛後預設會開啟回報功能，只有此常數可覆寫關閉。</p></div>';
+			return;
+		}
+		if ($webhook_url === '') {
+			echo '<div class="notice notice-warning inline"><p><strong>Webhook URL 尚未設定。</strong>Feedback Reporter 已啟用並會保存本機 log/截圖，但不會送出外部通知；如需通知請在 WordPress 載入前設定 <code>MDT_FEEDBACK_REPORTER_WEBHOOK_URL</code>。</p></div>';
+			return;
+		}
+		$format = $this->webhook_format($webhook_url);
+		$message = 'Webhook URL 已設定，當前通知類型：' . $this->webhook_format_label($format) . '。Host：' . (string) wp_parse_url($webhook_url, PHP_URL_HOST) . '。';
+		if ($format === 'slack') {
+			$message .= ' Slack incoming webhook 使用 JSON + Block Kit；截圖檔案仍保存在本機 log，不會直接上傳到 Slack。';
+		}
+		echo '<div class="notice notice-info inline"><p>' . esc_html($message) . '</p></div>';
+	}
+
+	private function resend_action_link($url, $class = 'button') {
+		if ($this->configured_webhook_url() === '') {
+			return '<span class="' . esc_attr($class) . ' disabled" aria-disabled="true" title="尚未設定 MDT_FEEDBACK_REPORTER_WEBHOOK_URL，無法補送 webhook。">補送 webhook</span>';
+		}
+		return '<a class="' . esc_attr($class) . '" href="' . esc_url($url) . '">補送 webhook</a>';
 	}
 
 	private function render_log_card($title, $rows, $badge = '') {
@@ -436,9 +464,6 @@ class MDTFeedbackReporter {
 		if (!$this->request_path_allowed($this->current_request_path())) {
 			return false;
 		}
-		if (trim((string) MDT_FEEDBACK_REPORTER_WEBHOOK_URL) === '') {
-			return false;
-		}
 		return true;
 	}
 
@@ -460,9 +485,12 @@ class MDTFeedbackReporter {
 			return $this->rest_error($rate->get_error_code(), $rate->get_error_message(), 429);
 		}
 
-		$webhook_validation = $this->validate_webhook_url(MDT_FEEDBACK_REPORTER_WEBHOOK_URL);
-		if (is_wp_error($webhook_validation)) {
-			return $this->rest_error($webhook_validation->get_error_code(), $webhook_validation->get_error_message(), 400);
+		$webhook_url = $this->configured_webhook_url();
+		if ($webhook_url !== '') {
+			$webhook_validation = $this->validate_webhook_url($webhook_url);
+			if (is_wp_error($webhook_validation)) {
+				return $this->rest_error($webhook_validation->get_error_code(), $webhook_validation->get_error_message(), 400);
+			}
 		}
 
 		$message = sanitize_textarea_field((string) $request->get_param('message'));
@@ -493,23 +521,17 @@ class MDTFeedbackReporter {
 		}
 
 		$log = $this->build_log($request, $trace_id, $message, $paths['relative'], $paths['log_relative']);
-		$log['webhook'] = array(
-			'url_host' => wp_parse_url(MDT_FEEDBACK_REPORTER_WEBHOOK_URL, PHP_URL_HOST),
-			'status_code' => null,
-			'success' => false,
-			'error' => null,
-			'duration_ms' => null,
-		);
+		$log['webhook'] = $this->webhook_pending_result($webhook_url);
 		if ($this->protection_warning !== '') {
 			$log['protection_warning'] = $this->protection_warning;
 		}
 		$this->write_json_log($paths['log_absolute'], $log);
 
-		$webhook_result = $this->send_webhook($trace_id, $message, $paths['absolute'], $request, $log);
+		$webhook_result = $webhook_url === '' ? $this->webhook_skipped_result('Webhook URL 未設定。') : $this->send_webhook($trace_id, $message, $paths['absolute'], $request, $log);
 		$log['webhook'] = $webhook_result;
 		$this->write_json_log($paths['log_absolute'], $log);
 
-		if (empty($webhook_result['success'])) {
+		if ($webhook_url !== '' && empty($webhook_result['success'])) {
 			return $this->rest_error('webhook_failed', '回報已保存，但 webhook 轉送失敗。', 502, array(
 				'trace_id' => $trace_id,
 				'status_code' => $webhook_result['status_code'],
@@ -775,6 +797,8 @@ class MDTFeedbackReporter {
 
 	private function send_webhook($trace_id, $message, $screenshot_path, $request, $log) {
 		$started = microtime(true);
+		$webhook_url = $this->configured_webhook_url();
+		$format = $this->webhook_format($webhook_url);
 		$timestamp = (string) time();
 		$file_hash = hash_file('sha256', $screenshot_path);
 		$headers = array(
@@ -808,19 +832,20 @@ class MDTFeedbackReporter {
 			'seo_json' => wp_json_encode(isset($log['client']['context']['seo']) && is_array($log['client']['context']['seo']) ? $log['client']['context']['seo'] : array()),
 		);
 
-		$multipart = $this->build_webhook_multipart($fields, $screenshot_path, basename($screenshot_path), $message, $trace_id, $log);
-		$headers['Content-Type'] = 'multipart/form-data; boundary=' . $multipart['boundary'];
-		$response = wp_safe_remote_post((string) MDT_FEEDBACK_REPORTER_WEBHOOK_URL, array(
+		$request_body = $this->build_webhook_request($format, $fields, $screenshot_path, basename($screenshot_path), $message, $trace_id, $log);
+		$headers = array_merge($headers, $request_body['headers']);
+		$response = wp_safe_remote_post($webhook_url, array(
 			'timeout' => max(1, (int) MDT_FEEDBACK_REPORTER_WEBHOOK_TIMEOUT),
 			'redirection' => 0,
 			'reject_unsafe_urls' => true,
 			'sslverify' => (bool) MDT_FEEDBACK_REPORTER_WEBHOOK_SSL_VERIFY,
 			'headers' => $headers,
-			'body' => $multipart['body'],
+			'body' => $request_body['body'],
 		));
 		$duration_ms = (int) round((microtime(true) - $started) * 1000);
 		$result = array(
-			'url_host' => wp_parse_url(MDT_FEEDBACK_REPORTER_WEBHOOK_URL, PHP_URL_HOST),
+			'url_host' => wp_parse_url($webhook_url, PHP_URL_HOST),
+			'format' => $format,
 			'status_code' => null,
 			'success' => false,
 			'error' => null,
@@ -856,22 +881,41 @@ class MDTFeedbackReporter {
 		return array('boundary' => $boundary, 'body' => $body);
 	}
 
-	private function build_webhook_multipart($fields, $screenshot_path, $filename, $message, $trace_id, $log) {
+	private function build_webhook_request($format, $fields, $screenshot_path, $filename, $message, $trace_id, $log) {
+		if ($format === 'slack') {
+			return array(
+				'headers' => array('Content-Type' => 'application/json; charset=utf-8'),
+				'body' => wp_json_encode($this->slack_payload($message, $trace_id, $log), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+			);
+		}
+		$multipart = $this->build_webhook_multipart($format, $fields, $screenshot_path, $filename, $message, $trace_id, $log);
+		return array(
+			'headers' => array('Content-Type' => 'multipart/form-data; boundary=' . $multipart['boundary']),
+			'body' => $multipart['body'],
+		);
+	}
+
+	private function build_webhook_multipart($format, $fields, $screenshot_path, $filename, $message, $trace_id, $log) {
 		$content_type = $this->image_content_type($filename);
-		if ($this->webhook_format() === 'discord') {
+		if ($format === 'discord') {
 			$discord_filename = sanitize_file_name($trace_id . '-' . basename($filename));
+			$embed = array(
+				'title' => '網站問題回報',
+				'description' => $this->discord_description($message),
+				'color' => 10040115,
+				'fields' => $this->discord_embed_fields($trace_id, $log),
+				'image' => array('url' => 'attachment://' . $discord_filename),
+				'footer' => array('text' => 'MXP Feedback Reporter · ' . self::VERSION),
+				'timestamp' => $log['created_at'],
+			);
+			$page_url = $this->message_url(isset($log['page_url']) ? $log['page_url'] : '');
+			if ($page_url !== '') {
+				$embed['url'] = $page_url;
+			}
 			$payload = array(
 				'content' => $this->discord_content($message, $trace_id, $log),
-				'embeds' => array(array(
-					'title' => '網站問題回報',
-					'description' => $this->discord_description($message),
-					'url' => $log['page_url'],
-					'color' => 10040115,
-					'fields' => $this->discord_embed_fields($trace_id, $log),
-					'image' => array('url' => 'attachment://' . $discord_filename),
-					'footer' => array('text' => 'MXP Feedback Reporter · ' . self::VERSION),
-					'timestamp' => $log['created_at'],
-				)),
+				'allowed_mentions' => array('parse' => array()),
+				'embeds' => array($embed),
 				'attachments' => array(array(
 					'id' => 0,
 					'filename' => $discord_filename,
@@ -884,12 +928,23 @@ class MDTFeedbackReporter {
 		return $this->build_multipart_body($fields, 'screenshot', $screenshot_path, $filename, $content_type);
 	}
 
-	private function webhook_format() {
+	private function webhook_format($url = '') {
+		$url = $url === '' ? $this->configured_webhook_url() : (string) $url;
 		$format = defined('MDT_FEEDBACK_REPORTER_WEBHOOK_FORMAT') ? strtolower(trim((string) MDT_FEEDBACK_REPORTER_WEBHOOK_FORMAT)) : 'auto';
-		if ($format === 'discord' || ($format === 'auto' && $this->is_discord_webhook_url((string) MDT_FEEDBACK_REPORTER_WEBHOOK_URL))) {
+		if (in_array($format, array('generic', 'discord', 'slack'), true)) {
+			return $format;
+		}
+		if ($this->is_discord_webhook_url($url)) {
 			return 'discord';
 		}
+		if ($this->is_slack_webhook_url($url)) {
+			return 'slack';
+		}
 		return 'generic';
+	}
+
+	private function configured_webhook_url() {
+		return trim((string) MDT_FEEDBACK_REPORTER_WEBHOOK_URL);
 	}
 
 	private function is_discord_webhook_url($url) {
@@ -898,8 +953,100 @@ class MDTFeedbackReporter {
 		return in_array($host, array('discord.com', 'www.discord.com', 'discordapp.com', 'www.discordapp.com'), true) && strpos($path, '/api/webhooks/') === 0;
 	}
 
+	private function is_slack_webhook_url($url) {
+		$host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
+		$path = (string) wp_parse_url($url, PHP_URL_PATH);
+		return in_array($host, array('hooks.slack.com', 'hooks.slack-gov.com'), true) && strpos($path, '/services/') === 0;
+	}
+
+	private function slack_payload($message, $trace_id, $log) {
+		$page_url = $this->message_url(isset($log['page_url']) ? $log['page_url'] : '');
+		$blocks = array(
+			array(
+				'type' => 'header',
+				'text' => array(
+					'type' => 'plain_text',
+					'text' => $this->slack_text('網站問題回報', 150),
+					'emoji' => true,
+				),
+			),
+			array(
+				'type' => 'section',
+				'text' => array(
+					'type' => 'plain_text',
+					'text' => $this->slack_text('使用者描述' . "\n" . $message, 3000),
+					'emoji' => true,
+				),
+			),
+			array(
+				'type' => 'section',
+				'fields' => $this->slack_fields($trace_id, $log),
+			),
+		);
+		if ($page_url !== '') {
+			$blocks[] = array(
+				'type' => 'actions',
+				'elements' => array(array(
+					'type' => 'button',
+					'text' => array(
+						'type' => 'plain_text',
+						'text' => '開啟回報頁面',
+						'emoji' => true,
+					),
+					'url' => $page_url,
+					'action_id' => 'mxp_feedback_open_page',
+				)),
+			);
+		}
+		$blocks[] = array(
+			'type' => 'context',
+			'elements' => array(array(
+				'type' => 'plain_text',
+				'text' => $this->slack_text('截圖檔案保存在 WordPress 本機 log；Slack incoming webhook 不直接接收檔案。', 300),
+				'emoji' => true,
+			)),
+		);
+		return array(
+			'text' => $this->slack_text('網站問題回報 ' . $trace_id . '：' . $message, 3000),
+			'mrkdwn' => false,
+			'blocks' => $blocks,
+		);
+	}
+
+	private function slack_fields($trace_id, $log) {
+		$fields = array(
+			$this->slack_field('Trace ID', $trace_id),
+			$this->slack_field('頁面', trim((string) $log['page_title']) !== '' ? $log['page_title'] : $log['page_url']),
+			$this->slack_field('站台', isset($log['site_url']) ? $log['site_url'] : home_url('/')),
+			$this->slack_field('回報者', $log['user']['login'] . ' (#' . $log['user']['id'] . ')'),
+			$this->slack_field('裝置', $log['client']['viewport'] . ' / ' . $log['client']['screen'] . ' / DPR ' . $log['client']['device_pixel_ratio']),
+			$this->slack_field('Log', isset($log['files']['log']) ? $log['files']['log'] : '-'),
+			$this->slack_field('Screenshot', isset($log['files']['screenshot']) ? $log['files']['screenshot'] : '-'),
+		);
+		return array_slice($fields, 0, 10);
+	}
+
+	private function slack_field($label, $value) {
+		return array(
+			'type' => 'plain_text',
+			'text' => $this->slack_text($label . "\n" . (trim((string) $value) === '' ? '-' : (string) $value), 2000),
+			'emoji' => true,
+		);
+	}
+
+	private function slack_text($value, $limit) {
+		$value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string) $value);
+		return $this->discord_trim($value, $limit);
+	}
+
+	private function message_url($url) {
+		$url = esc_url_raw((string) $url);
+		return preg_match('#^https?://#i', $url) ? $url : '';
+	}
+
 	private function discord_content($message, $trace_id, $log) {
-		$content = "🧭 **網站問題回報** `" . $trace_id . "`\n" . $this->discord_trim($message, 900) . "\n\n<" . $log['page_url'] . ">";
+		$page_url = $this->message_url(isset($log['page_url']) ? $log['page_url'] : '');
+		$content = "🧭 **網站問題回報** `" . $trace_id . "`\n" . $this->discord_trim($message, 900) . ($page_url !== '' ? "\n\n<" . $page_url . ">" : '');
 		return $this->discord_trim($content, 1900);
 	}
 
@@ -1319,7 +1466,11 @@ class MDTFeedbackReporter {
 		if ($screenshot_absolute === '') {
 			return new \WP_Error('missing_screenshot', '找不到此回報的截圖檔案。');
 		}
-		$webhook_validation = $this->validate_webhook_url(MDT_FEEDBACK_REPORTER_WEBHOOK_URL);
+		$webhook_url = $this->configured_webhook_url();
+		if ($webhook_url === '') {
+			return new \WP_Error('missing_webhook_url', '尚未設定 MDT_FEEDBACK_REPORTER_WEBHOOK_URL。');
+		}
+		$webhook_validation = $this->validate_webhook_url($webhook_url);
 		if (is_wp_error($webhook_validation)) {
 			return $webhook_validation;
 		}
@@ -1357,9 +1508,59 @@ class MDTFeedbackReporter {
 		return !file_exists($absolute);
 	}
 
+
+	private function webhook_pending_result($webhook_url) {
+		$webhook_url = trim((string) $webhook_url);
+		return array(
+			'url_host' => $webhook_url === '' ? '' : wp_parse_url($webhook_url, PHP_URL_HOST),
+			'format' => $webhook_url === '' ? 'none' : $this->webhook_format($webhook_url),
+			'status_code' => null,
+			'success' => false,
+			'error' => null,
+			'duration_ms' => null,
+			'skipped' => false,
+		);
+	}
+
+	private function webhook_skipped_result($message) {
+		$result = $this->webhook_pending_result('');
+		$result['skipped'] = true;
+		$result['error'] = (string) $message;
+		return $result;
+	}
+
+	private function log_webhook_format($webhook) {
+		if (!is_array($webhook) || empty($webhook['format'])) {
+			$host = is_array($webhook) && !empty($webhook['url_host']) ? strtolower((string) $webhook['url_host']) : '';
+			if ($host !== '') {
+				if (in_array($host, array('discord.com', 'www.discord.com', 'discordapp.com', 'www.discordapp.com'), true)) {
+					return 'discord';
+				}
+				if (in_array($host, array('hooks.slack.com', 'hooks.slack-gov.com'), true)) {
+					return 'slack';
+				}
+				return 'generic';
+			}
+			return $this->configured_webhook_url() === '' ? 'none' : $this->webhook_format();
+		}
+		return (string) $webhook['format'];
+	}
+
+	private function webhook_format_label($format) {
+		$labels = array(
+			'discord' => 'Discord',
+			'slack' => 'Slack',
+			'generic' => 'Generic',
+			'none' => '未設定',
+		);
+		return isset($labels[$format]) ? $labels[$format] : 'Generic';
+	}
 	private function webhook_status_badge($webhook) {
 		if (!is_array($webhook) || empty($webhook)) {
 			return '<span class="mxp-feedback-webhook-badge is-pending">尚未送出</span>';
+		}
+		if (!empty($webhook['skipped'])) {
+			return '<span class="mxp-feedback-webhook-badge is-skipped">未設定</span>';
 		}
 		if (!empty($webhook['success'])) {
 			return '<span class="mxp-feedback-webhook-badge is-success">成功</span>';
@@ -1371,7 +1572,7 @@ class MDTFeedbackReporter {
 		if (!is_array($webhook) || empty($webhook)) {
 			return '尚未送出';
 		}
-		$text = !empty($webhook['success']) ? '成功' : '失敗';
+		$text = !empty($webhook['skipped']) ? '未設定 webhook' : (!empty($webhook['success']) ? '成功' : '失敗');
 		if (isset($webhook['status_code']) && $webhook['status_code'] !== null) {
 			$text .= ' / HTTP ' . (int) $webhook['status_code'];
 		}
