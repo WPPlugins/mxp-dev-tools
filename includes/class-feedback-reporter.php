@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 class MDTFeedbackReporter {
-	const VERSION = '3.6.3';
+	const VERSION = '3.6.4';
 	const REST_NAMESPACE = 'mxp-dev-tools/v1';
 	const REST_ROUTE = '/feedback-report';
 	const CRON_HOOK = 'mxp_feedback_reporter_cleanup_cron';
@@ -440,11 +440,8 @@ class MDTFeedbackReporter {
 				'retry' => '重試',
 				'replaceScreenshot' => '取代截圖',
 				'uploadScreenshot' => '上傳截圖',
-				'pasteScreenshot' => '貼上截圖',
 				'pasteHint' => '也可在此視窗按 Ctrl/⌘+V 貼上圖片。',
 				'replacementReady' => '已改用你提供的截圖，可繼續標註。',
-				'clipboardUnavailable' => '無法直接讀取剪貼簿，請在此視窗按 Ctrl/⌘+V，或改用上傳截圖。',
-				'noClipboardImage' => '剪貼簿沒有可用的圖片。',
 				'unsupportedImage' => '只支援 PNG、JPEG 或 WebP 圖片。',
 			),
 		);

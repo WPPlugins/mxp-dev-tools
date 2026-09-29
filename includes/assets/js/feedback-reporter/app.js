@@ -166,13 +166,14 @@
   }
 
   async function captureViewportWithSnapdom(snapdom, target, metrics) {
-    const full = await withTimeout(snapdom(target, snapdomOptions()), 5500, 'SnapDOM viewport capture timed out.');
-    if (!full || typeof full.toCanvas !== 'function') {
-      return captureElementWithSnapdom(snapdom, target, metrics);
+    const stage = createViewportCaptureStage(target, metrics);
+    try {
+      await nextFrame();
+      const result = await withTimeout(snapdom(stage.element, snapdomOptions()), 5500, 'SnapDOM viewport capture timed out.');
+      return snapdomResultToBlob(result);
+    } finally {
+      stage.cleanup();
     }
-    const canvas = await withTimeout(full.toCanvas(), 5500, 'SnapDOM viewport canvas export timed out.');
-    const cropped = cropCanvasToViewport(canvas, metrics);
-    return canvasToBlob(cropped, 'image/png');
   }
 
   async function snapdomResultToBlob(result) {
@@ -187,23 +188,140 @@
     return blob;
   }
 
-  function cropCanvasToViewport(source, metrics) {
-    const scaleX = source.width / Math.max(metrics.scrollWidth, metrics.width);
-    const scaleY = source.height / Math.max(metrics.scrollHeight, metrics.height);
-    const sourceWidth = Math.max(1, Math.min(source.width, Math.round(metrics.width * scaleX)));
-    const sourceHeight = Math.max(1, Math.min(source.height, Math.round(metrics.height * scaleY)));
-    const maxX = Math.max(0, source.width - sourceWidth);
-    const maxY = Math.max(0, source.height - sourceHeight);
-    const sourceX = Math.max(0, Math.min(maxX, Math.round(metrics.scrollX * scaleX)));
-    const sourceY = Math.max(0, Math.min(maxY, Math.round(metrics.scrollY * scaleY)));
-    const output = document.createElement('canvas');
-    output.width = Math.max(1, sourceWidth);
-    output.height = Math.max(1, sourceHeight);
-    const ctx = output.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, output.width, output.height);
-    ctx.drawImage(source, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, output.width, output.height);
-    return output;
+  function createViewportCaptureStage(target, metrics) {
+    const outer = document.createElement('div');
+    const viewport = document.createElement('div');
+    const content = document.createElement('div');
+    const clone = target.cloneNode(true);
+    const originalNodes = [target].concat(Array.prototype.slice.call(target.querySelectorAll('*')));
+    const cloneNodes = [clone].concat(Array.prototype.slice.call(clone.querySelectorAll('*')));
+    outer.className = 'mxp-feedback-capture-stage mxp-feedback-ignore';
+    outer.setAttribute('data-mxp-feedback-ignore', '1');
+    outer.style.cssText = 'position:absolute;left:-100000px;top:0;width:' + metrics.width + 'px;height:' + metrics.height + 'px;overflow:hidden;pointer-events:none;z-index:-2147483647;';
+    viewport.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+    viewport.style.cssText = 'position:relative;width:' + metrics.width + 'px;height:' + metrics.height + 'px;overflow:hidden;background:#fff;';
+    content.style.cssText = 'position:absolute;left:' + (-metrics.scrollX) + 'px;top:' + (-metrics.scrollY) + 'px;width:' + metrics.scrollWidth + 'px;min-height:' + metrics.scrollHeight + 'px;background:#fff;';
+    clone.style.width = metrics.scrollWidth + 'px';
+    clone.style.minHeight = metrics.scrollHeight + 'px';
+    clone.style.backgroundColor = clone.style.backgroundColor || '#fff';
+    content.appendChild(clone);
+    viewport.appendChild(content);
+    originalNodes.forEach(function (original, index) {
+      if (!original || original.nodeType !== 1 || captureElementIgnored(original)) {
+        return;
+      }
+      let computed = null;
+      try {
+        computed = window.getComputedStyle(original);
+      } catch (err) {
+        return;
+      }
+      if (!computed || (computed.position !== 'fixed' && computed.position !== 'sticky')) {
+        return;
+      }
+      const rect = original.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1 || rect.right <= 0 || rect.bottom <= 0 || rect.left >= metrics.width || rect.top >= metrics.height) {
+        return;
+      }
+      const matchedClone = cloneNodes[index];
+      if (matchedClone && matchedClone.style) {
+        matchedClone.style.setProperty('visibility', 'hidden', 'important');
+      }
+      const visibleLeft = Math.max(0, rect.left);
+      const visibleTop = Math.max(0, rect.top);
+      const visibleRight = Math.min(metrics.width, rect.right);
+      const visibleBottom = Math.min(metrics.height, rect.bottom);
+      const overlayClip = document.createElement('div');
+      const overlay = original.cloneNode(true);
+      removeCaptureIgnoredDescendants(overlay);
+      redactMaskedDescendants(overlay);
+      overlayClip.style.setProperty('position', 'absolute', 'important');
+      overlayClip.style.setProperty('left', Math.round(visibleLeft) + 'px', 'important');
+      overlayClip.style.setProperty('top', Math.round(visibleTop) + 'px', 'important');
+      overlayClip.style.setProperty('width', Math.ceil(visibleRight - visibleLeft) + 'px', 'important');
+      overlayClip.style.setProperty('height', Math.ceil(visibleBottom - visibleTop) + 'px', 'important');
+      overlayClip.style.setProperty('overflow', 'hidden', 'important');
+      overlayClip.style.setProperty('z-index', computed.zIndex === 'auto' ? '1' : computed.zIndex, 'important');
+      overlay.style.setProperty('position', 'absolute', 'important');
+      overlay.style.setProperty('left', Math.round(rect.left - visibleLeft) + 'px', 'important');
+      overlay.style.setProperty('top', Math.round(rect.top - visibleTop) + 'px', 'important');
+      overlay.style.setProperty('width', Math.ceil(rect.width) + 'px', 'important');
+      overlay.style.setProperty('height', Math.ceil(rect.height) + 'px', 'important');
+      overlay.style.setProperty('margin', '0', 'important');
+      overlay.style.setProperty('transform', 'none', 'important');
+      overlay.style.setProperty('box-sizing', computed.boxSizing || 'border-box', 'important');
+      overlay.style.setProperty('z-index', 'auto', 'important');
+      overlayClip.appendChild(overlay);
+      viewport.appendChild(overlayClip);
+    });
+    redactMaskedDescendants(clone);
+    removeCaptureIgnoredDescendants(clone);
+    outer.appendChild(viewport);
+    document.body.appendChild(outer);
+    return {
+      element: viewport,
+      cleanup: function () {
+        if (outer.parentNode) {
+          outer.parentNode.removeChild(outer);
+        }
+      }
+    };
+  }
+
+  function captureElementIgnored(el) {
+    const selectors = captureIgnoreSelectors();
+    for (let i = 0; i < selectors.length; i++) {
+      try {
+        if ((el.matches && el.matches(selectors[i])) || (el.closest && el.closest(selectors[i]))) {
+          return true;
+        }
+      } catch (err) {}
+    }
+    return false;
+  }
+
+  function captureIgnoreSelectors() {
+    const configured = Array.isArray(config.ignoreSelectors) ? config.ignoreSelectors : [];
+    return configured.concat(['.mxp-feedback-ignore', '[data-mxp-feedback-ignore]', 'script', 'style']);
+  }
+
+  function removeCaptureIgnoredDescendants(root) {
+    captureIgnoreSelectors().forEach(function (selector) {
+      safeQueryAllIn(root, selector).forEach(function (el) {
+        el.parentNode && el.parentNode.removeChild(el);
+      });
+    });
+  }
+
+  function redactMaskedDescendants(root) {
+    const maskSelectors = Array.isArray(config.maskSelectors) ? config.maskSelectors : [];
+    maskSelectors.forEach(function (selector) {
+      try {
+        if (root.matches && root.matches(selector)) {
+          redactMaskedElement(root);
+        }
+      } catch (err) {}
+      safeQueryAllIn(root, selector).forEach(redactMaskedElement);
+    });
+  }
+
+  function redactMaskedElement(el) {
+    if (!el || !el.style) {
+      return;
+    }
+    if ('value' in el) {
+      el.value = '[masked]';
+      el.setAttribute('value', '[masked]');
+    }
+    if (/^(input|textarea|select)$/i.test(el.tagName || '')) {
+      el.setAttribute('placeholder', '[masked]');
+    } else {
+      el.textContent = '[masked]';
+    }
+    el.style.setProperty('background', 'repeating-linear-gradient(45deg,#111827 0,#111827 8px,#374151 8px,#374151 16px)', 'important');
+    el.style.setProperty('color', 'transparent', 'important');
+    el.style.setProperty('text-shadow', 'none', 'important');
+    el.style.setProperty('border-color', '#111827', 'important');
   }
 
   async function loadSnapdom() {
@@ -232,20 +350,16 @@
     if (!config.enableSvgFallback) {
       return textSnapshotCapture(width, height);
     }
-    const clone = target.cloneNode(true);
-    clone.querySelectorAll('.mxp-feedback-ignore,[data-mxp-feedback-ignore],script,style').forEach(function (el) {
-      el.parentNode && el.parentNode.removeChild(el);
-    });
     const metrics = viewportCaptureMetrics(target);
-    clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
-    clone.style.margin = '0';
-    clone.style.width = metrics.scrollWidth + 'px';
-    clone.style.minHeight = metrics.scrollHeight + 'px';
-    clone.style.background = '#fff';
-    clone.style.transform = 'translate(' + (-metrics.scrollX) + 'px,' + (-metrics.scrollY) + 'px)';
-    clone.style.transformOrigin = '0 0';
-    const html = new XMLSerializer().serializeToString(clone);
-    const svg = '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"' + width + '\" height=\"' + height + '\"><foreignObject width=\"' + metrics.scrollWidth + '\" height=\"' + metrics.scrollHeight + '\">' + html + '</foreignObject></svg>';
+    const stage = createViewportCaptureStage(target, metrics);
+    let html = '';
+    try {
+      stage.element.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+      html = new XMLSerializer().serializeToString(stage.element);
+    } finally {
+      stage.cleanup();
+    }
+    const svg = '<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"' + width + '\" height=\"' + height + '\"><foreignObject width=\"' + width + '\" height=\"' + height + '\">' + html + '</foreignObject></svg>';
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
     try {
       const img = await imageFromUrl(url);
@@ -529,21 +643,6 @@
     return null;
   }
 
-  async function readClipboardImage() {
-    if (!navigator.clipboard || typeof navigator.clipboard.read !== 'function') {
-      throw new Error('Clipboard image read is unavailable.');
-    }
-    const items = await navigator.clipboard.read();
-    for (let i = 0; i < items.length; i++) {
-      const type = (items[i].types || []).find(function (candidate) {
-        return /^image\/(png|jpeg|webp)$/i.test(candidate);
-      });
-      if (type) {
-        return await items[i].getType(type);
-      }
-    }
-    return null;
-  }
 
   async function openPainter(blob) {
     if (config.responsiveEditor !== false) {
@@ -600,7 +699,6 @@
       '<span>' + escapeHtml(label('pasteHint', 'Paste an image here, or choose an image file.')) + '</span>' +
       '<input type=\"file\" accept=\"image/png,image/jpeg,image/webp,image/*\" data-action=\"replace-input\" hidden>' +
       '<button type=\"button\" class=\"mxp-feedback-secondary\" data-action=\"replace-file\">' + escapeHtml(label('uploadScreenshot', 'Upload screenshot')) + '</button>' +
-      '<button type=\"button\" class=\"mxp-feedback-secondary\" data-action=\"paste-image\">' + escapeHtml(label('pasteScreenshot', 'Paste screenshot')) + '</button>' +
       '<em data-replace-status></em>' +
       '</div>' +
       '<div class=\"mxp-feedback-toolbar\" role=\"toolbar\" aria-label=\"' + escapeHtml(label('editorTitle', 'Annotation tools')) + '\">' +
@@ -783,18 +881,6 @@
         handleReplacementBlob(file);
       }
       fileInput.value = '';
-    });
-    modal.querySelector('[data-action=\"paste-image\"]').addEventListener('click', async function () {
-      try {
-        const pasted = await readClipboardImage();
-        if (!pasted) {
-          setReplaceStatus(label('noClipboardImage', 'No image found on the clipboard.'), true);
-          return;
-        }
-        await handleReplacementBlob(pasted);
-      } catch (err) {
-        setReplaceStatus(label('clipboardUnavailable', 'Clipboard image access is unavailable. Press Ctrl/Cmd+V in this dialog or upload an image.'), true);
-      }
     });
     modal.addEventListener('paste', function (event) {
       const pasted = imageFromPasteEvent(event);
