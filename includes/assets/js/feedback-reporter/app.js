@@ -15,6 +15,7 @@
     consoleErrors: [],
     lastFocus: null,
     uiLocked: false,
+    snapdomPromise: null,
   };
 
   function label(key, fallback) {
@@ -99,7 +100,8 @@
       const width = Math.min(window.innerWidth || target.scrollWidth, Number(config.maxCanvasWidth || 1920));
       const height = Math.min(window.innerHeight || target.scrollHeight, Number(config.maxCanvasHeight || 3000));
       let blob = null;
-      if (window.snapdom) {
+      const snapdom = await loadSnapdom();
+      if (snapdom) {
         try {
           const options = {
             backgroundColor: '#ffffff',
@@ -115,7 +117,7 @@
               height: height
             };
           }
-          const result = await withTimeout(window.snapdom(target, options), 4000, 'SnapDOM capture timed out.');
+          const result = await withTimeout(snapdom(target, options), 4000, 'SnapDOM capture timed out.');
           if (result && typeof result.toBlob === 'function') {
             blob = await withTimeout(result.toBlob({ format: 'png' }), 4000, 'SnapDOM blob export timed out.');
           }
@@ -140,6 +142,28 @@
     } finally {
       restore();
     }
+  }
+
+  async function loadSnapdom() {
+    if (typeof window.snapdom === 'function') {
+      return window.snapdom;
+    }
+    if (!config.snapdomModuleUrl) {
+      return null;
+    }
+    if (!state.snapdomPromise) {
+      state.snapdomPromise = import(config.snapdomModuleUrl).then(function (module) {
+        const snapdom = module && (module.snapdom || module.default);
+        if (typeof snapdom === 'function') {
+          window.snapdom = snapdom;
+          return snapdom;
+        }
+        return null;
+      }).catch(function () {
+        return null;
+      });
+    }
+    return state.snapdomPromise;
   }
 
   async function fallbackDomCapture(target, width, height) {

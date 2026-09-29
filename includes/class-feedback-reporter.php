@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 class MDTFeedbackReporter {
-	const VERSION = '3.6.0';
+	const VERSION = '3.6.1';
 	const REST_NAMESPACE = 'mxp-dev-tools/v1';
 	const REST_ROUTE = '/feedback-report';
 	const CRON_HOOK = 'mxp_feedback_reporter_cleanup_cron';
@@ -343,7 +343,7 @@ class MDTFeedbackReporter {
 		$base_url = plugin_dir_url($this->plugin_file);
 		$version = self::VERSION;
 
-		wp_register_script($this->plugin_slug . '-snapdom', $base_url . 'includes/assets/js/feedback-reporter/vendor/snapdom.js', array(), '3.1.1', true);
+		wp_register_script($this->plugin_slug . '-snapdom', $base_url . 'includes/assets/js/feedback-reporter/vendor/snapdom.js', array(), '3.2.0', true);
 		wp_register_script($this->plugin_slug . '-painterro', $base_url . 'includes/assets/js/feedback-reporter/vendor/painterro.min.js', array(), '1.2.92', true);
 		wp_register_script($this->plugin_slug . '-app', $base_url . 'includes/assets/js/feedback-reporter/app.js', array($this->plugin_slug . '-snapdom', $this->plugin_slug . '-painterro'), $version, true);
 
@@ -353,6 +353,7 @@ class MDTFeedbackReporter {
 
 		$config = array(
 			'restUrl' => esc_url_raw(rest_url(self::REST_NAMESPACE . self::REST_ROUTE)),
+			'snapdomModuleUrl' => esc_url_raw($base_url . 'includes/assets/js/feedback-reporter/vendor/snapdom.mjs?ver=3.2.0'),
 			'nonce' => wp_create_nonce('wp_rest'),
 			'position' => $this->button_position(),
 			'surface' => $admin_context ? 'admin' : 'front',
