@@ -5,7 +5,7 @@ Tags: development, snippets, database, migration, security
 Requires at least: 5.6
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.6.6
+Stable tag: 3.6.7
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -196,6 +196,9 @@ Yes. Database search/replace, optimization, cleanup, reset, bulk author changes,
 
 == Upgrade Notice ==
 
+= 3.6.7 =
+Feedback Reporter 新增可選的匿名前台回報第二路徑（預設關閉），開啟後未登入訪客可沿用同一套截圖/錄影流程送出回報；同版修正前台與後台在捲動位置點「回報」時被瀏覽器重設到頁面頂端的問題。
+
 = 3.6.6 =
 Feedback Reporter 在支援的桌機瀏覽器會優先使用 Browser Screen Capture API 的螢幕/視窗/分頁分享選擇器擷取目前畫面，並新增最長預設 60 秒的獨立視窗錄影控制器；原頁跳轉不會中斷錄影，錄影中會顯示倒數與停止按鈕，可提前結束；同時保留較高解析度的標註輸出，不再因預覽縮放降低實際截圖像素。
 
@@ -219,6 +222,13 @@ Feedback Reporter 啟用後預設可保存本機回報；log 頁面會提示 web
 
 
 == Changelog ==
+
+= 3.6.7 =
+
+* Feedback Reporter 新增可選匿名前台回報：設定 `MDT_FEEDBACK_REPORTER_ALLOW_ANONYMOUS=true` 後，未登入訪客可使用同一套截圖、標註與錄影流程送出回報；匿名路徑使用短效 challenge、同站 Origin/Referer 驗證、honeypot、IP/UA/path rate limit、較小的預設檔案上限，且後台不對匿名訪客顯示。
+* 匿名模式第一版即支援錄影回報（`MDT_FEEDBACK_REPORTER_ANON_ALLOW_VIDEO` 預設 true），預設限制為 20 秒 / 15 MiB，截圖預設 2 MiB；log 會標記 `anonymous` 使用者並保存 IP hash，不在匿名 log 中保存完整 IP。
+* Feedback Reporter 修正前台與後台回報入口的捲軸鎖定：開啟回報模式視窗時改用可還原的 scroll lock 保留原視覺位置，避免 WordPress 後台因 `overflow:hidden` 被瀏覽器重設到頁面頂端。
+* 所有 modal、錄影 popup 與送出完成流程改用 prevent-scroll focus，關閉或選擇截圖時會還原原始 scroll position，確保後續 Browser Screen Capture / SnapDOM fallback 都從使用者當下的 viewport 進行。
 
 = 3.6.6 =
 

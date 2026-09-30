@@ -6,8 +6,8 @@
  * Requires at least: 5.6
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.6
- * Version: 3.6.6
+ * Stable tag: 3.6.7
+ * Version: 3.6.7
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -166,6 +166,42 @@ if (!defined('MDT_FEEDBACK_REPORTER_RATE_LIMIT_WINDOW')) {
 
 if (!defined('MDT_FEEDBACK_REPORTER_RATE_LIMIT_MAX')) {
 	define('MDT_FEEDBACK_REPORTER_RATE_LIMIT_MAX', 5);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_ALLOW_ANONYMOUS')) {
+	define('MDT_FEEDBACK_REPORTER_ALLOW_ANONYMOUS', false);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_ANON_ALLOW_VIDEO')) {
+	define('MDT_FEEDBACK_REPORTER_ANON_ALLOW_VIDEO', true);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_ANON_MAX_IMAGE_BYTES')) {
+	define('MDT_FEEDBACK_REPORTER_ANON_MAX_IMAGE_BYTES', 2 * 1024 * 1024);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_ANON_MAX_VIDEO_BYTES')) {
+	define('MDT_FEEDBACK_REPORTER_ANON_MAX_VIDEO_BYTES', 15 * 1024 * 1024);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_ANON_MAX_VIDEO_SECONDS')) {
+	define('MDT_FEEDBACK_REPORTER_ANON_MAX_VIDEO_SECONDS', 20);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_ANON_RATE_LIMIT_WINDOW')) {
+	define('MDT_FEEDBACK_REPORTER_ANON_RATE_LIMIT_WINDOW', HOUR_IN_SECONDS);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_ANON_RATE_LIMIT_MAX')) {
+	define('MDT_FEEDBACK_REPORTER_ANON_RATE_LIMIT_MAX', 5);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_ANON_CHALLENGE_TTL')) {
+	define('MDT_FEEDBACK_REPORTER_ANON_CHALLENGE_TTL', 30 * MINUTE_IN_SECONDS);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_ANON_HONEYPOT_FIELD')) {
+	define('MDT_FEEDBACK_REPORTER_ANON_HONEYPOT_FIELD', 'mxp_feedback_website');
 }
 
 require_once dirname(__FILE__) . '/includes/class-feedback-reporter.php';

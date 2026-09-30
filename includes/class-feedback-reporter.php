@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 class MDTFeedbackReporter {
-	const VERSION = '3.6.6';
+	const VERSION = '3.6.7';
 	const REST_NAMESPACE = 'mxp-dev-tools/v1';
 	const REST_ROUTE = '/feedback-report';
 	const CRON_HOOK = 'mxp_feedback_reporter_cleanup_cron';
@@ -513,19 +513,26 @@ class MDTFeedbackReporter {
 		wp_register_style($this->plugin_slug . '-painterro-bar', $base_url . 'includes/assets/css/feedback-reporter/vendor/painterro/css/bar-styles.css', array($this->plugin_slug . '-painterro'), '1.2.92');
 		wp_register_style($this->plugin_slug . '-app', $base_url . 'includes/assets/css/feedback-reporter/app.css', array($this->plugin_slug . '-painterro-bar'), $version);
 
+		$is_anonymous = !is_user_logged_in();
+		$anonymous_challenge = $is_anonymous ? $this->create_anonymous_challenge() : '';
+		$max_image_bytes = $is_anonymous ? max(1, (int) MDT_FEEDBACK_REPORTER_ANON_MAX_IMAGE_BYTES) : max(1, (int) MDT_FEEDBACK_REPORTER_MAX_IMAGE_BYTES);
+		$max_video_bytes = $is_anonymous ? max(1, (int) MDT_FEEDBACK_REPORTER_ANON_MAX_VIDEO_BYTES) : max(1, (int) MDT_FEEDBACK_REPORTER_MAX_VIDEO_BYTES);
+		$max_video_seconds = $is_anonymous ? max(1, (int) MDT_FEEDBACK_REPORTER_ANON_MAX_VIDEO_SECONDS) : max(1, (int) MDT_FEEDBACK_REPORTER_MAX_VIDEO_SECONDS);
+		$video_enabled = !$is_anonymous || (bool) MDT_FEEDBACK_REPORTER_ANON_ALLOW_VIDEO;
+
 		$config = array(
 			'restUrl' => esc_url_raw(rest_url(self::REST_NAMESPACE . self::REST_ROUTE)),
 			'snapdomModuleUrl' => esc_url_raw($base_url . 'includes/assets/js/feedback-reporter/vendor/snapdom.mjs?ver=3.2.0'),
-			'nonce' => wp_create_nonce('wp_rest'),
+			'nonce' => $is_anonymous ? '' : wp_create_nonce('wp_rest'),
 			'position' => $this->button_position(),
 			'surface' => $admin_context ? 'admin' : 'front',
 			'adminButtonMode' => $this->admin_button_mode(),
 			'captureTarget' => (string) MDT_FEEDBACK_REPORTER_CAPTURE_TARGET,
 			'captureViewportOnly' => (bool) MDT_FEEDBACK_REPORTER_CAPTURE_VIEWPORT_ONLY,
 			'imageFormat' => (string) MDT_FEEDBACK_REPORTER_IMAGE_FORMAT,
-			'maxImageBytes' => (int) MDT_FEEDBACK_REPORTER_MAX_IMAGE_BYTES,
-			'maxVideoBytes' => (int) MDT_FEEDBACK_REPORTER_MAX_VIDEO_BYTES,
-			'maxVideoSeconds' => (int) MDT_FEEDBACK_REPORTER_MAX_VIDEO_SECONDS,
+			'maxImageBytes' => $max_image_bytes,
+			'maxVideoBytes' => $video_enabled ? $max_video_bytes : 0,
+			'maxVideoSeconds' => $max_video_seconds,
 			'maxCanvasWidth' => (int) MDT_FEEDBACK_REPORTER_MAX_CANVAS_WIDTH,
 			'maxCanvasHeight' => (int) MDT_FEEDBACK_REPORTER_MAX_CANVAS_HEIGHT,
 			'maxMessageLength' => (int) MDT_FEEDBACK_REPORTER_MAX_MESSAGE_LENGTH,
@@ -534,6 +541,10 @@ class MDTFeedbackReporter {
 				$this->constant_array('MDT_FEEDBACK_REPORTER_IGNORE_SELECTORS'),
 				array('.mxp-feedback-ignore', '[data-mxp-feedback-ignore]')
 			))),
+			'isAnonymous' => $is_anonymous,
+			'anonymousChallenge' => $anonymous_challenge,
+			'honeypotField' => (string) MDT_FEEDBACK_REPORTER_ANON_HONEYPOT_FIELD,
+			'videoEnabled' => $video_enabled,
 			'labels' => array(
 				'button' => $admin_context ? '回報' : '回報問題',
 				'buttonAria' => $admin_context ? '回報這個後台畫面的問題' : '回報這個頁面的問題',
@@ -544,7 +555,7 @@ class MDTFeedbackReporter {
 				'captureScreenshot' => '擷取截圖',
 				'captureScreenshotHelp' => '擷取目前畫面後進入標註。',
 				'recordScreen' => '錄製短片',
-				'recordScreenHelp' => '錄製最長 ' . (int) MDT_FEEDBACK_REPORTER_MAX_VIDEO_SECONDS . ' 秒；錄影中可按停止，不需要錄滿。',
+				'recordScreenHelp' => '錄製最長 ' . $max_video_seconds . ' 秒；錄影中可按停止，不需要錄滿。',
 				'recordingAttached' => '已附上錄影短片。',
 				'recordingActive' => '錄影中',
 				'recordingRemaining' => '錄影中，剩餘時間：',
@@ -622,7 +633,10 @@ class MDTFeedbackReporter {
 		if ($is_admin && !MDT_FEEDBACK_REPORTER_ADMIN_ENABLE) {
 			return false;
 		}
-		if (!is_user_logged_in() || !$this->current_user_allowed()) {
+		if (!is_user_logged_in()) {
+			return !$is_admin && (bool) MDT_FEEDBACK_REPORTER_ALLOW_ANONYMOUS;
+		}
+		if (!$this->current_user_allowed()) {
 			return false;
 		}
 		if (!$this->request_path_allowed($this->current_request_path())) {
@@ -635,16 +649,24 @@ class MDTFeedbackReporter {
 		if (!MDT_FEEDBACK_REPORTER_ENABLE) {
 			return $this->rest_error('reporter_disabled', '回報功能已停用。', 403);
 		}
-		if (!is_user_logged_in()) {
-			return $this->rest_error('not_logged_in', '請先登入後再回報。', 401);
+		$is_anonymous = !is_user_logged_in();
+		if ($is_anonymous) {
+			$anonymous_auth = $this->verify_anonymous_request($request);
+			if (is_wp_error($anonymous_auth)) {
+				$error_data = $anonymous_auth->get_error_data();
+				$status = is_array($error_data) && isset($error_data['status']) ? (int) $error_data['status'] : 403;
+				return $this->rest_error($anonymous_auth->get_error_code(), $anonymous_auth->get_error_message(), $status);
+			}
+			$rate = $this->check_anonymous_rate_limit($request);
+		} else {
+			if (!$this->verify_rest_nonce($request)) {
+				return $this->rest_error('bad_nonce', '請重新整理頁面後再試。', 403);
+			}
+			if (!$this->current_user_allowed()) {
+				return $this->rest_error('forbidden_user', '此帳號沒有回報權限。', 403);
+			}
+			$rate = $this->check_rate_limit(get_current_user_id());
 		}
-		if (!$this->verify_rest_nonce($request)) {
-			return $this->rest_error('bad_nonce', '請重新整理頁面後再試。', 403);
-		}
-		if (!$this->current_user_allowed()) {
-			return $this->rest_error('forbidden_user', '此帳號沒有回報權限。', 403);
-		}
-		$rate = $this->check_rate_limit(get_current_user_id());
 		if (is_wp_error($rate)) {
 			return $this->rest_error($rate->get_error_code(), $rate->get_error_message(), 429);
 		}
@@ -670,7 +692,7 @@ class MDTFeedbackReporter {
 			return $this->rest_error($file->get_error_code(), $file->get_error_message(), 400);
 		}
 
-		$prepared_file = $this->prepare_screenshot_file($file);
+		$prepared_file = $this->prepare_screenshot_file($file, $is_anonymous ? max(1, (int) MDT_FEEDBACK_REPORTER_ANON_MAX_IMAGE_BYTES) : null);
 		if (is_wp_error($prepared_file)) {
 			return $this->rest_error($prepared_file->get_error_code(), $prepared_file->get_error_message(), 400);
 		}
@@ -681,7 +703,10 @@ class MDTFeedbackReporter {
 		}
 		$prepared_video = null;
 		if (is_array($video_file)) {
-			$prepared_video = $this->prepare_video_file($video_file);
+			if ($is_anonymous && !MDT_FEEDBACK_REPORTER_ANON_ALLOW_VIDEO) {
+				return $this->rest_error('anonymous_video_disabled', '匿名回報未開放錄影檔案。', 403);
+			}
+			$prepared_video = $this->prepare_video_file($video_file, $is_anonymous ? max(1, (int) MDT_FEEDBACK_REPORTER_ANON_MAX_VIDEO_BYTES) : null, $is_anonymous ? max(1, (int) MDT_FEEDBACK_REPORTER_ANON_MAX_VIDEO_SECONDS) : null);
 			if (is_wp_error($prepared_video)) {
 				return $this->rest_error($prepared_video->get_error_code(), $prepared_video->get_error_message(), 400);
 			}
@@ -705,7 +730,7 @@ class MDTFeedbackReporter {
 		}
 
 
-		$log = $this->build_log($request, $trace_id, $message, $paths['relative'], $paths['log_relative'], $video_relative);
+		$log = $this->build_log($request, $trace_id, $message, $paths['relative'], $paths['log_relative'], $video_relative, $is_anonymous);
 		$log['webhook'] = $this->webhook_pending_result($webhook_url);
 		if ($this->protection_warning !== '') {
 			$log['protection_warning'] = $this->protection_warning;
@@ -715,6 +740,9 @@ class MDTFeedbackReporter {
 		$webhook_result = $webhook_url === '' ? $this->webhook_skipped_result('Webhook URL 未設定。') : $this->send_webhook($trace_id, $message, $paths['absolute'], $request, $log);
 		$log['webhook'] = $webhook_result;
 		$this->write_json_log($paths['log_absolute'], $log);
+		if ($is_anonymous) {
+			$this->consume_anonymous_challenge($request);
+		}
 
 		if ($webhook_url !== '' && empty($webhook_result['success'])) {
 			return $this->rest_error('webhook_failed', '回報已保存，但 webhook 轉送失敗。', 502, array(
@@ -735,6 +763,132 @@ class MDTFeedbackReporter {
 			$nonce = (string) $_SERVER['HTTP_X_WP_NONCE'];
 		}
 		return $nonce !== '' && (bool) wp_verify_nonce($nonce, 'wp_rest');
+	}
+
+	private function create_anonymous_challenge() {
+		$token = wp_generate_password(32, false, false);
+		set_transient($this->anonymous_challenge_key($token), array('rate_key' => $this->anonymous_rate_key()), max(60, (int) MDT_FEEDBACK_REPORTER_ANON_CHALLENGE_TTL));
+		return $token;
+	}
+
+	private function anonymous_challenge_key($token) {
+		return 'mxp_feedback_anon_challenge_' . md5((string) $token);
+	}
+
+	private function verify_anonymous_request($request) {
+		if (!MDT_FEEDBACK_REPORTER_ALLOW_ANONYMOUS) {
+			return new \WP_Error('anonymous_disabled', '匿名回報未開放。', array('status' => 401));
+		}
+		$honeypot_field = (string) MDT_FEEDBACK_REPORTER_ANON_HONEYPOT_FIELD;
+		if ($honeypot_field !== '' && trim((string) $request->get_param($honeypot_field)) !== '') {
+			return new \WP_Error('spam_rejected', '回報驗證失敗。', array('status' => 403));
+		}
+		if (!$this->request_from_same_origin()) {
+			return new \WP_Error('bad_origin', '回報來源驗證失敗。', array('status' => 403));
+		}
+		$page_url = esc_url_raw((string) $request->get_param('page_url'));
+		if (!$this->anonymous_page_url_allowed($page_url)) {
+			return new \WP_Error('bad_page_url', '此頁面不允許匿名回報。', array('status' => 403));
+		}
+		$challenge = (string) $request->get_param('anonymous_challenge');
+		if ($challenge === '') {
+			return new \WP_Error('bad_challenge', '回報驗證已失效，請重新整理頁面。', array('status' => 403));
+		}
+		$key = $this->anonymous_challenge_key($challenge);
+		$challenge_data = get_transient($key);
+		if (!is_array($challenge_data) || empty($challenge_data['rate_key']) || !hash_equals((string) $challenge_data['rate_key'], $this->anonymous_rate_key())) {
+			return new \WP_Error('bad_challenge', '回報驗證已失效，請重新整理頁面。', array('status' => 403));
+		}
+		return true;
+	}
+
+	private function consume_anonymous_challenge($request) {
+		$challenge = (string) $request->get_param('anonymous_challenge');
+		if ($challenge !== '') {
+			delete_transient($this->anonymous_challenge_key($challenge));
+		}
+	}
+
+	private function request_from_same_origin() {
+		$source = '';
+		if (!empty($_SERVER['HTTP_ORIGIN'])) {
+			$source = (string) wp_unslash($_SERVER['HTTP_ORIGIN']);
+		} elseif (!empty($_SERVER['HTTP_REFERER'])) {
+			$source = (string) wp_unslash($_SERVER['HTTP_REFERER']);
+		}
+		if ($source === '') {
+			return false;
+		}
+		return $this->url_same_origin($source, home_url('/'));
+	}
+
+	private function anonymous_page_url_allowed($page_url) {
+		if ($page_url === '' || !$this->url_same_origin($page_url, home_url('/'))) {
+			return false;
+		}
+		$parsed = wp_parse_url($page_url);
+		$path = $this->normalize_url_path(is_array($parsed) && isset($parsed['path']) ? $parsed['path'] : '/');
+		$admin_path = $this->normalize_url_path($this->url_path(admin_url()));
+		$login_path = $this->normalize_url_path($this->url_path(wp_login_url()));
+		if ($this->path_prefix_match($path, $admin_path) || $this->path_prefix_match($path, $login_path)) {
+			return false;
+		}
+		return $this->request_path_allowed($this->path_relative_to_home($path));
+	}
+
+	private function url_path($url) {
+		$parsed = wp_parse_url($url);
+		return is_array($parsed) && isset($parsed['path']) ? $parsed['path'] : '/';
+	}
+
+	private function normalize_url_path($path) {
+		$path = '/' . ltrim((string) $path, '/');
+		for ($i = 0; $i < 3; $i++) {
+			$decoded = rawurldecode($path);
+			if ($decoded === $path) {
+				break;
+			}
+			$path = $decoded;
+		}
+		$path = str_replace('\\', '/', $path);
+		$segments = explode('/', $path);
+		$normalized = array();
+		foreach ($segments as $segment) {
+			if ($segment === '' || $segment === '.') {
+				continue;
+			}
+			if ($segment === '..') {
+				array_pop($normalized);
+				continue;
+			}
+			$normalized[] = $segment;
+		}
+		return '/' . implode('/', $normalized);
+	}
+
+	private function path_relative_to_home($path) {
+		$path = '/' . ltrim((string) $path, '/');
+		$home_path = untrailingslashit($this->url_path(home_url('/')));
+		if ($home_path !== '' && $home_path !== '/' && ($path === $home_path || strpos($path, $home_path . '/') === 0)) {
+			$path = substr($path, strlen($home_path));
+			$path = $path === '' ? '/' : $path;
+		}
+		return '/' . ltrim($path, '/');
+	}
+
+	private function url_same_origin($url, $base_url) {
+		$url_parts = wp_parse_url($url);
+		$base_parts = wp_parse_url($base_url);
+		if (!is_array($url_parts) || !is_array($base_parts)) {
+			return false;
+		}
+		$scheme = isset($url_parts['scheme']) ? strtolower($url_parts['scheme']) : '';
+		$base_scheme = isset($base_parts['scheme']) ? strtolower($base_parts['scheme']) : '';
+		$host = isset($url_parts['host']) ? strtolower($url_parts['host']) : '';
+		$base_host = isset($base_parts['host']) ? strtolower($base_parts['host']) : '';
+		$port = isset($url_parts['port']) ? (int) $url_parts['port'] : ($scheme === 'https' ? 443 : 80);
+		$base_port = isset($base_parts['port']) ? (int) $base_parts['port'] : ($base_scheme === 'https' ? 443 : 80);
+		return $scheme !== '' && $scheme === $base_scheme && $host !== '' && $host === $base_host && $port === $base_port;
 	}
 
 	public function current_user_allowed($user = null) {
@@ -805,6 +959,39 @@ class MDTFeedbackReporter {
 		return true;
 	}
 
+
+	private function anonymous_rate_key() {
+		return 'mxp_feedback_anon_rate_' . md5($this->get_request_ip());
+	}
+
+	private function site_anonymous_rate_key() {
+		return 'mxp_feedback_anon_rate_site';
+	}
+
+	private function check_rate_limit_key($key, $window, $max) {
+		$hits = get_transient($key);
+		$hits = is_array($hits) ? array_map('intval', $hits) : array();
+		$now = time();
+		$hits = array_values(array_filter($hits, function($ts) use ($now, $window) {
+			return $ts > ($now - $window);
+		}));
+		if (count($hits) >= $max) {
+			return new \WP_Error('rate_limited', '回報太頻繁，請稍後再試。');
+		}
+		$hits[] = $now;
+		set_transient($key, $hits, $window);
+		return true;
+	}
+	private function check_anonymous_rate_limit($request) {
+		$window = max(1, (int) MDT_FEEDBACK_REPORTER_ANON_RATE_LIMIT_WINDOW);
+		$max = max(1, (int) MDT_FEEDBACK_REPORTER_ANON_RATE_LIMIT_MAX);
+		$ip_rate = $this->check_rate_limit_key($this->anonymous_rate_key(), $window, $max);
+		if (is_wp_error($ip_rate)) {
+			return $ip_rate;
+		}
+		return $this->check_rate_limit_key($this->site_anonymous_rate_key(), $window, max($max, $max * 10));
+	}
+
 	private function get_screenshot_file($request) {
 		$files = $request->get_file_params();
 		if (isset($files['screenshot']) && is_array($files['screenshot'])) {
@@ -829,7 +1016,7 @@ class MDTFeedbackReporter {
 		return $file;
 	}
 
-	private function validate_video_file($file) {
+	private function validate_video_file($file, $max_bytes = null, $max_seconds = null) {
 		if (!isset($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
 			if (!isset($file['tmp_name']) || !file_exists($file['tmp_name'])) {
 				return new \WP_Error('bad_video_upload', '錄影檔案上傳失敗。');
@@ -839,7 +1026,7 @@ class MDTFeedbackReporter {
 		if ($size <= 0) {
 			return new \WP_Error('bad_video_upload', '錄影檔案上傳失敗。');
 		}
-		if ($size > max(1, (int) MDT_FEEDBACK_REPORTER_MAX_VIDEO_BYTES)) {
+		if ($size > max(1, (int) ($max_bytes === null ? MDT_FEEDBACK_REPORTER_MAX_VIDEO_BYTES : $max_bytes))) {
 			return new \WP_Error('video_too_large', '錄影檔案過大。');
 		}
 		$allowed = array(
@@ -861,6 +1048,15 @@ class MDTFeedbackReporter {
 		if (!isset($allowed[$mime])) {
 			return new \WP_Error('bad_video_type', '錄影格式不支援。');
 		}
+		if ($max_seconds !== null) {
+			$duration = $this->video_duration_seconds($file['tmp_name'], $mime);
+			if ($duration === null) {
+				return new \WP_Error('video_duration_unknown', '伺服器無法確認錄影長度。');
+			}
+			if ($duration > (max(1, (int) $max_seconds) + 1)) {
+				return new \WP_Error('video_too_long', '錄影時間過長。');
+			}
+		}
 		return array(
 			'mime' => $mime,
 			'extension' => $allowed[$mime],
@@ -868,8 +1064,8 @@ class MDTFeedbackReporter {
 		);
 	}
 
-	private function prepare_video_file($file) {
-		$validation = $this->validate_video_file($file);
+	private function prepare_video_file($file, $max_bytes = null, $max_seconds = null) {
+		$validation = $this->validate_video_file($file, $max_bytes, $max_seconds);
 		if (is_wp_error($validation)) {
 			return $validation;
 		}
@@ -880,6 +1076,252 @@ class MDTFeedbackReporter {
 			'size' => $validation['size'],
 			'temporary' => false,
 		);
+	}
+
+	private function video_duration_seconds($path, $mime = '') {
+		$mime = strtolower(trim((string) $mime));
+		if ($mime === 'video/webm' || strtolower(pathinfo((string) $path, PATHINFO_EXTENSION)) === 'webm') {
+			return $this->webm_duration_seconds($path);
+		}
+		if (!function_exists('wp_read_video_metadata') && defined('ABSPATH')) {
+			require_once ABSPATH . 'wp-admin/includes/media.php';
+		}
+		if (function_exists('wp_read_video_metadata')) {
+			$metadata = @wp_read_video_metadata($path);
+			if (is_array($metadata)) {
+				if (isset($metadata['length']) && is_numeric($metadata['length']) && (float) $metadata['length'] > 0) {
+					return (float) $metadata['length'];
+				}
+				if (isset($metadata['length_formatted']) && preg_match('/^(?:(\d+):)?(\d+):(\d+)$/', (string) $metadata['length_formatted'], $match)) {
+					$hours = isset($match[1]) && $match[1] !== '' ? (int) $match[1] : 0;
+					$seconds = (float) (($hours * 3600) + ((int) $match[2] * 60) + (int) $match[3]);
+					return $seconds > 0 ? $seconds : null;
+				}
+			}
+		}
+		return $this->ffprobe_duration_seconds($path);
+	}
+
+	private function ffprobe_duration_seconds($path) {
+		if (!function_exists('shell_exec')) {
+			return null;
+		}
+		$command = 'ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 ' . escapeshellarg($path) . ' 2>/dev/null';
+		$output = @shell_exec($command);
+		if (!is_string($output)) {
+			return null;
+		}
+		$duration = trim($output);
+		if ($duration === '' || !is_numeric($duration)) {
+			return null;
+		}
+		$seconds = (float) $duration;
+		return $seconds > 0 ? $seconds : null;
+	}
+
+	private function webm_duration_seconds($path) {
+		$data = @file_get_contents($path);
+		if (!is_string($data) || $data === '') {
+			return null;
+		}
+		$length = strlen($data);
+		$segment = null;
+		$offset = 0;
+		while ($offset < $length) {
+			$element = $this->read_ebml_element($data, $offset, $length);
+			if (!$element) {
+				break;
+			}
+			if ($element['id'] === 0x18538067) {
+				$segment = $element;
+				break;
+			}
+			$offset = $element['end'];
+		}
+		if (!$segment) {
+			return null;
+		}
+		$scale = 1000000;
+		$metadata_duration = null;
+		$max_timecode = null;
+		$offset = $segment['start'];
+		while ($offset < $segment['end']) {
+			$element = $this->read_ebml_element($data, $offset, $segment['end']);
+			if (!$element) {
+				break;
+			}
+			if ($element['id'] === 0x1549A966) {
+				$info_offset = $element['start'];
+				while ($info_offset < $element['end']) {
+					$info = $this->read_ebml_element($data, $info_offset, $element['end']);
+					if (!$info) {
+						break;
+					}
+					if ($info['id'] === 0x2AD7B1 && $info['length'] > 0 && $info['length'] <= 8) {
+						$scale_value = $this->read_unsigned_integer($data, $info['start'], $info['length']);
+						if ($scale_value > 0) {
+							$scale = $scale_value;
+						}
+					} elseif ($info['id'] === 0x4489 && in_array($info['length'], array(4, 8), true)) {
+						$duration_value = $this->read_float($data, $info['start'], $info['length']);
+						if ($duration_value !== null && $duration_value > 0) {
+							$metadata_duration = (float) (($duration_value * $scale) / 1000000000);
+						}
+					}
+					$info_offset = $info['end'];
+				}
+			} elseif ($element['id'] === 0x1F43B675) {
+				$cluster_max = $this->webm_cluster_max_timecode($data, $element['start'], $element['end']);
+				if ($cluster_max === false) {
+					return null;
+				}
+				if ($cluster_max !== null) {
+					$max_timecode = max($max_timecode === null ? 0 : $max_timecode, $cluster_max);
+				}
+			}
+			$offset = $element['end'];
+		}
+		if ($max_timecode === null) {
+			return null;
+		}
+		$seconds = ($max_timecode * $scale) / 1000000000;
+		if ($seconds < 0) {
+			return null;
+		}
+		return $metadata_duration !== null ? max((float) $seconds, $metadata_duration) : (float) $seconds;
+	}
+
+	private function webm_cluster_max_timecode($data, $start, $end) {
+		$cluster_timecode = null;
+		$max_timecode = null;
+		$offset = $start;
+		while ($offset < $end) {
+			$element = $this->read_ebml_element($data, $offset, $end);
+			if (!$element) {
+				break;
+			}
+			if ($element['id'] === 0xE7 && $element['length'] > 0 && $element['length'] <= 8) {
+				$cluster_timecode = $this->read_unsigned_integer($data, $element['start'], $element['length']);
+			} elseif (($element['id'] === 0xA3 || $element['id'] === 0xA1) && $element['length'] >= 4) {
+				if ($cluster_timecode === null) {
+					return false;
+				}
+				$relative = $this->webm_block_relative_timecode($data, $element['start'], $element['length']);
+				if ($relative !== null) {
+					$max_timecode = max($max_timecode === null ? 0 : $max_timecode, $cluster_timecode + $relative);
+				}
+			} elseif ($element['id'] === 0xA0 && $element['length'] > 0) {
+				$group_offset = $element['start'];
+				while ($group_offset < $element['end']) {
+					$child = $this->read_ebml_element($data, $group_offset, $element['end']);
+					if (!$child) {
+						break;
+					}
+					if ($child['id'] === 0xA1 && $child['length'] >= 4) {
+						if ($cluster_timecode === null) {
+							return false;
+						}
+						$relative = $this->webm_block_relative_timecode($data, $child['start'], $child['length']);
+						if ($relative !== null) {
+							$max_timecode = max($max_timecode === null ? 0 : $max_timecode, $cluster_timecode + $relative);
+						}
+					}
+					$group_offset = $child['end'];
+				}
+			}
+			$offset = $element['end'];
+		}
+		return $max_timecode;
+	}
+
+	private function webm_block_relative_timecode($data, $offset, $length) {
+		$track = $this->read_ebml_vint($data, $offset, true);
+		if (!$track) {
+			return null;
+		}
+		$timecode_start = $offset + $track['length'];
+		if ($timecode_start + 2 > $offset + $length) {
+			return null;
+		}
+		$relative = unpack('n', substr($data, $timecode_start, 2));
+		$relative = isset($relative[1]) ? (int) $relative[1] : 0;
+		if ($relative >= 0x8000) {
+			$relative -= 0x10000;
+		}
+		return $relative;
+	}
+
+	private function read_ebml_element($data, $offset, $limit) {
+		$limit = min((int) $limit, strlen($data));
+		$id = $this->read_ebml_vint($data, $offset, false);
+		if (!$id) {
+			return null;
+		}
+		$size_offset = $offset + $id['length'];
+		$size = $this->read_ebml_vint($data, $size_offset, true);
+		if (!$size) {
+			return null;
+		}
+		$start = $size_offset + $size['length'];
+		if ($start > $limit) {
+			return null;
+		}
+		$length = (int) $size['value'];
+		$end = $start + $length;
+		if ($length < 0 || $end < $start || $end > $limit) {
+			$end = $limit;
+			$length = max(0, $end - $start);
+		}
+		return array(
+			'id' => $id['value'],
+			'start' => $start,
+			'length' => $length,
+			'end' => $end,
+		);
+	}
+
+	private function read_ebml_vint($data, $offset, $strip_marker) {
+		if ($offset >= strlen($data)) {
+			return null;
+		}
+		$first = ord($data[$offset]);
+		$mask = 0x80;
+		$length = 1;
+		while ($length <= 8 && ($first & $mask) === 0) {
+			$mask >>= 1;
+			$length++;
+		}
+		if ($length > 8 || $offset + $length > strlen($data)) {
+			return null;
+		}
+		$value = $strip_marker ? ($first & ($mask - 1)) : $first;
+		for ($i = 1; $i < $length; $i++) {
+			$value = ($value << 8) | ord($data[$offset + $i]);
+		}
+		return array('value' => $value, 'length' => $length);
+	}
+
+	private function read_unsigned_integer($data, $offset, $length) {
+		$value = 0;
+		for ($i = 0; $i < $length && ($offset + $i) < strlen($data); $i++) {
+			$value = ($value << 8) | ord($data[$offset + $i]);
+		}
+		return $value;
+	}
+
+	private function read_float($data, $offset, $length) {
+		if ($offset + $length > strlen($data)) {
+			return null;
+		}
+		if ($length === 4) {
+			$value = unpack('G', substr($data, $offset, 4));
+			return isset($value[1]) ? (float) $value[1] : null;
+		}
+		if ($length === 8) {
+			$value = unpack('E', substr($data, $offset, 8));
+			return isset($value[1]) ? (float) $value[1] : null;
+		}
+		return null;
 	}
 
 	private function validate_screenshot_file($file) {
@@ -911,12 +1353,12 @@ class MDTFeedbackReporter {
 		);
 	}
 
-	private function prepare_screenshot_file($file) {
+	private function prepare_screenshot_file($file, $max_bytes = null) {
 		$validation = $this->validate_screenshot_file($file);
 		if (is_wp_error($validation)) {
 			return $validation;
 		}
-		$max_bytes = max(1, (int) MDT_FEEDBACK_REPORTER_MAX_IMAGE_BYTES);
+		$max_bytes = max(1, (int) ($max_bytes === null ? MDT_FEEDBACK_REPORTER_MAX_IMAGE_BYTES : $max_bytes));
 		$max_width = max(1, (int) MDT_FEEDBACK_REPORTER_MAX_CANVAS_WIDTH);
 		$max_height = max(1, (int) MDT_FEEDBACK_REPORTER_MAX_CANVAS_HEIGHT);
 		$needs_compression = $validation['size'] > $max_bytes || $validation['width'] > $max_width || $validation['height'] > $max_height;
@@ -1037,8 +1479,8 @@ class MDTFeedbackReporter {
 	}
 
 
-	private function build_log($request, $trace_id, $message, $screenshot_relative, $log_relative = '', $video_relative = '') {
-		$user = wp_get_current_user();
+	private function build_log($request, $trace_id, $message, $screenshot_relative, $log_relative = '', $video_relative = '', $is_anonymous = false) {
+		$user = $is_anonymous ? null : wp_get_current_user();
 		$context = $this->decode_client_context((string) $request->get_param('client_context_json'));
 		return array(
 			'trace_id' => $trace_id,
@@ -1047,14 +1489,20 @@ class MDTFeedbackReporter {
 			'page_url' => esc_url_raw((string) $request->get_param('page_url')),
 			'page_title' => sanitize_text_field((string) $request->get_param('page_title')),
 			'message' => $message,
-			'user' => array(
+			'user' => $is_anonymous ? array(
+				'id' => 0,
+				'login' => 'anonymous',
+				'email' => '',
+				'roles' => array('anonymous'),
+			) : array(
 				'id' => (int) $user->ID,
 				'login' => $user->user_login,
 				'email' => $user->user_email,
 				'roles' => array_values((array) $user->roles),
 			),
 			'request' => array(
-				'ip' => $this->get_request_ip(),
+				'ip' => $is_anonymous ? '' : $this->get_request_ip(),
+				'ip_hash' => $is_anonymous ? hash('sha256', $this->get_request_ip()) : '',
 				'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '',
 				'referer' => isset($_SERVER['HTTP_REFERER']) ? esc_url_raw(wp_unslash($_SERVER['HTTP_REFERER'])) : '',
 			),

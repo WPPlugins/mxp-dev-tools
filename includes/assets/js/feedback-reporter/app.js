@@ -2,7 +2,7 @@
   'use strict';
 
   const config = window.MxpFeedbackReporter || null;
-  if (!config || !config.restUrl || !config.nonce) {
+  if (!config || !config.restUrl || (!config.nonce && !config.anonymousChallenge)) {
     return;
   }
 
@@ -16,8 +16,11 @@
     consoleErrors: [],
     lastFocus: null,
     uiLocked: false,
+    scrollLock: null,
     snapdomPromise: null,
   };
+
+  const reportTransport = reportTransportFactory();
 
   function label(key, fallback) {
     return (config.labels && config.labels[key]) || fallback;
@@ -165,7 +168,7 @@
       startVideoReport();
     });
     modal.addEventListener('keydown', trapKeys);
-    modal.querySelector('[data-action="screenshot"]').focus();
+    focusWithoutScroll(modal.querySelector('[data-action="screenshot"]'));
   }
 
   function openRecordingController() {
@@ -182,21 +185,7 @@
       return false;
     }
     const labels = config.labels || {};
-    const payload = {
-      restUrl: config.restUrl,
-      nonce: config.nonce,
-      maxVideoBytes: Number(config.maxVideoBytes || 52428800),
-      maxVideoSeconds: Number(config.maxVideoSeconds || 60),
-      videoBitsPerSecond: Number(config.videoBitsPerSecond || 2500000),
-      maxMessageLength: Number(config.maxMessageLength || 2000),
-      pageUrl: window.location.href,
-      pageTitle: document.title || '',
-      viewportWidth: window.innerWidth || 0,
-      viewportHeight: window.innerHeight || 0,
-      screenWidth: window.screen && window.screen.width || 0,
-      screenHeight: window.screen && window.screen.height || 0,
-      devicePixelRatio: window.devicePixelRatio || 1,
-      clientContext: clientContext(),
+    const payload = Object.assign(currentReportPayload(), {
       privacyToken: installRecordingPrivacyBridge(),
       labels: {
         title: labels.recorderTitle || '錄影控制器',
@@ -226,7 +215,7 @@
         emptyMessage: labels.emptyMessage || '請填寫問題描述。',
         submitFailed: labels.error || '送出失敗，請稍後再試。'
       }
-    };
+    });
     try {
       popup.document.open();
       popup.document.write(recordingControllerHtml(payload));
@@ -293,11 +282,89 @@
   function recordingControllerHtml(payload) {
     return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escapeHtml(payload.labels.title) + '</title><style>' +
       'body{margin:0;background:#f8fafc;color:#111827;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,textarea{font:inherit}.wrap{max-width:640px;margin:0 auto;padding:24px}.card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:20px;box-shadow:0 18px 55px rgba(15,23,42,.12)}h1{margin:0 0 8px;font-size:22px;line-height:1.25}.help{margin:0 0 16px;color:#4b5563}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.primary,.secondary{min-height:42px;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}.primary{border:0;background:#0f766e;color:#fff}.primary:hover,.primary:focus{background:#0d9488;outline:3px solid rgba(13,148,136,.2)}.secondary{border:1px solid #d1d5db;background:#fff;color:#111827}.alert{margin:14px 0 0;padding:10px 12px;border:1px solid #fecaca;border-radius:10px;background:#fef2f2;color:#991b1b}.success{margin:14px 0 0;padding:12px;border-radius:10px;background:#ecfdf5;color:#065f46}.recording{display:flex;align-items:center;gap:10px;margin:16px 0;padding:12px;border-radius:999px;background:#111827;color:#fff;font-weight:700}.dot{width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.8);animation:pulse 1.2s infinite}.time{font-variant-numeric:tabular-nums}.preview{display:block;width:100%;max-height:280px;margin:8px 0 14px;border:1px solid #e5e7eb;border-radius:12px;background:#000;object-fit:contain}.cover{background:#f9fafb}.label{display:block;margin:14px 0 6px;font-weight:700}.label span{color:#dc2626;font-weight:600}textarea{box-sizing:border-box;width:100%;min-height:116px;padding:12px;border:1px solid #d1d5db;border-radius:12px;resize:vertical}textarea:focus{border-color:#0d9488;outline:3px solid rgba(13,148,136,.18)}code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.8)}70%{box-shadow:0 0 0 8px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}' +
-      '</style></head><body><div id="app" class="wrap"></div><script>(' + popupRecorderMain.toString() + ')(' + safeScriptJson(payload) + ');</scr' + 'ipt></body></html>';
+      '</style></head><body><div id="app" class="wrap"></div><script>const mxpFeedbackReportTransport=(' + reportTransportFactory.toString() + ')();(' + popupRecorderMain.toString() + ')(' + safeScriptJson(payload) + ');</scr' + 'ipt></body></html>';
   }
 
   function safeScriptJson(value) {
     return JSON.stringify(value).replace(/</g, '\\u003c').replace(/-->/g, '--\\>');
+  }
+
+  function currentReportPayload() {
+    return {
+      restUrl: config.restUrl,
+      nonce: config.nonce || '',
+      maxVideoBytes: Number(config.maxVideoBytes || 52428800),
+      maxVideoSeconds: Number(config.maxVideoSeconds || 60),
+      videoBitsPerSecond: Number(config.videoBitsPerSecond || 2500000),
+      maxMessageLength: Number(config.maxMessageLength || 2000),
+      pageUrl: window.location.href,
+      pageTitle: document.title || '',
+      viewportWidth: window.innerWidth || 0,
+      viewportHeight: window.innerHeight || 0,
+      screenWidth: window.screen && window.screen.width || 0,
+      screenHeight: window.screen && window.screen.height || 0,
+      devicePixelRatio: window.devicePixelRatio || 1,
+      clientContext: clientContext(),
+      isAnonymous: !!config.isAnonymous,
+      anonymousChallenge: config.anonymousChallenge || '',
+      honeypotField: config.honeypotField || ''
+    };
+  }
+
+  function reportTransportFactory() {
+    const appendText = function (form, key, value) {
+      form.append(key, value === null || typeof value === 'undefined' ? '' : String(value));
+    };
+    const buildFormData = function (payload, message, screenshotBlob, videoBlob, screenshotFilename, videoFilename) {
+      const form = new FormData();
+      if (payload.nonce) {
+        form.append('nonce', payload.nonce);
+      }
+      appendText(form, 'message', message);
+      appendText(form, 'page_url', payload.pageUrl);
+      appendText(form, 'page_title', payload.pageTitle);
+      appendText(form, 'viewport_width', payload.viewportWidth || 0);
+      appendText(form, 'viewport_height', payload.viewportHeight || 0);
+      appendText(form, 'screen_width', payload.screenWidth || 0);
+      appendText(form, 'screen_height', payload.screenHeight || 0);
+      appendText(form, 'device_pixel_ratio', payload.devicePixelRatio || 1);
+      appendText(form, 'client_context_json', JSON.stringify(payload.clientContext || {}));
+      form.append('screenshot', screenshotBlob, screenshotFilename || 'mxp-feedback.png');
+      if (videoBlob) {
+        form.append('screen_recording', videoBlob, videoFilename || 'mxp-feedback.webm');
+      }
+      if (payload.isAnonymous) {
+        appendText(form, 'anonymous_challenge', payload.anonymousChallenge || '');
+        if (payload.honeypotField) {
+          form.append(payload.honeypotField, '');
+        }
+      }
+      return form;
+    };
+    const requestHeaders = function (payload) {
+      const headers = {};
+      if (payload.nonce) {
+        headers['X-WP-Nonce'] = payload.nonce;
+      }
+      return headers;
+    };
+    const sendReport = async function (payload, message, screenshotBlob, videoBlob, screenshotFilename, videoFilename) {
+      const response = await fetch(payload.restUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: requestHeaders(payload),
+        body: buildFormData(payload, message, screenshotBlob, videoBlob, screenshotFilename, videoFilename)
+      });
+      const json = await response.json().catch(function () { return {}; });
+      if (!response.ok || json.success === false || json.code) {
+        throw new Error((json && json.message) || 'Submit failed.');
+      }
+      return json;
+    };
+    return {
+      buildFormData: buildFormData,
+      sendReport: sendReport
+    };
   }
 
   function popupRecorderMain(payload) {
@@ -375,6 +442,19 @@
         }
       } catch (err) {}
     };
+    const focusWithoutScroll = function (el) {
+      if (!el || typeof el.focus !== 'function') {
+        return;
+      }
+      const x = window.pageXOffset || document.documentElement.scrollLeft || 0;
+      const y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      try {
+        el.focus({ preventScroll: true });
+      } catch (err) {
+        el.focus();
+        window.scrollTo(x, y);
+      }
+    };
     const renderStart = function (message, isError) {
       cleanupUrls();
       app.innerHTML = '<section class="card"><h1>' + html(t('title', 'Recording controller')) + '</h1><p class="help">' + html(t('intro', 'This separate window keeps recording even if the original page navigates.')) + '</p><div data-message></div><div class="actions"><button type="button" class="primary" data-start>' + html(t('start', 'Choose recording source')) + '</button><button type="button" class="secondary" data-cancel>' + html(t('cancel', 'Cancel')) + '</button></div></section>';
@@ -385,7 +465,7 @@
       app.querySelector('[data-cancel]').addEventListener('click', function () {
         window.close();
       });
-      app.querySelector('[data-start]').focus();
+      focusWithoutScroll(app.querySelector('[data-start]'));
     };
     const supportedMimeType = function () {
       const candidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
@@ -549,7 +629,7 @@
       app.querySelector('[data-rerecord]').addEventListener('click', function () { renderStart(); });
       app.querySelector('[data-cancel]').addEventListener('click', function () { window.close(); });
       app.querySelector('[data-submit]').addEventListener('click', submitReport);
-      app.querySelector('[data-message]').focus();
+      focusWithoutScroll(app.querySelector('[data-message]'));
     };
     const videoExtension = function () {
       const type = videoBlob && videoBlob.type ? videoBlob.type.toLowerCase() : '';
@@ -569,33 +649,11 @@
       submit.textContent = t('sending', 'Sending...');
       alert.innerHTML = '';
       try {
-        const form = new FormData();
-        form.append('nonce', payload.nonce);
-        form.append('message', message);
-        form.append('page_url', payload.pageUrl || '');
-        form.append('page_title', payload.pageTitle || '');
-        form.append('viewport_width', String(payload.viewportWidth || 0));
-        form.append('viewport_height', String(payload.viewportHeight || 0));
-        form.append('screen_width', String(payload.screenWidth || 0));
-        form.append('screen_height', String(payload.screenHeight || 0));
-        form.append('device_pixel_ratio', String(payload.devicePixelRatio || 1));
-        form.append('client_context_json', JSON.stringify(payload.clientContext || {}));
-        form.append('screenshot', coverBlob, 'mxp-feedback-cover.png');
-        form.append('screen_recording', videoBlob, 'mxp-feedback.' + videoExtension());
-        const response = await fetch(payload.restUrl, {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'X-WP-Nonce': payload.nonce },
-          body: form
-        });
-        const json = await response.json().catch(function () { return {}; });
-        if (!response.ok || json.success === false || json.code) {
-          throw new Error((json && json.message) || 'Submit failed.');
-        }
+        const json = await mxpFeedbackReportTransport.sendReport(payload, message, coverBlob, videoBlob, 'mxp-feedback-cover.png', 'mxp-feedback.' + videoExtension());
         cleanupUrls();
         app.innerHTML = '<section class="card"><h1>' + html(t('successTitle', 'Report sent')) + '</h1><p class="success">' + html(t('success', 'Sent. Trace ID: ')) + '<code>' + html(json.trace_id || '') + '</code></p><div class="actions"><button type="button" class="primary" data-done>' + html(t('done', 'Done')) + '</button></div></section>';
         app.querySelector('[data-done]').addEventListener('click', function () { window.close(); });
-        app.querySelector('[data-done]').focus();
+        focusWithoutScroll(app.querySelector('[data-done]'));
       } catch (err) {
         alert.innerHTML = '<div class="alert">' + html(t('submitFailed', 'Submit failed. Please try again later.')) + ' ' + html(err && err.message ? err.message : '') + '</div>';
         submit.disabled = false;
@@ -655,7 +713,7 @@
   }
 
   function canRecordScreen() {
-    return canUseScreenCapture() && typeof window.MediaRecorder === 'function';
+    return config.videoEnabled !== false && Number(config.maxVideoBytes || 0) > 0 && canUseScreenCapture() && typeof window.MediaRecorder === 'function';
   }
 
   async function captureScreenIfAvailable() {
@@ -933,16 +991,30 @@
     const viewport = window.visualViewport || null;
     const width = Math.max(1, Math.min(Math.round(viewport && viewport.width ? viewport.width : (window.innerWidth || target.clientWidth || 1)), Number(config.maxCanvasWidth || 1920)));
     const height = Math.max(1, Math.min(Math.round(viewport && viewport.height ? viewport.height : (window.innerHeight || target.clientHeight || 1)), Number(config.maxCanvasHeight || 3000)));
-    const scrollX = Math.max(0, Math.round(window.scrollX || window.pageXOffset || 0));
-    const scrollY = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
+    const layoutScrollX = window.scrollX || window.pageXOffset || 0;
+    const layoutScrollY = window.scrollY || window.pageYOffset || 0;
+    const visualOffsetX = viewport && typeof viewport.offsetLeft === 'number' ? viewport.offsetLeft : 0;
+    const visualOffsetY = viewport && typeof viewport.offsetTop === 'number' ? viewport.offsetTop : 0;
+    const pageX = viewport && typeof viewport.pageLeft === 'number' ? viewport.pageLeft : layoutScrollX + visualOffsetX;
+    const pageY = viewport && typeof viewport.pageTop === 'number' ? viewport.pageTop : layoutScrollY + visualOffsetY;
     const doc = document.documentElement || document.body;
+    const targetRect = target.getBoundingClientRect ? target.getBoundingClientRect() : { left: 0, top: 0 };
+    const wholePageTarget = target === document.body || target === document.documentElement;
+    const targetDocumentX = wholePageTarget ? 0 : targetRect.left + layoutScrollX;
+    const targetDocumentY = wholePageTarget ? 0 : targetRect.top + layoutScrollY;
+    const targetScrollWidth = Math.max(target.scrollWidth || 0, target.offsetWidth || 0, Math.ceil(targetRect.width || 0), width);
+    const targetScrollHeight = Math.max(target.scrollHeight || 0, target.offsetHeight || 0, Math.ceil(targetRect.height || 0), height);
+    const scrollX = Math.max(0, Math.min(Math.round(pageX - targetDocumentX), Math.max(0, targetScrollWidth - width)));
+    const scrollY = Math.max(0, Math.min(Math.round(pageY - targetDocumentY), Math.max(0, targetScrollHeight - height)));
     return {
       width: width,
       height: height,
       scrollX: scrollX,
       scrollY: scrollY,
-      scrollWidth: Math.max(width + scrollX, target.scrollWidth || 0, doc.scrollWidth || 0, document.body ? document.body.scrollWidth || 0 : 0),
-      scrollHeight: Math.max(height + scrollY, target.scrollHeight || 0, doc.scrollHeight || 0, document.body ? document.body.scrollHeight || 0 : 0)
+      visualOffsetX: visualOffsetX,
+      visualOffsetY: visualOffsetY,
+      scrollWidth: wholePageTarget ? Math.max(width + scrollX, targetScrollWidth, doc.scrollWidth || 0, document.body ? document.body.scrollWidth || 0 : 0) : Math.max(width + scrollX, targetScrollWidth),
+      scrollHeight: wholePageTarget ? Math.max(height + scrollY, targetScrollHeight, doc.scrollHeight || 0, document.body ? document.body.scrollHeight || 0 : 0) : Math.max(height + scrollY, targetScrollHeight)
     };
   }
 
@@ -1025,17 +1097,21 @@
         return;
       }
       const rect = original.getBoundingClientRect();
-      if (rect.width < 1 || rect.height < 1 || rect.right <= 0 || rect.bottom <= 0 || rect.left >= metrics.width || rect.top >= metrics.height) {
+      const viewportLeft = rect.left - (metrics.visualOffsetX || 0);
+      const viewportTop = rect.top - (metrics.visualOffsetY || 0);
+      const viewportRight = viewportLeft + rect.width;
+      const viewportBottom = viewportTop + rect.height;
+      if (rect.width < 1 || rect.height < 1 || viewportRight <= 0 || viewportBottom <= 0 || viewportLeft >= metrics.width || viewportTop >= metrics.height) {
         return;
       }
       const matchedClone = cloneNodes[index];
       if (matchedClone && matchedClone.style) {
         matchedClone.style.setProperty('visibility', 'hidden', 'important');
       }
-      const visibleLeft = Math.max(0, rect.left);
-      const visibleTop = Math.max(0, rect.top);
-      const visibleRight = Math.min(metrics.width, rect.right);
-      const visibleBottom = Math.min(metrics.height, rect.bottom);
+      const visibleLeft = Math.max(0, viewportLeft);
+      const visibleTop = Math.max(0, viewportTop);
+      const visibleRight = Math.min(metrics.width, viewportRight);
+      const visibleBottom = Math.min(metrics.height, viewportBottom);
       const overlayClip = document.createElement('div');
       const overlay = original.cloneNode(true);
       removeCaptureIgnoredDescendants(overlay);
@@ -1049,8 +1125,8 @@
       overlayClip.style.setProperty('overflow', 'hidden', 'important');
       overlayClip.style.setProperty('z-index', computed.zIndex === 'auto' ? '1' : computed.zIndex, 'important');
       overlay.style.setProperty('position', 'absolute', 'important');
-      overlay.style.setProperty('left', Math.round(rect.left - visibleLeft) + 'px', 'important');
-      overlay.style.setProperty('top', Math.round(rect.top - visibleTop) + 'px', 'important');
+      overlay.style.setProperty('left', Math.round(viewportLeft - visibleLeft) + 'px', 'important');
+      overlay.style.setProperty('top', Math.round(viewportTop - visibleTop) + 'px', 'important');
       overlay.style.setProperty('width', Math.ceil(rect.width) + 'px', 'important');
       overlay.style.setProperty('height', Math.ceil(rect.height) + 'px', 'important');
       overlay.style.setProperty('margin', '0', 'important');
@@ -1897,7 +1973,7 @@
       });
     });
     modal.addEventListener('keydown', trapKeys);
-    modal.querySelector('[data-action=\"save\"]').focus();
+    focusWithoutScroll(modal.querySelector('[data-action=\"save\"]'));
   }
 
   function canvasPoint(canvas, event) {
@@ -2076,7 +2152,7 @@
     });
     modal.querySelector('[data-action="submit"]').addEventListener('click', function () { submitReport(modal, blob); });
     modal.addEventListener('keydown', trapKeys);
-    message.focus();
+    focusWithoutScroll(message);
   }
 
   function trapKeys(event) {
@@ -2119,36 +2195,12 @@
     submit.disabled = true;
     submit.textContent = label('sending', 'Sending...');
     try {
-      const form = new FormData();
-      form.append('nonce', config.nonce);
-      form.append('message', message);
-      form.append('page_url', window.location.href);
-      form.append('page_title', document.title || '');
-      form.append('viewport_width', String(window.innerWidth || 0));
-      form.append('viewport_height', String(window.innerHeight || 0));
-      form.append('screen_width', String(window.screen && window.screen.width || 0));
-      form.append('screen_height', String(window.screen && window.screen.height || 0));
-      form.append('device_pixel_ratio', String(window.devicePixelRatio || 1));
-      form.append('client_context_json', JSON.stringify(clientContext()));
-      form.append('screenshot', blob, 'mxp-feedback.png');
-      if (state.videoBlob) {
-        form.append('screen_recording', state.videoBlob, 'mxp-feedback.' + videoFileExtension(state.videoBlob));
-      }
-      const response = await fetch(config.restUrl, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'X-WP-Nonce': config.nonce },
-        body: form
-      });
-      const json = await response.json().catch(function () { return {}; });
-      if (!response.ok || json.success === false || json.code) {
-        throw new Error((json && json.message) || 'Submit failed.');
-      }
+      const json = await reportTransport.sendReport(currentReportPayload(), message, blob, state.videoBlob, 'mxp-feedback.png', state.videoBlob ? 'mxp-feedback.' + videoFileExtension(state.videoBlob) : '');
       modal.dispatchEvent(new Event('mxp-feedback:closing'));
       state.videoBlob = null;
       modal.querySelector('.mxp-feedback-dialog').innerHTML = '<h2>' + escapeHtml(label('successTitle', 'Report sent')) + '</h2><p class="mxp-feedback-success">' + escapeHtml(label('success', 'Sent. Trace ID: ')) + '<code>' + escapeHtml(json.trace_id || '') + '</code></p><div class="mxp-feedback-actions"><button type="button" class="mxp-feedback-primary" data-action="done">' + escapeHtml(label('done', 'Done')) + '</button></div>';
       modal.querySelector('[data-action="done"]').addEventListener('click', function () { modal.parentNode.removeChild(modal); unlockFeedbackUi(); restoreFocus(); });
-      modal.querySelector('[data-action="done"]').focus();
+      focusWithoutScroll(modal.querySelector('[data-action="done"]'));
     } catch (err) {
       setAlert(alert, label('error', 'Submit failed. Please try again later.') + ' ' + (err && err.message ? err.message : ''));
       submit.disabled = false;
@@ -2277,20 +2329,58 @@
     document.body.appendChild(modal);
     modal.querySelector('[data-action="cancel"]').addEventListener('click', function () { modal.parentNode.removeChild(modal); unlockFeedbackUi(); restoreFocus(); });
     modal.querySelector('[data-action="retry"]').addEventListener('click', function () { modal.parentNode.removeChild(modal); unlockFeedbackUi(); startReport(); });
-    modal.querySelector('[data-action="retry"]').focus();
+    focusWithoutScroll(modal.querySelector('[data-action="retry"]'));
   }
 
   function lockFeedbackUi() {
     if (state.uiLocked) return;
     state.uiLocked = true;
+    const body = document.body;
+    const doc = document.documentElement;
+    const scrollX = window.pageXOffset || doc.scrollLeft || 0;
+    const scrollY = window.pageYOffset || doc.scrollTop || 0;
+    state.scrollLock = body ? {
+      x: scrollX,
+      y: scrollY,
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyLeft: body.style.left,
+      bodyRight: body.style.right,
+      bodyWidth: body.style.width,
+      bodyOverflow: body.style.overflow,
+      htmlScrollBehavior: doc.style.scrollBehavior
+    } : null;
+    if (body) {
+      body.style.position = 'fixed';
+      body.style.top = '-' + scrollY + 'px';
+      body.style.left = '-' + scrollX + 'px';
+      body.style.right = '0';
+      body.style.width = '100%';
+      body.style.overflow = 'hidden';
+    }
     document.documentElement.classList.add('mxp-feedback-ui-active');
-    document.body && document.body.classList.add('mxp-feedback-ui-active');
+    body && body.classList.add('mxp-feedback-ui-active');
   }
 
   function unlockFeedbackUi() {
+    const scrollLock = state.scrollLock;
+    const body = document.body;
+    const doc = document.documentElement;
     state.uiLocked = false;
+    state.scrollLock = null;
     document.documentElement.classList.remove('mxp-feedback-ui-active');
-    document.body && document.body.classList.remove('mxp-feedback-ui-active');
+    body && body.classList.remove('mxp-feedback-ui-active');
+    if (body && scrollLock) {
+      body.style.position = scrollLock.bodyPosition;
+      body.style.top = scrollLock.bodyTop;
+      body.style.left = scrollLock.bodyLeft;
+      body.style.right = scrollLock.bodyRight;
+      body.style.width = scrollLock.bodyWidth;
+      body.style.overflow = scrollLock.bodyOverflow;
+      doc.style.scrollBehavior = 'auto';
+      window.scrollTo(scrollLock.x, scrollLock.y);
+      doc.style.scrollBehavior = scrollLock.htmlScrollBehavior;
+    }
   }
 
   function enforcePainterroTopLayer() {
@@ -2310,10 +2400,20 @@
   }
 
   function restoreFocus() {
-    if (state.lastFocus && typeof state.lastFocus.focus === 'function') {
-      state.lastFocus.focus();
-    } else if (state.button) {
-      state.button.focus();
+    focusWithoutScroll(state.lastFocus || state.button);
+  }
+
+  function focusWithoutScroll(el) {
+    if (!el || typeof el.focus !== 'function') {
+      return;
+    }
+    const x = window.pageXOffset || document.documentElement.scrollLeft || 0;
+    const y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    try {
+      el.focus({ preventScroll: true });
+    } catch (err) {
+      el.focus();
+      window.scrollTo(x, y);
     }
   }
 
