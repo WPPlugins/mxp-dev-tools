@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 class MDTFeedbackReporter {
-	const VERSION = '3.6.5';
+	const VERSION = '3.6.6';
 	const REST_NAMESPACE = 'mxp-dev-tools/v1';
 	const REST_ROUTE = '/feedback-report';
 	const CRON_HOOK = 'mxp_feedback_reporter_cleanup_cron';
@@ -35,6 +35,7 @@ class MDTFeedbackReporter {
 		add_action('admin_post_mxp_feedback_reporter_delete_log', array($this, 'handle_delete_log'));
 		add_action('admin_post_mxp_feedback_reporter_resend_log', array($this, 'handle_resend_log'));
 		add_action('admin_post_mxp_feedback_reporter_view_screenshot', array($this, 'handle_view_screenshot'));
+		add_action('admin_post_mxp_feedback_reporter_view_video', array($this, 'handle_view_video'));
 	}
 
 	public function modify_action_link($actions, $plugin_file, $plugin_data, $context) {
@@ -169,6 +170,8 @@ class MDTFeedbackReporter {
 			$delete_url = wp_nonce_url(admin_url('admin-post.php?action=mxp_feedback_reporter_delete_log&log=' . rawurlencode($relative)), 'mxp_feedback_delete_log_' . $relative);
 			$screenshot_relative = isset($log['files']['screenshot']) ? (string) $log['files']['screenshot'] : '';
 			$screenshot_url = $this->screenshot_view_url($screenshot_relative);
+			$video_relative = isset($log['files']['video']) ? (string) $log['files']['video'] : '';
+			$video_url = $this->video_view_url($video_relative);
 			$is_selected = $selected_relative !== '' && $selected_relative === $relative;
 			echo '<tr' . ($is_selected ? ' class="is-selected"' : '') . '>';
 			echo '<td>' . esc_html(isset($log['created_at']) ? (string) $log['created_at'] : '') . '</td>';
@@ -176,8 +179,8 @@ class MDTFeedbackReporter {
 			echo '<td>' . esc_html($this->short_text($page_title !== '' ? $page_title : $page_url, 80)) . '</td>';
 			echo '<td>' . esc_html($user_login) . '</td>';
 			echo '<td>' . $this->webhook_status_badge($webhook) . '<br><small>' . esc_html($this->webhook_format_label($this->log_webhook_format($webhook)) . ' · ' . $this->webhook_status_text($webhook)) . '</small></td>';
-			echo '<td>' . $this->render_log_file_cell($relative, (int) $item['size'], $screenshot_relative, $screenshot_url) . '</td>';
-			echo '<td><div class="mxp-feedback-log-actions"><a class="button" href="' . esc_url($view_url) . '#mxp-feedback-log-detail">檢視</a>' . $this->resend_action_link($resend_url) . '<a class="button button-link-delete" href="' . esc_url($delete_url) . '" onclick="return confirm(\'確定刪除此回報 log 與截圖？\');">刪除</a></div></td>';
+			echo '<td>' . $this->render_log_file_cell($relative, (int) $item['size'], $screenshot_relative, $screenshot_url, $video_relative, $video_url) . '</td>';
+			echo '<td><div class="mxp-feedback-log-actions"><a class="button" href="' . esc_url($view_url) . '#mxp-feedback-log-detail">檢視</a>' . $this->resend_action_link($resend_url) . '<a class="button button-link-delete" href="' . esc_url($delete_url) . '" onclick="return confirm(\'確定刪除此回報 log 與附件？\');">刪除</a></div></td>';
 			echo '</tr>';
 		}
 		echo '</tbody></table>';
@@ -208,6 +211,9 @@ class MDTFeedbackReporter {
 		.mxp-feedback-log-screenshot__frame{display:inline-block;max-width:100%;padding:8px;border:1px solid #dcdcde;background:#f6f7f7}
 		.mxp-feedback-log-screenshot__frame img{display:block;max-width:100%;height:auto;max-height:72vh;background:#fff}
 		.mxp-feedback-log-screenshot__meta{margin:8px 0 0;color:#50575e}
+		.mxp-feedback-log-video{margin:16px 0 24px}
+		.mxp-feedback-log-video h3{margin:0 0 10px}
+		.mxp-feedback-log-video video{display:block;max-width:100%;max-height:72vh;border:1px solid #dcdcde;background:#000}
 		.mxp-feedback-webhook-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.8}
 		.mxp-feedback-webhook-badge.is-success{background:#edfaef;color:#0a6b19}
 		.mxp-feedback-webhook-badge.is-failed{background:#fcf0f1;color:#8a2424}
@@ -238,7 +244,7 @@ class MDTFeedbackReporter {
 
 		echo '<section id="mxp-feedback-log-detail" class="mxp-feedback-log-detail">';
 		echo '<div class="mxp-feedback-log-detail__head"><div><h2>Log 詳細內容</h2><p><code>' . esc_html($relative) . '</code></p></div>';
-		echo '<div class="mxp-feedback-log-actions">' . $this->resend_action_link($resend_url, 'button button-primary') . '<a class="button button-link-delete" href="' . esc_url($delete_url) . '" onclick="return confirm(\'確定刪除此回報 log 與截圖？\');">刪除</a></div></div>';
+		echo '<div class="mxp-feedback-log-actions">' . $this->resend_action_link($resend_url, 'button button-primary') . '<a class="button button-link-delete" href="' . esc_url($delete_url) . '" onclick="return confirm(\'確定刪除此回報 log 與附件？\');">刪除</a></div></div>';
 		echo '<div class="mxp-feedback-log-grid">';
 		$this->render_log_card('摘要', array(
 			'Trace ID' => isset($log['trace_id']) ? $log['trace_id'] : '',
@@ -288,9 +294,11 @@ class MDTFeedbackReporter {
 		$this->render_log_card('檔案', array(
 			'Log' => isset($files['log']) ? $files['log'] : $relative,
 			'Screenshot' => isset($files['screenshot']) ? $files['screenshot'] : '',
+			'Video' => isset($files['video']) ? $files['video'] : '',
 		));
 		echo '</div>';
 		$this->render_log_screenshot_preview($files);
+		$this->render_log_video_preview($files);
 		echo '<h3>使用者描述</h3><div class="mxp-feedback-log-card mxp-feedback-log-message">' . nl2br(esc_html(isset($log['message']) ? (string) $log['message'] : '')) . '</div>';
 		$console_errors = isset($context['consoleerrors']) && is_array($context['consoleerrors']) ? $context['consoleerrors'] : (isset($context['consoleErrors']) && is_array($context['consoleErrors']) ? $context['consoleErrors'] : array());
 		if (!empty($console_errors)) {
@@ -311,13 +319,13 @@ class MDTFeedbackReporter {
 			return;
 		}
 		if ($webhook_url === '') {
-			echo '<div class="notice notice-warning inline"><p><strong>Webhook URL 尚未設定。</strong>Feedback Reporter 已啟用並會保存本機 log/截圖，但不會送出外部通知；如需通知請在 WordPress 載入前設定 <code>MDT_FEEDBACK_REPORTER_WEBHOOK_URL</code>。</p></div>';
+			echo '<div class="notice notice-warning inline"><p><strong>Webhook URL 尚未設定。</strong>Feedback Reporter 已啟用並會保存本機 log/截圖/錄影，但不會送出外部通知；如需通知請在 WordPress 載入前設定 <code>MDT_FEEDBACK_REPORTER_WEBHOOK_URL</code>。</p></div>';
 			return;
 		}
 		$format = $this->webhook_format($webhook_url);
 		$message = 'Webhook URL 已設定，當前通知類型：' . $this->webhook_format_label($format) . '。Host：' . (string) wp_parse_url($webhook_url, PHP_URL_HOST) . '。';
 		if ($format === 'slack') {
-			$message .= ' Slack incoming webhook 使用 JSON + Block Kit；截圖檔案仍保存在本機 log，不會直接上傳到 Slack。';
+			$message .= ' Slack incoming webhook 使用 JSON + Block Kit；截圖與錄影檔案仍保存在本機 log，不會直接上傳到 Slack。';
 		}
 		echo '<div class="notice notice-info inline"><p>' . esc_html($message) . '</p></div>';
 	}
@@ -337,13 +345,18 @@ class MDTFeedbackReporter {
 		echo '</dl></div>';
 	}
 
-	private function render_log_file_cell($log_relative, $log_size, $screenshot_relative, $screenshot_url) {
+	private function render_log_file_cell($log_relative, $log_size, $screenshot_relative, $screenshot_url, $video_relative = '', $video_url = '') {
 		$html = '<div class="mxp-feedback-log-file-cell">';
 		$html .= '<div><strong>Log</strong><br><code>' . esc_html($log_relative) . '</code><br>' . esc_html($this->format_bytes($log_size)) . '</div>';
 		if ($screenshot_url !== '') {
 			$html .= '<div><strong>Screenshot</strong><br><a href="' . esc_url($screenshot_url) . '" target="_blank" rel="noopener noreferrer"><img class="mxp-feedback-log-thumb" src="' . esc_url($screenshot_url) . '" alt="截圖預覽" loading="lazy"></a><code>' . esc_html($screenshot_relative) . '</code></div>';
 		} elseif ($screenshot_relative !== '') {
 			$html .= '<div><strong>Screenshot</strong><br><code>' . esc_html($screenshot_relative) . '</code><br><span aria-hidden="true">找不到檔案</span></div>';
+		}
+		if ($video_url !== '') {
+			$html .= '<div><strong>Video</strong><br><a href="' . esc_url($video_url) . '" target="_blank" rel="noopener noreferrer">開啟影片</a><br><code>' . esc_html($video_relative) . '</code></div>';
+		} elseif ($video_relative !== '') {
+			$html .= '<div><strong>Video</strong><br><code>' . esc_html($video_relative) . '</code><br><span aria-hidden="true">找不到檔案</span></div>';
 		}
 		$html .= '</div>';
 		return $html;
@@ -366,12 +379,39 @@ class MDTFeedbackReporter {
 		echo '</section>';
 	}
 
+	private function render_log_video_preview($files) {
+		$video_relative = isset($files['video']) ? (string) $files['video'] : '';
+		$video_url = $this->video_view_url($video_relative);
+		if ($video_relative === '') {
+			return;
+		}
+		echo '<section id="mxp-feedback-log-video" class="mxp-feedback-log-video">';
+		echo '<h3>錄影預覽</h3>';
+		if ($video_url === '') {
+			echo '<div class="mxp-feedback-log-card">找不到此回報的錄影檔案。</div>';
+			echo '</section>';
+			return;
+		}
+		echo '<video controls preload="metadata" src="' . esc_url($video_url) . '"></video>';
+		echo '<p class="mxp-feedback-log-screenshot__meta"><code>' . esc_html($video_relative) . '</code></p>';
+		echo '</section>';
+	}
+
 	private function screenshot_view_url($relative) {
 		$relative = $this->sanitize_report_relative_file($relative, array('png', 'jpg', 'jpeg', 'webp'));
 		if ($relative === '' || $this->absolute_report_file_path($relative, array('png', 'jpg', 'jpeg', 'webp')) === '') {
 			return '';
 		}
 		return wp_nonce_url(admin_url('admin-post.php?action=mxp_feedback_reporter_view_screenshot&file=' . rawurlencode($relative)), 'mxp_feedback_view_screenshot_' . $relative);
+	}
+
+	private function video_view_url($relative) {
+		$allowed = array('webm', 'mp4', 'mov');
+		$relative = $this->sanitize_report_relative_file($relative, $allowed);
+		if ($relative === '' || $this->absolute_report_file_path($relative, $allowed) === '') {
+			return '';
+		}
+		return wp_nonce_url(admin_url('admin-post.php?action=mxp_feedback_reporter_view_video&file=' . rawurlencode($relative)), 'mxp_feedback_view_video_' . $relative);
 	}
 
 	private function format_log_value($value) {
@@ -434,6 +474,29 @@ class MDTFeedbackReporter {
 		exit;
 	}
 
+	public function handle_view_video() {
+		if (!current_user_can('manage_options')) {
+			wp_die(esc_html__('Sorry, you are not allowed to access this page.', 'default'), 403);
+		}
+		$allowed = array('webm', 'mp4', 'mov');
+		$relative = isset($_GET['file']) ? $this->sanitize_report_relative_file(wp_unslash($_GET['file']), $allowed) : '';
+		if ($relative === '') {
+			wp_die('找不到指定的錄影檔案。', 404);
+		}
+		check_admin_referer('mxp_feedback_view_video_' . $relative);
+		$absolute = $this->absolute_report_file_path($relative, $allowed);
+		if ($absolute === '') {
+			wp_die('找不到指定的錄影檔案。', 404);
+		}
+		nocache_headers();
+		header('Content-Type: ' . $this->video_content_type($relative));
+		header('Content-Length: ' . filesize($absolute));
+		header('Content-Disposition: inline; filename="' . sanitize_file_name(basename($relative)) . '"');
+		header('X-Content-Type-Options: nosniff');
+		readfile($absolute);
+		exit;
+	}
+
 	private function load_assets($admin_context) {
 		if (!$this->should_output_widget($admin_context)) {
 			return;
@@ -461,6 +524,8 @@ class MDTFeedbackReporter {
 			'captureViewportOnly' => (bool) MDT_FEEDBACK_REPORTER_CAPTURE_VIEWPORT_ONLY,
 			'imageFormat' => (string) MDT_FEEDBACK_REPORTER_IMAGE_FORMAT,
 			'maxImageBytes' => (int) MDT_FEEDBACK_REPORTER_MAX_IMAGE_BYTES,
+			'maxVideoBytes' => (int) MDT_FEEDBACK_REPORTER_MAX_VIDEO_BYTES,
+			'maxVideoSeconds' => (int) MDT_FEEDBACK_REPORTER_MAX_VIDEO_SECONDS,
 			'maxCanvasWidth' => (int) MDT_FEEDBACK_REPORTER_MAX_CANVAS_WIDTH,
 			'maxCanvasHeight' => (int) MDT_FEEDBACK_REPORTER_MAX_CANVAS_HEIGHT,
 			'maxMessageLength' => (int) MDT_FEEDBACK_REPORTER_MAX_MESSAGE_LENGTH,
@@ -472,7 +537,30 @@ class MDTFeedbackReporter {
 			'labels' => array(
 				'button' => $admin_context ? '回報' : '回報問題',
 				'buttonAria' => $admin_context ? '回報這個後台畫面的問題' : '回報這個頁面的問題',
-				'capturing' => '正在擷取目前畫面...',
+				'capturing' => '正在擷取目前畫面；若瀏覽器跳出分享畫面提示，請選擇目前分頁以保留目前捲動位置。',
+				'recording' => '請在瀏覽器分享畫面提示中選擇要錄製的分頁、視窗或螢幕；選擇後會顯示倒數與停止按鈕，也可用瀏覽器的停止分享提前結束。',
+				'captureModeTitle' => '選擇回報方式',
+				'captureModeHelp' => '一般問題用截圖；需要呈現操作流程、動畫或滑動狀況時可錄製短片。',
+				'captureScreenshot' => '擷取截圖',
+				'captureScreenshotHelp' => '擷取目前畫面後進入標註。',
+				'recordScreen' => '錄製短片',
+				'recordScreenHelp' => '錄製最長 ' . (int) MDT_FEEDBACK_REPORTER_MAX_VIDEO_SECONDS . ' 秒；錄影中可按停止，不需要錄滿。',
+				'recordingAttached' => '已附上錄影短片。',
+				'recordingActive' => '錄影中',
+				'recordingRemaining' => '錄影中，剩餘時間：',
+				'stopRecording' => '停止錄影',
+				'stoppingRecording' => '停止中...',
+				'recorderOpened' => '錄影控制器已在獨立視窗開啟；請在該視窗開始與停止錄影。',
+				'recorderTitle' => '錄影控制器',
+				'recorderIntro' => '錄影控制器會留在這個獨立視窗中；原頁跳轉或重新整理不會中斷錄影。',
+				'recorderStart' => '選擇錄影來源',
+				'recorderPreparing' => '正在準備錄影檔...',
+				'recorderReviewTitle' => '確認並送出錄影回報',
+				'recorderReviewHelp' => '請填寫問題描述。封面截圖與錄影檔會一起送出。',
+				'videoPreview' => '錄影預覽',
+				'recordingUnsupported' => '此瀏覽器不支援畫面錄影。',
+				'recordingFailed' => '畫面錄影失敗或已取消。',
+				'videoTooLarge' => '錄影檔案過大，請縮短錄製時間後重試。',
 				'processing' => '處理中...',
 				'submit' => '送出回報',
 				'sending' => '正在送出...',
@@ -587,6 +675,18 @@ class MDTFeedbackReporter {
 			return $this->rest_error($prepared_file->get_error_code(), $prepared_file->get_error_message(), 400);
 		}
 
+		$video_file = $this->get_video_file($request);
+		if (is_wp_error($video_file)) {
+			return $this->rest_error($video_file->get_error_code(), $video_file->get_error_message(), 400);
+		}
+		$prepared_video = null;
+		if (is_array($video_file)) {
+			$prepared_video = $this->prepare_video_file($video_file);
+			if (is_wp_error($prepared_video)) {
+				return $this->rest_error($prepared_video->get_error_code(), $prepared_video->get_error_message(), 400);
+			}
+		}
+
 		$trace_id = $this->generate_trace_id();
 		$paths = $this->store_screenshot($prepared_file['path'], $trace_id, $prepared_file['extension']);
 		if (!empty($prepared_file['temporary'])) {
@@ -595,8 +695,17 @@ class MDTFeedbackReporter {
 		if (is_wp_error($paths)) {
 			return $this->rest_error($paths->get_error_code(), $paths->get_error_message(), 500);
 		}
+		$video_relative = '';
+		if (is_array($prepared_video)) {
+			$video_paths = $this->store_report_attachment($prepared_video['path'], $paths, 'recording', $prepared_video['extension']);
+			if (is_wp_error($video_paths)) {
+				return $this->rest_error($video_paths->get_error_code(), $video_paths->get_error_message(), 500);
+			}
+			$video_relative = $video_paths['relative'];
+		}
 
-		$log = $this->build_log($request, $trace_id, $message, $paths['relative'], $paths['log_relative']);
+
+		$log = $this->build_log($request, $trace_id, $message, $paths['relative'], $paths['log_relative'], $video_relative);
 		$log['webhook'] = $this->webhook_pending_result($webhook_url);
 		if ($this->protection_warning !== '') {
 			$log['protection_warning'] = $this->protection_warning;
@@ -702,6 +811,75 @@ class MDTFeedbackReporter {
 			return $files['screenshot'];
 		}
 		return new \WP_Error('missing_screenshot', '找不到截圖檔案。');
+	}
+
+	private function get_video_file($request) {
+		$files = $request->get_file_params();
+		if (!isset($files['screen_recording']) || !is_array($files['screen_recording'])) {
+			return null;
+		}
+		$file = $files['screen_recording'];
+		$error = isset($file['error']) ? (int) $file['error'] : UPLOAD_ERR_OK;
+		if ($error === UPLOAD_ERR_NO_FILE) {
+			return null;
+		}
+		if ($error !== UPLOAD_ERR_OK) {
+			return new \WP_Error('bad_video_upload', '錄影檔案上傳失敗。');
+		}
+		return $file;
+	}
+
+	private function validate_video_file($file) {
+		if (!isset($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+			if (!isset($file['tmp_name']) || !file_exists($file['tmp_name'])) {
+				return new \WP_Error('bad_video_upload', '錄影檔案上傳失敗。');
+			}
+		}
+		$size = isset($file['size']) ? (int) $file['size'] : filesize($file['tmp_name']);
+		if ($size <= 0) {
+			return new \WP_Error('bad_video_upload', '錄影檔案上傳失敗。');
+		}
+		if ($size > max(1, (int) MDT_FEEDBACK_REPORTER_MAX_VIDEO_BYTES)) {
+			return new \WP_Error('video_too_large', '錄影檔案過大。');
+		}
+		$allowed = array(
+			'video/webm' => 'webm',
+			'video/mp4' => 'mp4',
+			'video/quicktime' => 'mov',
+		);
+		$mime = '';
+		if (class_exists('\\finfo')) {
+			$finfo = new \finfo(FILEINFO_MIME_TYPE);
+			$detected = $finfo->file($file['tmp_name']);
+			if (is_string($detected)) {
+				$mime = $detected;
+			}
+		}
+		if (!isset($allowed[$mime]) && !empty($file['type']) && isset($allowed[$file['type']])) {
+			$mime = $file['type'];
+		}
+		if (!isset($allowed[$mime])) {
+			return new \WP_Error('bad_video_type', '錄影格式不支援。');
+		}
+		return array(
+			'mime' => $mime,
+			'extension' => $allowed[$mime],
+			'size' => $size,
+		);
+	}
+
+	private function prepare_video_file($file) {
+		$validation = $this->validate_video_file($file);
+		if (is_wp_error($validation)) {
+			return $validation;
+		}
+		return array(
+			'path' => $file['tmp_name'],
+			'extension' => $validation['extension'],
+			'mime' => $validation['mime'],
+			'size' => $validation['size'],
+			'temporary' => false,
+		);
 	}
 
 	private function validate_screenshot_file($file) {
@@ -837,7 +1015,29 @@ class MDTFeedbackReporter {
 		);
 	}
 
-	private function build_log($request, $trace_id, $message, $screenshot_relative, $log_relative = '') {
+	private function store_report_attachment($source_path, $paths, $kind, $extension) {
+		$kind = sanitize_key((string) $kind);
+		$extension = strtolower(sanitize_key((string) $extension));
+		if ($kind === '' || $extension === '' || empty($paths['log_absolute']) || empty($paths['storage_id'])) {
+			return new \WP_Error('store_failed', '附件保存失敗。');
+		}
+		$dir_absolute = dirname($paths['log_absolute']);
+		$dir_relative = dirname(isset($paths['log_relative']) ? $paths['log_relative'] : '');
+		$filename = sanitize_file_name($paths['storage_id'] . '-' . $kind . '.' . $extension);
+		$absolute = trailingslashit($dir_absolute) . $filename;
+		$relative = trailingslashit($dir_relative) . $filename;
+		if (!@copy($source_path, $absolute)) {
+			return new \WP_Error('store_failed', '附件保存失敗。');
+		}
+		@chmod($absolute, 0640);
+		return array(
+			'absolute' => $absolute,
+			'relative' => $relative,
+		);
+	}
+
+
+	private function build_log($request, $trace_id, $message, $screenshot_relative, $log_relative = '', $video_relative = '') {
 		$user = wp_get_current_user();
 		$context = $this->decode_client_context((string) $request->get_param('client_context_json'));
 		return array(
@@ -867,6 +1067,7 @@ class MDTFeedbackReporter {
 			'files' => array(
 				'screenshot' => $screenshot_relative,
 				'log' => $log_relative,
+				'video' => $video_relative,
 			),
 		);
 	}
@@ -887,6 +1088,9 @@ class MDTFeedbackReporter {
 			$headers['X-MXP-Feedback-Signature'] = 'sha256=' . hash_hmac('sha256', $canonical, (string) MDT_FEEDBACK_REPORTER_WEBHOOK_SECRET);
 		}
 
+		$log_url = $this->log_admin_url($log);
+		$video_url = !empty($log['files']['video']) ? $this->public_report_file_url($log['files']['video'], array('webm', 'mp4', 'mov')) : '';
+
 		$fields = array(
 			'trace_id' => $trace_id,
 			'site_url' => home_url('/'),
@@ -906,6 +1110,10 @@ class MDTFeedbackReporter {
 			'plugin_version' => self::VERSION,
 			'context_json' => wp_json_encode($log['client']['context']),
 			'seo_json' => wp_json_encode(isset($log['client']['context']['seo']) && is_array($log['client']['context']['seo']) ? $log['client']['context']['seo'] : array()),
+			'screenshot_file' => isset($log['files']['screenshot']) ? $log['files']['screenshot'] : '',
+			'video_file' => isset($log['files']['video']) ? $log['files']['video'] : '',
+			'log_url' => $log_url,
+			'video_url' => $video_url,
 		);
 
 		$request_body = $this->build_webhook_request($format, $fields, $screenshot_path, basename($screenshot_path), $message, $trace_id, $log);
@@ -1037,6 +1245,9 @@ class MDTFeedbackReporter {
 
 	private function slack_payload($message, $trace_id, $log) {
 		$page_url = $this->message_url(isset($log['page_url']) ? $log['page_url'] : '');
+		$log_url = $this->log_admin_url($log);
+		$screenshot_url = !empty($log['files']['screenshot']) ? $this->public_report_file_url($log['files']['screenshot'], array('png', 'jpg', 'jpeg', 'webp')) : '';
+		$video_url = !empty($log['files']['video']) ? $this->public_report_file_url($log['files']['video'], array('webm', 'mp4', 'mov')) : '';
 		$blocks = array(
 			array(
 				'type' => 'header',
@@ -1049,65 +1260,122 @@ class MDTFeedbackReporter {
 			array(
 				'type' => 'section',
 				'text' => array(
-					'type' => 'plain_text',
-					'text' => $this->slack_text('使用者描述' . "\n" . $message, 3000),
-					'emoji' => true,
+					'type' => 'mrkdwn',
+					'text' => $this->slack_mrkdwn('*使用者描述*' . "\n" . $message, 3000),
 				),
 			),
-			array(
-				'type' => 'section',
-				'fields' => $this->slack_fields($trace_id, $log),
-			),
 		);
+		foreach (array_chunk($this->slack_fields($trace_id, $log), 10) as $field_chunk) {
+			if (!empty($field_chunk)) {
+				$blocks[] = array(
+					'type' => 'section',
+					'fields' => $field_chunk,
+				);
+			}
+		}
+		if ($screenshot_url !== '') {
+			$blocks[] = array(
+				'type' => 'image',
+				'image_url' => $screenshot_url,
+				'alt_text' => $this->slack_text('Feedback Reporter screenshot ' . $trace_id, 200),
+			);
+		}
+		$actions = array();
 		if ($page_url !== '') {
+			$actions[] = $this->slack_button('開啟回報頁面', $page_url, 'mxp_feedback_open_page');
+		}
+		if ($log_url !== '') {
+			$actions[] = $this->slack_button('開啟 Log', $log_url, 'mxp_feedback_open_log');
+		}
+		if ($video_url !== '') {
+			$actions[] = $this->slack_button('開啟錄影', $video_url, 'mxp_feedback_open_video');
+		}
+		if (!empty($actions)) {
 			$blocks[] = array(
 				'type' => 'actions',
-				'elements' => array(array(
-					'type' => 'button',
-					'text' => array(
-						'type' => 'plain_text',
-						'text' => '開啟回報頁面',
-						'emoji' => true,
-					),
-					'url' => $page_url,
-					'action_id' => 'mxp_feedback_open_page',
-				)),
+				'elements' => array_slice($actions, 0, 5),
 			);
 		}
 		$blocks[] = array(
 			'type' => 'context',
 			'elements' => array(array(
-				'type' => 'plain_text',
-				'text' => $this->slack_text('截圖檔案保存在 WordPress 本機 log；Slack incoming webhook 不直接接收檔案。', 300),
-				'emoji' => true,
+				'type' => 'mrkdwn',
+				'text' => $this->slack_mrkdwn('MXP Feedback Reporter ' . self::VERSION . ' · 檔案保存在 WordPress 本機 log；Slack incoming webhook 不直接上傳檔案。', 300),
 			)),
 		);
 		return array(
 			'text' => $this->slack_text('網站問題回報 ' . $trace_id . '：' . $message, 3000),
-			'mrkdwn' => false,
+			'mrkdwn' => true,
 			'blocks' => $blocks,
 		);
 	}
 
 	private function slack_fields($trace_id, $log) {
-		$fields = array(
-			$this->slack_field('Trace ID', $trace_id),
-			$this->slack_field('頁面', trim((string) $log['page_title']) !== '' ? $log['page_title'] : $log['page_url']),
-			$this->slack_field('站台', isset($log['site_url']) ? $log['site_url'] : home_url('/')),
-			$this->slack_field('回報者', $log['user']['login'] . ' (#' . $log['user']['id'] . ')'),
-			$this->slack_field('裝置', $log['client']['viewport'] . ' / ' . $log['client']['screen'] . ' / DPR ' . $log['client']['device_pixel_ratio']),
-			$this->slack_field('Log', isset($log['files']['log']) ? $log['files']['log'] : '-'),
-			$this->slack_field('Screenshot', isset($log['files']['screenshot']) ? $log['files']['screenshot'] : '-'),
+		$context = isset($log['client']['context']) && is_array($log['client']['context']) ? $log['client']['context'] : array();
+		$console_errors = isset($context['consoleerrors']) && is_array($context['consoleerrors']) ? $context['consoleerrors'] : array();
+		if (empty($console_errors) && isset($context['consoleErrors']) && is_array($context['consoleErrors'])) {
+			$console_errors = $context['consoleErrors'];
+		}
+		$client_bits = array(
+			'Viewport: ' . $log['client']['viewport'],
+			'Screen: ' . $log['client']['screen'],
+			'DPR: ' . $log['client']['device_pixel_ratio'],
 		);
-		return array_slice($fields, 0, 10);
+		if (!empty($context['language'])) {
+			$client_bits[] = 'Lang: ' . $context['language'];
+		}
+		if (!empty($context['timezone'])) {
+			$client_bits[] = 'TZ: ' . $context['timezone'];
+		}
+		$request_bits = array(
+			'IP: ' . $log['request']['ip'],
+			'Referer: ' . ($log['request']['referer'] ?: '-'),
+			'UA: ' . $log['request']['user_agent'],
+		);
+		$seo_bits = $this->seo_context_lines(isset($context['seo']) && is_array($context['seo']) ? $context['seo'] : array());
+		$screenshot_value = !empty($log['files']['screenshot']) ? ($this->public_report_file_url($log['files']['screenshot'], array('png', 'jpg', 'jpeg', 'webp')) ?: $log['files']['screenshot']) : '-';
+		$video_value = !empty($log['files']['video']) ? ($this->public_report_file_url($log['files']['video'], array('webm', 'mp4', 'mov')) ?: $log['files']['video']) : '-';
+		return array(
+			$this->slack_field('Trace ID', $trace_id),
+			$this->slack_field('頁面', trim((string) $log['page_title']) !== '' ? $log['page_title'] . "\n" . $log['page_url'] : $log['page_url']),
+			$this->slack_field('站台', isset($log['site_url']) ? $log['site_url'] : home_url('/')),
+			$this->slack_field('回報者', $log['user']['login'] . ' (#' . $log['user']['id'] . ')' . "\n" . $log['user']['email']),
+			$this->slack_field('角色', implode(', ', $log['user']['roles'])),
+			$this->slack_field('裝置/畫面', implode("\n", $client_bits)),
+			$this->slack_field('請求資訊', implode("\n", $request_bits)),
+			$this->slack_field('SEO', empty($seo_bits) ? '-' : implode("\n", $seo_bits)),
+			$this->slack_field('Console errors', empty($console_errors) ? '-' : implode("\n", array_slice(array_map('strval', $console_errors), -5))),
+			$this->slack_field('Log', $this->log_admin_url($log) ?: (isset($log['files']['log']) ? $log['files']['log'] : '-')),
+			$this->slack_field('Screenshot', $screenshot_value),
+			$this->slack_field('Video', $video_value),
+		);
 	}
 
 	private function slack_field($label, $value) {
+		$value = trim((string) $value);
 		return array(
-			'type' => 'plain_text',
-			'text' => $this->slack_text($label . "\n" . (trim((string) $value) === '' ? '-' : (string) $value), 2000),
-			'emoji' => true,
+			'type' => 'mrkdwn',
+			'text' => $this->slack_mrkdwn('*' . $label . "*\n" . ($value === '' ? '-' : $value), 2000),
 		);
+	}
+
+	private function slack_button($label, $url, $action_id) {
+		return array(
+			'type' => 'button',
+			'text' => array(
+				'type' => 'plain_text',
+				'text' => $this->slack_text($label, 75),
+				'emoji' => true,
+			),
+			'url' => esc_url_raw($url),
+			'action_id' => sanitize_key($action_id),
+		);
+	}
+
+	private function slack_mrkdwn($value, $limit) {
+		$value = $this->slack_text($value, $limit);
+		$value = str_replace('@', '@' . html_entity_decode('&#8203;', ENT_NOQUOTES, 'UTF-8'), $value);
+		return str_replace(array('&', '<', '>'), array('&amp;', '&lt;', '&gt;'), $value);
 	}
 
 	private function slack_text($value, $limit) {
@@ -1118,6 +1386,37 @@ class MDTFeedbackReporter {
 	private function message_url($url) {
 		$url = esc_url_raw((string) $url);
 		return preg_match('#^https?://#i', $url) ? $url : '';
+	}
+
+	private function log_admin_url($log, $anchor = '') {
+		if (!isset($log['files']['log'])) {
+			return '';
+		}
+		$relative = $this->sanitize_relative_path($log['files']['log']);
+		if ($relative === '') {
+			return '';
+		}
+		$url = add_query_arg(array(
+			'page' => 'mxp-feedback-reporter-logs',
+			'log' => $relative,
+		), admin_url('tools.php'));
+		$anchor = sanitize_key((string) $anchor);
+		return $anchor === '' ? $url : $url . '#' . $anchor;
+	}
+
+	private function public_report_file_url($relative, $allowed_extensions) {
+		$relative = $this->sanitize_report_relative_file($relative, $allowed_extensions);
+		if ($relative === '' || $this->absolute_report_file_path($relative, $allowed_extensions) === '') {
+			return '';
+		}
+		if (trim((string) MDT_FEEDBACK_REPORTER_LOG_DIR) !== '') {
+			return '';
+		}
+		$uploads = wp_upload_dir(null, false);
+		if (empty($uploads['baseurl'])) {
+			return '';
+		}
+		return esc_url_raw(trailingslashit($uploads['baseurl']) . 'mxp-dev-tools/feedback-reporter/' . ltrim($relative, '/'));
 	}
 
 	private function discord_content($message, $trace_id, $log) {
@@ -1163,8 +1462,11 @@ class MDTFeedbackReporter {
 			array('name' => '請求資訊', 'value' => $this->discord_field_value(implode("\n", $request_bits)), 'inline' => false),
 			array('name' => 'Console errors', 'value' => $this->discord_field_value(empty($console_errors) ? '-' : implode("\n", array_slice(array_map('strval', $console_errors), -5))), 'inline' => false),
 			array('name' => 'Trace ID', 'value' => $this->discord_field_value($trace_id), 'inline' => true),
-			array('name' => 'Log path', 'value' => $this->discord_field_value($log['files']['log']), 'inline' => false),
+			array('name' => 'Log', 'value' => $this->discord_field_value($this->log_admin_url($log) ?: $log['files']['log']), 'inline' => false),
 		);
+		if (!empty($log['files']['video'])) {
+			$fields[] = array('name' => 'Video', 'value' => $this->discord_field_value($this->public_report_file_url($log['files']['video'], array('webm', 'mp4', 'mov')) ?: $log['files']['video']), 'inline' => false);
+		}
 		return $this->discord_budget_fields($fields, 3800);
 	}
 
@@ -1261,6 +1563,17 @@ class MDTFeedbackReporter {
 		return 'image/png';
 	}
 
+	private function video_content_type($filename) {
+		$extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+		if ($extension === 'mp4') {
+			return 'video/mp4';
+		}
+		if ($extension === 'mov') {
+			return 'video/quicktime';
+		}
+		return 'video/webm';
+	}
+
 	public function validate_webhook_url($url) {
 		$url = trim((string) $url);
 		$override = apply_filters('mxp_feedback_reporter_validate_webhook_url', null, $url);
@@ -1343,10 +1656,10 @@ class MDTFeedbackReporter {
 			@file_put_contents($index, '');
 		}
 		$htaccess = trailingslashit($dir) . '.htaccess';
-		if (!file_exists($htaccess)) {
-			$rules = "Options -Indexes\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n";
+		$rules = "Options -Indexes\n<FilesMatch \"\\.json$\">\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n</FilesMatch>\n<FilesMatch \"\\.(png|jpe?g|webp|webm|mp4|mov)$\">\n<IfModule mod_authz_core.c>\nRequire all granted\n</IfModule>\n<IfModule !mod_authz_core.c>\nAllow from all\n</IfModule>\n</FilesMatch>\n";
+		if (!file_exists($htaccess) || @file_get_contents($htaccess) !== $rules) {
 			if (@file_put_contents($htaccess, $rules) === false) {
-				$this->protection_warning = '.htaccess write failed; configure web server to deny direct access to feedback logs.';
+				$this->protection_warning = '.htaccess write failed; configure web server access rules for feedback logs.';
 			}
 		}
 		return array('absolute' => $dir);
@@ -1412,7 +1725,7 @@ class MDTFeedbackReporter {
 				continue;
 			}
 			$ext = strtolower(pathinfo($file->getFilename(), PATHINFO_EXTENSION));
-			if (in_array($ext, array('json', 'png', 'jpg', 'jpeg', 'webp'), true)) {
+			if (in_array($ext, array('json', 'png', 'jpg', 'jpeg', 'webp', 'webm', 'mp4', 'mov'), true)) {
 				$files[] = $file->getPathname();
 			}
 		}
@@ -1664,7 +1977,7 @@ class MDTFeedbackReporter {
 	private function render_admin_notice() {
 		$notice = isset($_GET['mxp_feedback_notice']) ? sanitize_key(wp_unslash($_GET['mxp_feedback_notice'])) : '';
 		if ($notice === 'deleted') {
-			echo '<div class="notice notice-success is-dismissible"><p>已刪除回報 log 與截圖。</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p>已刪除回報 log 與附件。</p></div>';
 		} elseif ($notice === 'delete_failed') {
 			echo '<div class="notice notice-error is-dismissible"><p>刪除失敗，找不到檔案或權限不足。</p></div>';
 		} elseif ($notice === 'resent') {

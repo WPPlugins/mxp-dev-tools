@@ -6,8 +6,8 @@
  * Requires at least: 5.6
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.5
- * Version: 3.6.5
+ * Stable tag: 3.6.6
+ * Version: 3.6.6
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -84,7 +84,15 @@ if (!defined('MDT_FEEDBACK_REPORTER_DENIED_PATHS')) {
 }
 
 if (!defined('MDT_FEEDBACK_REPORTER_MAX_IMAGE_BYTES')) {
-	define('MDT_FEEDBACK_REPORTER_MAX_IMAGE_BYTES', 3 * 1024 * 1024);
+	define('MDT_FEEDBACK_REPORTER_MAX_IMAGE_BYTES', 5 * 1024 * 1024);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_MAX_VIDEO_BYTES')) {
+	define('MDT_FEEDBACK_REPORTER_MAX_VIDEO_BYTES', 50 * 1024 * 1024);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_MAX_VIDEO_SECONDS')) {
+	define('MDT_FEEDBACK_REPORTER_MAX_VIDEO_SECONDS', 60);
 }
 
 if (!defined('MDT_FEEDBACK_REPORTER_IMAGE_FORMAT')) {
@@ -100,11 +108,11 @@ if (!defined('MDT_FEEDBACK_REPORTER_CAPTURE_VIEWPORT_ONLY')) {
 }
 
 if (!defined('MDT_FEEDBACK_REPORTER_MAX_CANVAS_WIDTH')) {
-	define('MDT_FEEDBACK_REPORTER_MAX_CANVAS_WIDTH', 1920);
+	define('MDT_FEEDBACK_REPORTER_MAX_CANVAS_WIDTH', 3840);
 }
 
 if (!defined('MDT_FEEDBACK_REPORTER_MAX_CANVAS_HEIGHT')) {
-	define('MDT_FEEDBACK_REPORTER_MAX_CANVAS_HEIGHT', 3000);
+	define('MDT_FEEDBACK_REPORTER_MAX_CANVAS_HEIGHT', 8192);
 }
 
 if (!defined('MDT_FEEDBACK_REPORTER_MAX_MESSAGE_LENGTH')) {

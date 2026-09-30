@@ -11,6 +11,7 @@
     overlay: null,
     annotatedBlob: null,
     originalBlob: null,
+    videoBlob: null,
     submitting: false,
     consoleErrors: [],
     lastFocus: null,
@@ -70,11 +71,20 @@
       return;
     }
     state.lastFocus = document.activeElement;
+    state.videoBlob = null;
+    if (canRecordScreen()) {
+      openCaptureModeDialog();
+      return;
+    }
+    startScreenshotReport();
+  }
+
+  async function startScreenshotReport() {
     setButtonLoading(true);
-    showStatus(label('capturing', 'Capturing current screen...'));
     try {
       const blob = await capturePage();
       state.originalBlob = blob;
+      state.videoBlob = null;
       hideStatus();
       setButtonLoading(false);
       lockFeedbackUi();
@@ -86,6 +96,515 @@
     }
   }
 
+  async function startVideoReport() {
+    if (openRecordingController()) {
+      setButtonLoading(false);
+      showTemporaryStatus(label('recorderOpened', 'Recording controller opened in a separate window. Use that window to start and stop recording.'));
+      restoreFocus();
+      return;
+    }
+    startInlineVideoReport();
+  }
+
+  async function startInlineVideoReport() {
+    setButtonLoading(true);
+    showStatus(label('recording', 'Select a screen, window, or tab. Recording stops automatically after 60 seconds.'));
+    try {
+      const recording = await recordScreenClip();
+      state.originalBlob = recording.screenshotBlob;
+      state.videoBlob = recording.videoBlob;
+      hideStatus();
+      setButtonLoading(false);
+      lockFeedbackUi();
+      openPainter(recording.screenshotBlob);
+    } catch (err) {
+      setButtonLoading(false);
+      lockFeedbackUi();
+      showFormError('recording_failed', err && err.message ? err.message : label('recordingFailed', 'Screen recording failed.'));
+    }
+  }
+
+  function openCaptureModeDialog() {
+    lockFeedbackUi();
+    setButtonLoading(false);
+    const modal = document.createElement('div');
+    modal.className = 'mxp-feedback-modal mxp-feedback-ignore';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.innerHTML = '' +
+      '<div class="mxp-feedback-dialog mxp-feedback-mode-dialog">' +
+      '<button type="button" class="mxp-feedback-close" aria-label="' + escapeHtml(label('cancel', 'Close')) + '">×</button>' +
+      '<h2>' + escapeHtml(label('captureModeTitle', 'Choose capture mode')) + '</h2>' +
+      '<p class="mxp-feedback-help">' + escapeHtml(label('captureModeHelp', 'Send a screenshot, or record a short clip when motion or steps matter.')) + '</p>' +
+      '<div class="mxp-feedback-mode-actions">' +
+      '<button type="button" class="mxp-feedback-mode-card" data-action="screenshot"><strong>' + escapeHtml(label('captureScreenshot', 'Screenshot')) + '</strong><span>' + escapeHtml(label('captureScreenshotHelp', 'Capture the current view and annotate it.')) + '</span></button>' +
+      '<button type="button" class="mxp-feedback-mode-card" data-action="video"><strong>' + escapeHtml(label('recordScreen', 'Record screen')) + '</strong><span>' + escapeHtml(label('recordScreenHelp', 'Record up to 60 seconds and attach the clip with the screenshot.')) + '</span></button>' +
+      '</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+    const close = function () {
+      if (modal.parentNode) {
+        modal.parentNode.removeChild(modal);
+      }
+      unlockFeedbackUi();
+      restoreFocus();
+    };
+    modal.querySelector('.mxp-feedback-close').addEventListener('click', close);
+    modal.querySelector('[data-action="screenshot"]').addEventListener('click', function () {
+      if (modal.parentNode) {
+        modal.parentNode.removeChild(modal);
+      }
+      unlockFeedbackUi();
+      startScreenshotReport();
+    });
+    modal.querySelector('[data-action="video"]').addEventListener('click', function () {
+      if (modal.parentNode) {
+        modal.parentNode.removeChild(modal);
+      }
+      unlockFeedbackUi();
+      startVideoReport();
+    });
+    modal.addEventListener('keydown', trapKeys);
+    modal.querySelector('[data-action="screenshot"]').focus();
+  }
+
+  function openRecordingController() {
+    if (!canRecordScreen()) {
+      return false;
+    }
+    let popup = null;
+    try {
+      popup = window.open('', 'mxp-feedback-recorder-' + Date.now(), 'popup=yes,width=520,height=760,resizable=yes,scrollbars=yes');
+    } catch (err) {
+      popup = null;
+    }
+    if (!popup || popup.closed) {
+      return false;
+    }
+    const labels = config.labels || {};
+    const payload = {
+      restUrl: config.restUrl,
+      nonce: config.nonce,
+      maxVideoBytes: Number(config.maxVideoBytes || 52428800),
+      maxVideoSeconds: Number(config.maxVideoSeconds || 60),
+      videoBitsPerSecond: Number(config.videoBitsPerSecond || 2500000),
+      maxMessageLength: Number(config.maxMessageLength || 2000),
+      pageUrl: window.location.href,
+      pageTitle: document.title || '',
+      viewportWidth: window.innerWidth || 0,
+      viewportHeight: window.innerHeight || 0,
+      screenWidth: window.screen && window.screen.width || 0,
+      screenHeight: window.screen && window.screen.height || 0,
+      devicePixelRatio: window.devicePixelRatio || 1,
+      clientContext: clientContext(),
+      privacyToken: installRecordingPrivacyBridge(),
+      labels: {
+        title: labels.recorderTitle || '錄影控制器',
+        intro: labels.recorderIntro || '錄影控制器會留在這個獨立視窗中；原頁跳轉或重新整理不會中斷錄影。',
+        start: labels.recorderStart || '選擇錄影來源',
+        recordingActive: labels.recordingActive || '錄影中',
+        recordingRemaining: labels.recordingRemaining || '錄影中，剩餘時間：',
+        stopRecording: labels.stopRecording || '停止錄影',
+        stoppingRecording: labels.stoppingRecording || '停止中...',
+        preparing: labels.recorderPreparing || '正在準備錄影檔...',
+        reviewTitle: labels.recorderReviewTitle || '確認並送出錄影回報',
+        reviewHelp: labels.recorderReviewHelp || '請填寫問題描述。封面截圖與錄影檔會一起送出。',
+        videoPreview: labels.videoPreview || '錄影預覽',
+        screenshotPreview: labels.screenshotPreview || '封面截圖預覽',
+        messageLabel: labels.messageLabel || '問題描述',
+        required: labels.required || '必填',
+        placeholder: labels.placeholder || '請描述你剛剛錄到的問題',
+        submit: labels.submit || '送出回報',
+        sending: labels.sending || '正在送出...',
+        successTitle: labels.successTitle || '回報已送出',
+        success: labels.success || '已送出，追蹤代碼：',
+        done: labels.done || '完成',
+        cancel: labels.cancel || '取消',
+        unsupported: labels.recordingUnsupported || '此瀏覽器不支援畫面錄影。',
+        failed: labels.recordingFailed || '畫面錄影失敗或已取消。',
+        tooLarge: labels.videoTooLarge || '錄影檔案過大，請縮短錄製時間後重試。',
+        emptyMessage: labels.emptyMessage || '請填寫問題描述。',
+        submitFailed: labels.error || '送出失敗，請稍後再試。'
+      }
+    };
+    try {
+      popup.document.open();
+      popup.document.write(recordingControllerHtml(payload));
+      popup.document.close();
+      window.setTimeout(function () {
+        try {
+          if (!popup.closed && (!popup.document.body || popup.document.body.getAttribute('data-mxp-recorder-ready') !== '1')) {
+            popup.close();
+            startInlineVideoReport();
+          }
+        } catch (fallbackErr) {
+          startInlineVideoReport();
+        }
+      }, 1200);
+      popup.focus();
+      return true;
+    } catch (err) {
+      try {
+        popup.close();
+      } catch (closeErr) {}
+      return false;
+    }
+  }
+
+  function installRecordingPrivacyBridge() {
+    const token = 'mxp-feedback-privacy-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    const bridge = window.__mxpFeedbackRecordingPrivacy || {
+      tokens: {},
+      restores: {},
+      start: null,
+      stop: null
+    };
+    bridge.tokens = bridge.tokens || {};
+    bridge.restores = bridge.restores || {};
+    bridge.tokens[token] = true;
+    bridge.start = function (requestedToken) {
+      if (!requestedToken || !bridge.tokens[requestedToken]) {
+        return false;
+      }
+      if (bridge.restores[requestedToken]) {
+        bridge.stop(requestedToken);
+      }
+      const restoreChrome = hideFeedbackChrome();
+      const restorePrivacy = preparePrivacyOverlays();
+      bridge.restores[requestedToken] = function () {
+        restorePrivacy();
+        restoreChrome();
+        delete bridge.restores[requestedToken];
+      };
+      return true;
+    };
+    bridge.stop = function (requestedToken) {
+      const restore = bridge.restores[requestedToken];
+      if (!restore) {
+        return false;
+      }
+      restore();
+      return true;
+    };
+    window.__mxpFeedbackRecordingPrivacy = bridge;
+    return token;
+  }
+
+  function recordingControllerHtml(payload) {
+    return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escapeHtml(payload.labels.title) + '</title><style>' +
+      'body{margin:0;background:#f8fafc;color:#111827;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,textarea{font:inherit}.wrap{max-width:640px;margin:0 auto;padding:24px}.card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:20px;box-shadow:0 18px 55px rgba(15,23,42,.12)}h1{margin:0 0 8px;font-size:22px;line-height:1.25}.help{margin:0 0 16px;color:#4b5563}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.primary,.secondary{min-height:42px;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}.primary{border:0;background:#0f766e;color:#fff}.primary:hover,.primary:focus{background:#0d9488;outline:3px solid rgba(13,148,136,.2)}.secondary{border:1px solid #d1d5db;background:#fff;color:#111827}.alert{margin:14px 0 0;padding:10px 12px;border:1px solid #fecaca;border-radius:10px;background:#fef2f2;color:#991b1b}.success{margin:14px 0 0;padding:12px;border-radius:10px;background:#ecfdf5;color:#065f46}.recording{display:flex;align-items:center;gap:10px;margin:16px 0;padding:12px;border-radius:999px;background:#111827;color:#fff;font-weight:700}.dot{width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.8);animation:pulse 1.2s infinite}.time{font-variant-numeric:tabular-nums}.preview{display:block;width:100%;max-height:280px;margin:8px 0 14px;border:1px solid #e5e7eb;border-radius:12px;background:#000;object-fit:contain}.cover{background:#f9fafb}.label{display:block;margin:14px 0 6px;font-weight:700}.label span{color:#dc2626;font-weight:600}textarea{box-sizing:border-box;width:100%;min-height:116px;padding:12px;border:1px solid #d1d5db;border-radius:12px;resize:vertical}textarea:focus{border-color:#0d9488;outline:3px solid rgba(13,148,136,.18)}code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.8)}70%{box-shadow:0 0 0 8px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}' +
+      '</style></head><body><div id="app" class="wrap"></div><script>(' + popupRecorderMain.toString() + ')(' + safeScriptJson(payload) + ');</scr' + 'ipt></body></html>';
+  }
+
+  function safeScriptJson(value) {
+    return JSON.stringify(value).replace(/</g, '\\u003c').replace(/-->/g, '--\\>');
+  }
+
+  function popupRecorderMain(payload) {
+    const app = document.getElementById('app');
+    const labels = payload.labels || {};
+    let stream = null;
+    let recorder = null;
+    let video = null;
+    let coverBlob = null;
+    let videoBlob = null;
+    let videoUrl = '';
+    let coverUrl = '';
+    let stopTimer = null;
+    let tickTimer = null;
+    let startedAt = 0;
+    const chunks = [];
+    document.body && document.body.setAttribute('data-mxp-recorder-ready', '1');
+    const t = function (key, fallback) {
+      return labels[key] || fallback;
+    };
+    const clearTimers = function () {
+      if (stopTimer) window.clearTimeout(stopTimer);
+      if (tickTimer) window.clearInterval(tickTimer);
+      stopTimer = null;
+      tickTimer = null;
+    };
+    const stopTracks = function () {
+      if (stream) {
+        stream.getTracks().forEach(function (track) { track.stop(); });
+      }
+      stream = null;
+    };
+    const cleanupUrls = function () {
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+      if (coverUrl) URL.revokeObjectURL(coverUrl);
+      videoUrl = '';
+      coverUrl = '';
+    };
+    window.addEventListener('beforeunload', function () {
+      cleanupUrls();
+      clearTimers();
+      stopTracks();
+      stopOpenerPrivacy();
+    });
+    const html = function (value) {
+      return String(value).replace(/[&<>'"]/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' })[c];
+      });
+    };
+    const formatTime = function (seconds) {
+      seconds = Math.max(0, Math.floor(Number(seconds) || 0));
+      const minutes = Math.floor(seconds / 60);
+      const remainder = seconds % 60;
+      return String(minutes) + ':' + (remainder < 10 ? '0' : '') + String(remainder);
+    };
+    const delay = function (milliseconds) {
+      return new Promise(function (resolve) {
+        window.setTimeout(resolve, milliseconds);
+      });
+    };
+    const startOpenerPrivacy = function () {
+      try {
+        const openerBridge = window.opener && !window.opener.closed && window.opener.__mxpFeedbackRecordingPrivacy;
+        if (openerBridge && typeof openerBridge.start === 'function') {
+          return openerBridge.start(payload.privacyToken) === true;
+        }
+      } catch (err) {}
+      return false;
+    };
+    const stopOpenerPrivacy = function () {
+      try {
+        const openerBridge = window.opener && !window.opener.closed && window.opener.__mxpFeedbackRecordingPrivacy;
+        if (openerBridge && typeof openerBridge.stop === 'function') {
+          openerBridge.stop(payload.privacyToken);
+        }
+      } catch (err) {}
+    };
+    const renderStart = function (message, isError) {
+      cleanupUrls();
+      app.innerHTML = '<section class="card"><h1>' + html(t('title', 'Recording controller')) + '</h1><p class="help">' + html(t('intro', 'This separate window keeps recording even if the original page navigates.')) + '</p><div data-message></div><div class="actions"><button type="button" class="primary" data-start>' + html(t('start', 'Choose recording source')) + '</button><button type="button" class="secondary" data-cancel>' + html(t('cancel', 'Cancel')) + '</button></div></section>';
+      if (message) {
+        app.querySelector('[data-message]').innerHTML = '<div class="' + (isError ? 'alert' : 'success') + '">' + html(message) + '</div>';
+      }
+      app.querySelector('[data-start]').addEventListener('click', startRecording);
+      app.querySelector('[data-cancel]').addEventListener('click', function () {
+        window.close();
+      });
+      app.querySelector('[data-start]').focus();
+    };
+    const supportedMimeType = function () {
+      const candidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+      if (!window.MediaRecorder || typeof window.MediaRecorder.isTypeSupported !== 'function') {
+        return 'video/webm';
+      }
+      for (let i = 0; i < candidates.length; i++) {
+        if (window.MediaRecorder.isTypeSupported(candidates[i])) {
+          return candidates[i];
+        }
+      }
+      return '';
+    };
+    const waitForVideoFrame = function (target) {
+      return new Promise(function (resolve, reject) {
+        const finish = function () {
+          target.videoWidth > 0 && target.videoHeight > 0 ? resolve() : reject(new Error('No video frame.'));
+        };
+        const timer = window.setTimeout(finish, 1200);
+        if (typeof target.requestVideoFrameCallback === 'function') {
+          target.requestVideoFrameCallback(function () {
+            window.clearTimeout(timer);
+            finish();
+          });
+          return;
+        }
+        target.addEventListener('loadeddata', function () {
+          window.clearTimeout(timer);
+          finish();
+        }, { once: true });
+      });
+    };
+    const canvasToBlob = function (canvas, type, quality) {
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (blob) {
+          blob ? resolve(blob) : reject(new Error('Cannot export canvas.'));
+        }, type || 'image/png', quality || 0.88);
+      });
+    };
+    const frameToBlob = async function (target) {
+      const width = Math.max(1, target.videoWidth || 1);
+      const height = Math.max(1, target.videoHeight || 1);
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(target, 0, 0, width, height);
+      return canvasToBlob(canvas, 'image/png');
+    };
+    const updateRecordingUi = function () {
+      const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+      const remaining = Math.max(0, Math.round(Number(payload.maxVideoSeconds || 60)) - elapsed);
+      const time = app.querySelector('[data-time]');
+      if (time) time.textContent = formatTime(remaining);
+    };
+    const stopRecording = function () {
+      const button = app.querySelector('[data-stop]');
+      if (button) {
+        button.disabled = true;
+        button.textContent = t('stoppingRecording', 'Stopping...');
+      }
+      try {
+        if (recorder && recorder.state !== 'inactive') {
+          recorder.stop();
+        }
+      } catch (err) {}
+    };
+    const startRecording = async function () {
+      if (!window.isSecureContext || !navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function' || typeof window.MediaRecorder !== 'function') {
+        renderStart(t('unsupported', 'This browser does not support screen recording.'), true);
+        return;
+      }
+      const mimeType = supportedMimeType();
+      if (!mimeType) {
+        renderStart(t('unsupported', 'This browser does not support screen recording.'), true);
+        return;
+      }
+      chunks.length = 0;
+      try {
+        if (startOpenerPrivacy()) {
+          await delay(120);
+        }
+        stream = await navigator.mediaDevices.getDisplayMedia({
+          video: {
+            cursor: 'always',
+            frameRate: { ideal: 15, max: 30 }
+          },
+          audio: false,
+          monitorTypeSurfaces: 'include',
+          preferCurrentTab: false,
+          selfBrowserSurface: 'include',
+          surfaceSwitching: 'include',
+          systemAudio: 'exclude'
+        });
+        video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        video.srcObject = stream;
+        await video.play();
+        await waitForVideoFrame(video);
+        coverBlob = await frameToBlob(video);
+        recorder = new MediaRecorder(stream, {
+          mimeType: mimeType,
+          videoBitsPerSecond: Number(payload.videoBitsPerSecond || 2500000)
+        });
+        const stopped = new Promise(function (resolve, reject) {
+          recorder.ondataavailable = function (event) {
+            if (event.data && event.data.size > 0) chunks.push(event.data);
+          };
+          recorder.onerror = function (event) {
+            reject(event && event.error ? event.error : new Error(t('failed', 'Screen recording failed.')));
+          };
+          recorder.onstop = resolve;
+        });
+        recorder.start(1000);
+        startedAt = Date.now();
+        app.innerHTML = '<section class="card"><h1>' + html(t('title', 'Recording controller')) + '</h1><p class="help">' + html(t('intro', 'This separate window keeps recording even if the original page navigates.')) + '</p><div class="recording" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span>' + html(t('recordingActive', 'Recording')) + '</span><strong class="time" data-time></strong></div><div class="actions"><button type="button" class="primary" data-stop>' + html(t('stopRecording', 'Stop recording')) + '</button></div></section>';
+        app.querySelector('[data-stop]').addEventListener('click', stopRecording);
+        stream.getVideoTracks().forEach(function (track) {
+          track.addEventListener('ended', stopRecording, { once: true });
+        });
+        updateRecordingUi();
+        tickTimer = window.setInterval(updateRecordingUi, 250);
+        stopTimer = window.setTimeout(stopRecording, Math.max(1000, Number(payload.maxVideoSeconds || 60) * 1000));
+        await stopped;
+        await finishRecording();
+      } catch (err) {
+        stopOpenerPrivacy();
+        clearTimers();
+        stopTracks();
+        renderStart(err && err.message ? err.message : t('failed', 'Screen recording failed.'), true);
+      }
+    };
+    const finishRecording = async function () {
+      clearTimers();
+      app.innerHTML = '<section class="card"><h1>' + html(t('title', 'Recording controller')) + '</h1><p class="help">' + html(t('preparing', 'Preparing recording...')) + '</p></section>';
+      const finalCover = await frameToBlob(video).catch(function () {
+        return coverBlob;
+      });
+      stopTracks();
+      stopOpenerPrivacy();
+      videoBlob = new Blob(chunks, { type: recorder && recorder.mimeType || 'video/webm' });
+      coverBlob = finalCover;
+      if (!videoBlob.size || !coverBlob || !coverBlob.size) {
+        renderStart(t('failed', 'Screen recording failed.'), true);
+        return;
+      }
+      if (videoBlob.size > Number(payload.maxVideoBytes || 52428800)) {
+        renderStart(t('tooLarge', 'Screen recording is too large. Please record a shorter clip.'), true);
+        return;
+      }
+      renderReview();
+    };
+    const renderReview = function () {
+      cleanupUrls();
+      videoUrl = URL.createObjectURL(videoBlob);
+      coverUrl = URL.createObjectURL(coverBlob);
+      app.innerHTML = '<section class="card"><h1>' + html(t('reviewTitle', 'Review recording')) + '</h1><p class="help">' + html(t('reviewHelp', 'Describe the issue. The cover screenshot and recording will be sent together.')) + '</p><strong>' + html(t('videoPreview', 'Video preview')) + '</strong><video class="preview" controls preload="metadata" src="' + videoUrl + '"></video><strong>' + html(t('screenshotPreview', 'Screenshot preview')) + '</strong><img class="preview cover" src="' + coverUrl + '" alt=""><label class="label">' + html(t('messageLabel', 'Issue description')) + ' <span>' + html(t('required', 'Required')) + '</span></label><textarea data-message maxlength="' + Math.max(1, Number(payload.maxMessageLength || 2000)) + '" placeholder="' + html(t('placeholder', 'Describe the issue')) + '"></textarea><div data-alert></div><div class="actions"><button type="button" class="secondary" data-rerecord>' + html(t('start', 'Record again')) + '</button><button type="button" class="secondary" data-cancel>' + html(t('cancel', 'Cancel')) + '</button><button type="button" class="primary" data-submit>' + html(t('submit', 'Submit report')) + '</button></div></section>';
+      app.querySelector('[data-rerecord]').addEventListener('click', function () { renderStart(); });
+      app.querySelector('[data-cancel]').addEventListener('click', function () { window.close(); });
+      app.querySelector('[data-submit]').addEventListener('click', submitReport);
+      app.querySelector('[data-message]').focus();
+    };
+    const videoExtension = function () {
+      const type = videoBlob && videoBlob.type ? videoBlob.type.toLowerCase() : '';
+      if (type.indexOf('mp4') !== -1) return 'mp4';
+      if (type.indexOf('quicktime') !== -1) return 'mov';
+      return 'webm';
+    };
+    const submitReport = async function () {
+      const message = (app.querySelector('[data-message]').value || '').trim();
+      const alert = app.querySelector('[data-alert]');
+      const submit = app.querySelector('[data-submit]');
+      if (!message) {
+        alert.innerHTML = '<div class="alert">' + html(t('emptyMessage', 'Please enter an issue description.')) + '</div>';
+        return;
+      }
+      submit.disabled = true;
+      submit.textContent = t('sending', 'Sending...');
+      alert.innerHTML = '';
+      try {
+        const form = new FormData();
+        form.append('nonce', payload.nonce);
+        form.append('message', message);
+        form.append('page_url', payload.pageUrl || '');
+        form.append('page_title', payload.pageTitle || '');
+        form.append('viewport_width', String(payload.viewportWidth || 0));
+        form.append('viewport_height', String(payload.viewportHeight || 0));
+        form.append('screen_width', String(payload.screenWidth || 0));
+        form.append('screen_height', String(payload.screenHeight || 0));
+        form.append('device_pixel_ratio', String(payload.devicePixelRatio || 1));
+        form.append('client_context_json', JSON.stringify(payload.clientContext || {}));
+        form.append('screenshot', coverBlob, 'mxp-feedback-cover.png');
+        form.append('screen_recording', videoBlob, 'mxp-feedback.' + videoExtension());
+        const response = await fetch(payload.restUrl, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'X-WP-Nonce': payload.nonce },
+          body: form
+        });
+        const json = await response.json().catch(function () { return {}; });
+        if (!response.ok || json.success === false || json.code) {
+          throw new Error((json && json.message) || 'Submit failed.');
+        }
+        cleanupUrls();
+        app.innerHTML = '<section class="card"><h1>' + html(t('successTitle', 'Report sent')) + '</h1><p class="success">' + html(t('success', 'Sent. Trace ID: ')) + '<code>' + html(json.trace_id || '') + '</code></p><div class="actions"><button type="button" class="primary" data-done>' + html(t('done', 'Done')) + '</button></div></section>';
+        app.querySelector('[data-done]').addEventListener('click', function () { window.close(); });
+        app.querySelector('[data-done]').focus();
+      } catch (err) {
+        alert.innerHTML = '<div class="alert">' + html(t('submitFailed', 'Submit failed. Please try again later.')) + ' ' + html(err && err.message ? err.message : '') + '</div>';
+        submit.disabled = false;
+        submit.textContent = t('submit', 'Submit report');
+      }
+    };
+    renderStart();
+  }
+
   function setButtonLoading(loading) {
     if (!state.button) return;
     state.button.disabled = loading;
@@ -95,34 +614,319 @@
 
   async function capturePage() {
     const target = document.querySelector(config.captureTarget || 'body') || document.body;
-    const restore = preparePrivacyOverlays();
-    await nextFrame();
+    let blob = null;
+    if (canUseScreenCapture()) {
+      blob = await captureScreenIfAvailable();
+    }
+    if (!blob || !/^image\//.test(blob.type || '')) {
+      showStatus(label('capturing', 'Capturing current screen...'));
+      const restore = preparePrivacyOverlays();
+      await nextFrame();
+      try {
+        const metrics = viewportCaptureMetrics(target);
+        const width = metrics.width;
+        const height = metrics.height;
+        const snapdom = await loadSnapdom();
+        if (snapdom) {
+          try {
+            blob = config.captureViewportOnly ? await captureViewportWithSnapdom(snapdom, target, metrics) : await captureElementWithSnapdom(snapdom, target, metrics);
+          } catch (err) {
+            blob = null;
+          }
+        }
+        if (!blob || !/^image\//.test(blob.type || '')) {
+          blob = await fallbackDomCapture(target, width, height);
+        }
+      } finally {
+        restore();
+      }
+    }
+    if (blob.size > Number(config.maxImageBytes || 3145728)) {
+      blob = await shrinkBlob(blob);
+    }
+    if (blob.size > Number(config.maxImageBytes || 3145728)) {
+      throw new Error('Screenshot exceeds the size limit.');
+    }
+    return blob;
+  }
+
+  function canUseScreenCapture() {
+    return !!(window.isSecureContext && navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function');
+  }
+
+  function canRecordScreen() {
+    return canUseScreenCapture() && typeof window.MediaRecorder === 'function';
+  }
+
+  async function captureScreenIfAvailable() {
+    if (!canUseScreenCapture()) {
+      return null;
+    }
+    let stream = null;
+    const restoreChrome = hideFeedbackChrome();
+    const restorePrivacy = preparePrivacyOverlays();
     try {
-      const metrics = viewportCaptureMetrics(target);
-      const width = metrics.width;
-      const height = metrics.height;
-      let blob = null;
-      const snapdom = await loadSnapdom();
-      if (snapdom) {
+      await nextFrame();
+      stream = await navigator.mediaDevices.getDisplayMedia({
+        video: {
+          cursor: 'always',
+          frameRate: { ideal: 15, max: 30 }
+        },
+        audio: false,
+        monitorTypeSurfaces: 'include',
+        preferCurrentTab: false,
+        selfBrowserSurface: 'include',
+        surfaceSwitching: 'include',
+        systemAudio: 'exclude'
+      });
+      const video = document.createElement('video');
+      video.muted = true;
+      video.playsInline = true;
+      video.srcObject = stream;
+      await video.play();
+      await waitForVideoFrame(video);
+      await nextFrame();
+      return await videoFrameToBlob(video);
+    } catch (err) {
+      return null;
+    } finally {
+      restorePrivacy();
+      restoreChrome();
+      if (stream) {
+        stream.getTracks().forEach(function (track) { track.stop(); });
+      }
+    }
+  }
+
+  async function recordScreenClip() {
+    if (!canRecordScreen()) {
+      throw new Error(label('recordingUnsupported', 'This browser does not support screen recording.'));
+    }
+    const mimeType = supportedRecordingMimeType();
+    if (!mimeType) {
+      throw new Error(label('recordingUnsupported', 'This browser does not support screen recording.'));
+    }
+    let stream = null;
+    let recorder = null;
+    let video = null;
+    let coverBlob = null;
+    let stopTimer = null;
+    let controller = null;
+    const chunks = [];
+    const restoreChrome = hideFeedbackChrome();
+    const restorePrivacy = preparePrivacyOverlays();
+    try {
+      await nextFrame();
+      stream = await navigator.mediaDevices.getDisplayMedia({
+        video: {
+          cursor: 'always',
+          frameRate: { ideal: 15, max: 30 }
+        },
+        audio: false,
+        monitorTypeSurfaces: 'include',
+        preferCurrentTab: false,
+        selfBrowserSurface: 'include',
+        surfaceSwitching: 'include',
+        systemAudio: 'exclude'
+      });
+      video = document.createElement('video');
+      video.muted = true;
+      video.playsInline = true;
+      video.srcObject = stream;
+      await video.play();
+      await waitForVideoFrame(video);
+      coverBlob = await videoFrameToBlob(video);
+      recorder = new MediaRecorder(stream, {
+        mimeType: mimeType,
+        videoBitsPerSecond: Number(config.videoBitsPerSecond || 2500000)
+      });
+      const stopped = new Promise(function (resolve, reject) {
+        recorder.ondataavailable = function (event) {
+          if (event.data && event.data.size > 0) {
+            chunks.push(event.data);
+          }
+        };
+        recorder.onerror = function (event) {
+          reject(event && event.error ? event.error : new Error(label('recordingFailed', 'Screen recording failed.')));
+        };
+        recorder.onstop = resolve;
+      });
+      const stopRecorder = function () {
         try {
-          blob = config.captureViewportOnly ? await captureViewportWithSnapdom(snapdom, target, metrics) : await captureElementWithSnapdom(snapdom, target, metrics);
-        } catch (err) {
-          blob = null;
+          if (recorder && recorder.state !== 'inactive') {
+            recorder.stop();
+          }
+        } catch (err) {}
+      };
+      stream.getVideoTracks().forEach(function (track) {
+        track.addEventListener('ended', stopRecorder, { once: true });
+      });
+      const maxMilliseconds = Math.max(1000, Number(config.maxVideoSeconds || 60) * 1000);
+      recorder.start(1000);
+      controller = showRecordingController(maxMilliseconds / 1000, stopRecorder);
+      stopTimer = window.setTimeout(stopRecorder, maxMilliseconds);
+      await stopped;
+      if (stopTimer) {
+        window.clearTimeout(stopTimer);
+      }
+      const screenshotBlob = await videoFrameToBlob(video).catch(function () {
+        return coverBlob;
+      });
+      const videoBlob = new Blob(chunks, { type: recorder.mimeType || mimeType || 'video/webm' });
+      if (!videoBlob.size) {
+        throw new Error(label('recordingFailed', 'Screen recording failed.'));
+      }
+      if (videoBlob.size > Number(config.maxVideoBytes || 52428800)) {
+        throw new Error(label('videoTooLarge', 'Screen recording is too large. Please record a shorter clip.'));
+      }
+      if (!screenshotBlob || !screenshotBlob.size) {
+        throw new Error(label('capture_failed', 'Screen capture failed.'));
+      }
+      return {
+        screenshotBlob: screenshotBlob,
+        videoBlob: videoBlob
+      };
+    } finally {
+      if (stopTimer) {
+        window.clearTimeout(stopTimer);
+      }
+      if (controller) {
+        controller.close();
+      }
+      if (recorder && recorder.state !== 'inactive') {
+        try {
+          recorder.stop();
+        } catch (err) {}
+      }
+      if (stream) {
+        stream.getTracks().forEach(function (track) { track.stop(); });
+      }
+      restorePrivacy();
+      restoreChrome();
+      hideStatus();
+    }
+  }
+
+  function showRecordingController(maxSeconds, stopRecorder) {
+    const startedAt = Date.now();
+    const duration = Math.max(1, Math.round(Number(maxSeconds) || 60));
+    const control = document.createElement('div');
+    control.className = 'mxp-feedback-recording-control';
+    control.setAttribute('role', 'status');
+    control.setAttribute('aria-live', 'polite');
+    control.innerHTML = '' +
+      '<span class="mxp-feedback-recording-dot" aria-hidden="true"></span>' +
+      '<span class="mxp-feedback-recording-text">' + escapeHtml(label('recordingActive', 'Recording')) + '</span>' +
+      '<strong class="mxp-feedback-recording-time"></strong>' +
+      '<button type="button">' + escapeHtml(label('stopRecording', 'Stop recording')) + '</button>';
+    document.body.appendChild(control);
+    const time = control.querySelector('.mxp-feedback-recording-time');
+    const button = control.querySelector('button');
+    const update = function () {
+      const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+      const remaining = Math.max(0, duration - elapsed);
+      time.textContent = formatRecordingTime(remaining);
+      control.setAttribute('aria-label', label('recordingRemaining', 'Recording. Time remaining:') + ' ' + formatRecordingTime(remaining));
+    };
+    const timer = window.setInterval(update, 250);
+    update();
+    button.addEventListener('click', function () {
+      button.disabled = true;
+      button.textContent = label('stoppingRecording', 'Stopping...');
+      stopRecorder();
+    });
+    return {
+      close: function () {
+        window.clearInterval(timer);
+        if (control.parentNode) {
+          control.parentNode.removeChild(control);
         }
       }
-      if (!blob || !/^image\//.test(blob.type || '')) {
-        blob = await fallbackDomCapture(target, width, height);
-      }
-      if (blob.size > Number(config.maxImageBytes || 3145728)) {
-        blob = await shrinkBlob(blob);
-      }
-      if (blob.size > Number(config.maxImageBytes || 3145728)) {
-        throw new Error('Screenshot exceeds the size limit.');
-      }
-      return blob;
-    } finally {
-      restore();
+    };
+  }
+
+  function formatRecordingTime(seconds) {
+    seconds = Math.max(0, Math.floor(Number(seconds) || 0));
+    const minutes = Math.floor(seconds / 60);
+    const remainder = seconds % 60;
+    return String(minutes) + ':' + (remainder < 10 ? '0' : '') + String(remainder);
+  }
+
+  function supportedRecordingMimeType() {
+    const candidates = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+    if (!window.MediaRecorder || typeof window.MediaRecorder.isTypeSupported !== 'function') {
+      return 'video/webm';
     }
+    for (let i = 0; i < candidates.length; i++) {
+      if (window.MediaRecorder.isTypeSupported(candidates[i])) {
+        return candidates[i];
+      }
+    }
+    return '';
+  }
+
+  function videoFileExtension(blob) {
+    const type = blob && blob.type ? blob.type.toLowerCase() : '';
+    if (type.indexOf('mp4') !== -1) {
+      return 'mp4';
+    }
+    if (type.indexOf('quicktime') !== -1) {
+      return 'mov';
+    }
+    return 'webm';
+  }
+
+  function waitForVideoFrame(video) {
+    return new Promise(function (resolve, reject) {
+      const finish = function () {
+        if (video.videoWidth > 0 && video.videoHeight > 0) {
+          resolve();
+        } else {
+          reject(new Error('Screen capture did not provide a video frame.'));
+        }
+      };
+      const timer = window.setTimeout(finish, 1200);
+      if (typeof video.requestVideoFrameCallback === 'function') {
+        video.requestVideoFrameCallback(function () {
+          window.clearTimeout(timer);
+          finish();
+        });
+        return;
+      }
+      video.addEventListener('loadeddata', function () {
+        window.clearTimeout(timer);
+        finish();
+      }, { once: true });
+    });
+  }
+
+  async function videoFrameToBlob(video) {
+    const sourceWidth = Math.max(1, video.videoWidth || window.innerWidth || 1);
+    const sourceHeight = Math.max(1, video.videoHeight || window.innerHeight || 1);
+    const ratio = Math.min(1, Number(config.maxCanvasWidth || 3840) / sourceWidth, Number(config.maxCanvasHeight || 8192) / sourceHeight);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(sourceWidth * ratio));
+    canvas.height = Math.max(1, Math.round(sourceHeight * ratio));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    return canvasToBlob(canvas, 'image/png');
+  }
+
+  function hideFeedbackChrome() {
+    const changed = [];
+    ['.mxp-feedback-button', '.mxp-feedback-status', '.mxp-feedback-modal'].forEach(function (selector) {
+      safeQueryAll(selector).forEach(function (el) {
+        changed.push([el, el.style.visibility]);
+        el.style.visibility = 'hidden';
+      });
+    });
+    return function restore() {
+      changed.forEach(function (item) {
+        item[0].style.visibility = item[1];
+      });
+    };
   }
 
   function viewportCaptureMetrics(target) {
@@ -204,6 +1008,7 @@
     clone.style.width = metrics.scrollWidth + 'px';
     clone.style.minHeight = metrics.scrollHeight + 'px';
     clone.style.backgroundColor = clone.style.backgroundColor || '#fff';
+    normalizeCaptureAssetUrls(clone, target);
     content.appendChild(clone);
     viewport.appendChild(content);
     originalNodes.forEach(function (original, index) {
@@ -234,6 +1039,7 @@
       const overlayClip = document.createElement('div');
       const overlay = original.cloneNode(true);
       removeCaptureIgnoredDescendants(overlay);
+      normalizeCaptureAssetUrls(overlay, original);
       redactMaskedDescendants(overlay);
       overlayClip.style.setProperty('position', 'absolute', 'important');
       overlayClip.style.setProperty('left', Math.round(visibleLeft) + 'px', 'important');
@@ -303,6 +1109,123 @@
       } catch (err) {}
       safeQueryAllIn(root, selector).forEach(redactMaskedElement);
     });
+  }
+
+  function normalizeCaptureAssetUrls(cloneRoot, sourceRoot) {
+    if (!cloneRoot || cloneRoot.nodeType !== 1) {
+      return;
+    }
+    const cloneNodes = [cloneRoot].concat(Array.prototype.slice.call(cloneRoot.querySelectorAll('*')));
+    const sourceNodes = sourceRoot && sourceRoot.nodeType === 1 ? [sourceRoot].concat(Array.prototype.slice.call(sourceRoot.querySelectorAll('*'))) : [];
+    cloneNodes.forEach(function (el, index) {
+      normalizeUrlAttribute(el, 'src');
+      normalizeUrlAttribute(el, 'poster');
+      normalizeUrlAttribute(el, 'href');
+      normalizeUrlAttribute(el, 'xlink:href');
+      normalizeSrcsetAttribute(el, 'srcset');
+      normalizeStyleUrls(el);
+      const source = sourceNodes[index];
+      if (source && source.nodeType === 1) {
+        normalizeComputedImageUrls(el, source);
+      }
+    });
+  }
+
+  function normalizeComputedImageUrls(cloneEl, sourceEl) {
+    let computed = null;
+    try {
+      computed = window.getComputedStyle(sourceEl);
+    } catch (err) {
+      return;
+    }
+    ['backgroundImage', 'maskImage', 'webkitMaskImage'].forEach(function (property) {
+      const value = computed && computed[property] ? computed[property] : '';
+      const normalized = normalizeCssUrlValue(value);
+      if (normalized !== value) {
+        cloneEl.style[property] = normalized;
+      }
+    });
+  }
+
+  function normalizeUrlAttribute(el, attr) {
+    if (!el || !el.hasAttribute || !el.hasAttribute(attr)) {
+      return;
+    }
+    const value = el.getAttribute(attr);
+    const normalized = normalizeCaptureUrl(value);
+    if (normalized && normalized !== value) {
+      el.setAttribute(attr, normalized);
+    }
+  }
+
+  function normalizeSrcsetAttribute(el, attr) {
+    if (!el || !el.hasAttribute || !el.hasAttribute(attr)) {
+      return;
+    }
+    const value = el.getAttribute(attr) || '';
+    const normalized = value.split(',').map(function (part) {
+      const trimmed = part.trim();
+      if (!trimmed) return '';
+      const pieces = trimmed.split(/\s+/);
+      const url = normalizeCaptureUrl(pieces[0]);
+      if (url) {
+        pieces[0] = url;
+      }
+      return pieces.join(' ');
+    }).filter(Boolean).join(', ');
+    if (normalized && normalized !== value) {
+      el.setAttribute(attr, normalized);
+    }
+  }
+
+  function normalizeStyleUrls(el) {
+    if (!el || !el.getAttribute || !el.setAttribute) {
+      return;
+    }
+    const style = el.getAttribute('style') || '';
+    const normalized = normalizeCssUrlValue(style);
+    if (normalized !== style) {
+      el.setAttribute('style', normalized);
+    }
+  }
+
+  function normalizeCssUrlValue(value) {
+    if (!value || value.indexOf('url(') === -1) {
+      return value;
+    }
+    return value.replace(/url\((['"]?)([^"')]+)\1\)/g, function (match, quote, rawUrl) {
+      const normalized = normalizeCaptureUrl(rawUrl);
+      return normalized ? 'url(' + (quote || '"') + normalized + (quote || '"') + ')' : match;
+    });
+  }
+
+  function normalizeCaptureUrl(value) {
+    if (!value || /^(data:|blob:|#)/i.test(value)) {
+      return '';
+    }
+    try {
+      const current = new URL(window.location.href);
+      const url = new URL(value, current.href);
+      if (!/^https?:$/i.test(url.protocol) || !/^https?:$/i.test(current.protocol)) {
+        return '';
+      }
+      if (url.origin === current.origin) {
+        return url.href;
+      }
+      if (stripWww(url.hostname) !== stripWww(current.hostname)) {
+        return '';
+      }
+      url.protocol = current.protocol;
+      url.hostname = current.hostname;
+      url.port = current.port;
+      return url.href;
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function stripWww(hostname) {
+    return String(hostname || '').toLowerCase().replace(/^www\./, '');
   }
 
   function redactMaskedElement(el) {
@@ -671,6 +1594,7 @@
         },
         onClose: function () {
           if (!saved) {
+            state.videoBlob = null;
             unlockFeedbackUi();
             restoreFocus();
           }
@@ -724,8 +1648,12 @@
       const maxWidth = Math.max(280, Math.min(viewportWidth - 48, img.width));
       const maxHeight = Math.max(180, Math.min(viewportHeight - 320, img.height));
       const scale = Math.min(1, maxWidth / img.width, maxHeight / img.height);
-      canvas.width = Math.max(1, Math.round(img.width * scale));
-      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const displayWidth = Math.max(1, Math.round(img.width * scale));
+      const displayHeight = Math.max(1, Math.round(img.height * scale));
+      canvas.width = Math.max(1, img.width);
+      canvas.height = Math.max(1, img.height);
+      canvas.style.width = displayWidth + 'px';
+      canvas.style.height = displayHeight + 'px';
     };
     const operations = [];
     const history = [];
@@ -890,7 +1818,7 @@
       event.preventDefault();
       handleReplacementBlob(pasted);
     });
-    modal.querySelector('[data-action=\"cancel\"]').addEventListener('click', function () { modal.parentNode.removeChild(modal); unlockFeedbackUi(); restoreFocus(); });
+    modal.querySelector('[data-action=\"cancel\"]').addEventListener('click', function () { state.videoBlob = null; modal.parentNode.removeChild(modal); unlockFeedbackUi(); restoreFocus(); });
     modal.querySelector('[data-action=\"save\"]').addEventListener('click', async function () {
       selectedTextIndex = -1;
       render();
@@ -1096,6 +2024,8 @@
 
   async function openSubmitForm(blob) {
     const dataUrl = await blobToDataUrl(blob);
+    const videoBlob = state.videoBlob;
+    const videoUrl = videoBlob ? URL.createObjectURL(videoBlob) : '';
     const modal = document.createElement('div');
     modal.className = 'mxp-feedback-modal mxp-feedback-ignore';
     modal.setAttribute('role', 'dialog');
@@ -1106,6 +2036,7 @@
       '<h2>' + escapeHtml(label('reportTitle', 'Report website issue')) + '</h2>' +
       '<p class="mxp-feedback-help">' + escapeHtml(label('reportHelp', 'Briefly describe the issue. The annotated screenshot is sent with your report.')) + '</p>' +
       '<img class="mxp-feedback-preview" alt="' + escapeHtml(label('screenshotPreview', 'Annotated screenshot preview')) + '" />' +
+      (videoUrl ? '<p class="mxp-feedback-video-note">' + escapeHtml(label('recordingAttached', 'Screen recording attached.')) + '</p><video class="mxp-feedback-video-preview" controls preload="metadata"></video>' : '') +
       '<label class="mxp-feedback-label">' + escapeHtml(label('messageLabel', 'Issue description')) + ' <span>' + escapeHtml(label('required', 'Required')) + '</span></label>' +
       '<textarea class="mxp-feedback-message" maxlength="' + Number(config.maxMessageLength || 2000) + '" rows="5" placeholder="' + escapeHtml(label('placeholder', 'Example: the checkout button is covered by the bottom toolbar on mobile')) + '"></textarea>' +
       '<div class="mxp-feedback-alert" role="alert" hidden></div>' +
@@ -1117,11 +2048,32 @@
       '</div>';
     document.body.appendChild(modal);
     modal.querySelector('.mxp-feedback-preview').src = dataUrl;
+    if (videoUrl) {
+      modal.querySelector('.mxp-feedback-video-preview').src = videoUrl;
+    }
+    const cleanupPreview = function () {
+      if (videoUrl) {
+        URL.revokeObjectURL(videoUrl);
+      }
+    };
+    modal.addEventListener('mxp-feedback:closing', cleanupPreview, { once: true });
     const message = modal.querySelector('.mxp-feedback-message');
-    const close = function () { if (modal.parentNode) modal.parentNode.removeChild(modal); unlockFeedbackUi(); restoreFocus(); };
+    const close = function () {
+      modal.dispatchEvent(new Event('mxp-feedback:closing'));
+      state.videoBlob = null;
+      if (modal.parentNode) modal.parentNode.removeChild(modal);
+      unlockFeedbackUi();
+      restoreFocus();
+    };
     modal.querySelector('.mxp-feedback-close').addEventListener('click', close);
     modal.querySelector('[data-action="cancel"]').addEventListener('click', close);
-    modal.querySelector('[data-action="retake"]').addEventListener('click', function () { if (modal.parentNode) modal.parentNode.removeChild(modal); unlockFeedbackUi(); startReport(); });
+    modal.querySelector('[data-action="retake"]').addEventListener('click', function () {
+      modal.dispatchEvent(new Event('mxp-feedback:closing'));
+      state.videoBlob = null;
+      if (modal.parentNode) modal.parentNode.removeChild(modal);
+      unlockFeedbackUi();
+      startReport();
+    });
     modal.querySelector('[data-action="submit"]').addEventListener('click', function () { submitReport(modal, blob); });
     modal.addEventListener('keydown', trapKeys);
     message.focus();
@@ -1132,6 +2084,8 @@
     if (event.key === 'Escape') {
       event.preventDefault();
       if (confirm(label('confirmCancel', 'Cancel this report?'))) {
+        modal.dispatchEvent(new Event('mxp-feedback:closing'));
+        state.videoBlob = null;
         modal.parentNode.removeChild(modal);
         unlockFeedbackUi();
         restoreFocus();
@@ -1177,6 +2131,9 @@
       form.append('device_pixel_ratio', String(window.devicePixelRatio || 1));
       form.append('client_context_json', JSON.stringify(clientContext()));
       form.append('screenshot', blob, 'mxp-feedback.png');
+      if (state.videoBlob) {
+        form.append('screen_recording', state.videoBlob, 'mxp-feedback.' + videoFileExtension(state.videoBlob));
+      }
       const response = await fetch(config.restUrl, {
         method: 'POST',
         credentials: 'same-origin',
@@ -1187,6 +2144,8 @@
       if (!response.ok || json.success === false || json.code) {
         throw new Error((json && json.message) || 'Submit failed.');
       }
+      modal.dispatchEvent(new Event('mxp-feedback:closing'));
+      state.videoBlob = null;
       modal.querySelector('.mxp-feedback-dialog').innerHTML = '<h2>' + escapeHtml(label('successTitle', 'Report sent')) + '</h2><p class="mxp-feedback-success">' + escapeHtml(label('success', 'Sent. Trace ID: ')) + '<code>' + escapeHtml(json.trace_id || '') + '</code></p><div class="mxp-feedback-actions"><button type="button" class="mxp-feedback-primary" data-action="done">' + escapeHtml(label('done', 'Done')) + '</button></div>';
       modal.querySelector('[data-action="done"]').addEventListener('click', function () { modal.parentNode.removeChild(modal); unlockFeedbackUi(); restoreFocus(); });
       modal.querySelector('[data-action="done"]').focus();
@@ -1290,6 +2249,15 @@
     overlay.textContent = message;
     document.body.appendChild(overlay);
     state.overlay = overlay;
+  }
+
+  function showTemporaryStatus(message) {
+    showStatus(message);
+    window.setTimeout(function () {
+      if (state.overlay && state.overlay.textContent === message) {
+        hideStatus();
+      }
+    }, 5000);
   }
 
   function hideStatus() {
