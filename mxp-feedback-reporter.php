@@ -6,8 +6,8 @@
  * Requires at least: 5.6
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.8
- * Version: 3.6.8
+ * Stable tag: 3.6.9
+ * Version: 3.6.9
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -150,6 +150,57 @@ if (!defined('MDT_FEEDBACK_REPORTER_MAX_LOG_FILES')) {
 
 if (!defined('MDT_FEEDBACK_REPORTER_LOG_DIR')) {
 	define('MDT_FEEDBACK_REPORTER_LOG_DIR', '');
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_TRUST_PROXY_HEADERS')) {
+	define('MDT_FEEDBACK_REPORTER_TRUST_PROXY_HEADERS', true);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_TRUSTED_PROXY_CIDRS')) {
+	define('MDT_FEEDBACK_REPORTER_TRUSTED_PROXY_CIDRS', array(
+		'173.245.48.0/20',
+		'103.21.244.0/22',
+		'103.22.200.0/22',
+		'103.31.4.0/22',
+		'141.101.64.0/18',
+		'108.162.192.0/18',
+		'190.93.240.0/20',
+		'188.114.96.0/20',
+		'197.234.240.0/22',
+		'198.41.128.0/17',
+		'162.158.0.0/15',
+		'104.16.0.0/13',
+		'104.24.0.0/14',
+		'172.64.0.0/13',
+		'131.0.72.0/22',
+		'2400:cb00::/32',
+		'2606:4700::/32',
+		'2803:f800::/32',
+		'2405:b500::/32',
+		'2405:8100::/32',
+		'2a06:98c0::/29',
+		'2c0f:f248::/32',
+	));
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_ADDITIONAL_TRUSTED_PROXY_CIDRS')) {
+	define('MDT_FEEDBACK_REPORTER_ADDITIONAL_TRUSTED_PROXY_CIDRS', array());
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_CLOUDFLARE_IPS_AUTO_UPDATE')) {
+	define('MDT_FEEDBACK_REPORTER_CLOUDFLARE_IPS_AUTO_UPDATE', true);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_CLOUDFLARE_IPS_CACHE_TTL')) {
+	define('MDT_FEEDBACK_REPORTER_CLOUDFLARE_IPS_CACHE_TTL', 7 * DAY_IN_SECONDS);
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_CLOUDFLARE_IPS_V4_URL')) {
+	define('MDT_FEEDBACK_REPORTER_CLOUDFLARE_IPS_V4_URL', 'https://www.cloudflare.com/ips-v4');
+}
+
+if (!defined('MDT_FEEDBACK_REPORTER_CLOUDFLARE_IPS_V6_URL')) {
+	define('MDT_FEEDBACK_REPORTER_CLOUDFLARE_IPS_V6_URL', 'https://www.cloudflare.com/ips-v6');
 }
 
 if (!defined('MDT_FEEDBACK_REPORTER_CLEANUP_CRON')) {

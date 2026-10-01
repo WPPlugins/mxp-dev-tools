@@ -192,10 +192,45 @@ body.mxp-feedback-ui-active {
   font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+.mxp-feedback-modal,
+.mxp-feedback-modal *,
+.mxp-feedback-modal *::before,
+.mxp-feedback-modal *::after {
+  box-sizing: border-box;
+}
+
+.mxp-feedback-modal {
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #111827;
+}
+
+.mxp-feedback-dialog h2::before,
+.mxp-feedback-dialog h2::after {
+  content: none !important;
+}
+
+.mxp-feedback-dialog button,
+.mxp-feedback-dialog input,
+.mxp-feedback-dialog textarea,
+.mxp-feedback-dialog select,
+.mxp-feedback-recording-control button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+  box-shadow: none;
+  opacity: 1;
+  transform: none;
+  text-transform: none;
+  text-decoration: none;
+  letter-spacing: normal;
+  text-shadow: none;
+}
+
 .mxp-feedback-dialog h2 {
   margin: 0 40px 8px 0;
   font-size: 22px;
   line-height: 1.25;
+  color: #111827;
 }
 
 .mxp-feedback-help {
@@ -209,12 +244,12 @@ body.mxp-feedback-ui-active {
   top: 12px;
   width: 34px;
   height: 34px;
-  border: 0;
+  padding: 0 !important;
+  border: 0 !important;
   border-radius: 50%;
-  background: #f3f4f6;
-  color: #111827;
-  font-size: 24px;
-  line-height: 1;
+  background: #f3f4f6 !important;
+  color: #111827 !important;
+  font: 700 24px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   cursor: pointer;
 }
 
@@ -245,10 +280,12 @@ body.mxp-feedback-ui-active {
   width: 100%;
   box-sizing: border-box;
   min-height: 116px;
-  padding: 12px;
-  border: 1px solid #d1d5db;
+  padding: 12px !important;
+  border: 1px solid #d1d5db !important;
   border-radius: 12px;
-  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #fff !important;
+  color: #111827 !important;
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   resize: vertical;
 }
 
@@ -304,18 +341,21 @@ body.mxp-feedback-ui-active {
 
 .mxp-feedback-mode-card {
   min-height: 116px;
-  padding: 16px;
-  border: 1px solid #d1d5db;
+  padding: 16px !important;
+  border: 1px solid #d1d5db !important;
   border-radius: 14px;
-  background: #f8fafc;
-  color: #111827;
+  background: #f8fafc !important;
+  color: #111827 !important;
+  font: inherit !important;
   text-align: left;
   cursor: pointer;
 }
 
 .mxp-feedback-mode-card:hover,
 .mxp-feedback-mode-card:focus {
-  border-color: #0f766e;
+  border-color: #0f766e !important;
+  background: #ecfdf5 !important;
+  color: #111827 !important;
   outline: 3px solid rgba(13, 148, 136, .18);
 }
 
@@ -412,12 +452,12 @@ body.mxp-feedback-ui-active {
 .mxp-feedback-toolbar button {
   flex: 0 0 auto;
   min-height: 34px;
-  padding: 7px 10px;
-  border: 1px solid #d1d5db;
+  padding: 7px 10px !important;
+  border: 1px solid #d1d5db !important;
   border-radius: 9px;
-  background: #fff;
-  color: #374151;
-  font-weight: 700;
+  background: #fff !important;
+  color: #374151 !important;
+  font: 700 14px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   cursor: pointer;
 }
 
@@ -456,9 +496,9 @@ body.mxp-feedback-ui-active {
 .mxp-feedback-toolbar button.is-active,
 .mxp-feedback-toolbar button:focus,
 .mxp-feedback-toolbar button:hover {
-  border-color: #0f766e;
-  background: #ecfdf5;
-  color: #0f766e;
+  border-color: #0f766e !important;
+  background: #ecfdf5 !important;
+  color: #0f766e !important;
 }
 
 .mxp-feedback-canvas-wrap {
@@ -481,26 +521,26 @@ body.mxp-feedback-ui-active {
 }
 
 .mxp-feedback-primary {
-  border: 1px solid #0f766e;
-  background: #0f766e;
-  color: #fff;
+  border: 1px solid #0f766e !important;
+  background: #0f766e !important;
+  color: #fff !important;
 }
 
 .mxp-feedback-primary:hover,
 .mxp-feedback-primary:focus {
-  background: #0d9488;
+  background: #0d9488 !important;
   outline: 3px solid rgba(13, 148, 136, .2);
 }
 
 .mxp-feedback-secondary {
-  border: 1px solid #d1d5db;
-  background: #fff;
-  color: #374151;
+  border: 1px solid #d1d5db !important;
+  background: #fff !important;
+  color: #374151 !important;
 }
 
 .mxp-feedback-secondary:hover,
 .mxp-feedback-secondary:focus {
-  background: #f9fafb;
+  background: #f9fafb !important;
   outline: 3px solid rgba(107, 114, 128, .18);
 }
 
