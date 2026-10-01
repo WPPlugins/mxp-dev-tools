@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 class MDTFeedbackReporter {
-	const VERSION = '3.6.7';
+	const VERSION = '3.6.8';
 	const REST_NAMESPACE = 'mxp-dev-tools/v1';
 	const REST_ROUTE = '/feedback-report';
 	const CRON_HOOK = 'mxp_feedback_reporter_cleanup_cron';
@@ -325,7 +325,7 @@ class MDTFeedbackReporter {
 		$format = $this->webhook_format($webhook_url);
 		$message = 'Webhook URL 已設定，當前通知類型：' . $this->webhook_format_label($format) . '。Host：' . (string) wp_parse_url($webhook_url, PHP_URL_HOST) . '。';
 		if ($format === 'slack') {
-			$message .= ' Slack incoming webhook 使用 JSON + Block Kit；截圖與錄影檔案仍保存在本機 log，不會直接上傳到 Slack。';
+			$message .= ' Slack incoming webhook 使用 JSON + Block Kit；截圖與錄影檔案仍保存在本機 log，通知內以文字連結與後台 Log 入口呈現，不直接上傳或嵌入預覽圖。';
 		}
 		echo '<div class="notice notice-info inline"><p>' . esc_html($message) . '</p></div>';
 	}
@@ -1694,7 +1694,6 @@ class MDTFeedbackReporter {
 	private function slack_payload($message, $trace_id, $log) {
 		$page_url = $this->message_url(isset($log['page_url']) ? $log['page_url'] : '');
 		$log_url = $this->log_admin_url($log);
-		$screenshot_url = !empty($log['files']['screenshot']) ? $this->public_report_file_url($log['files']['screenshot'], array('png', 'jpg', 'jpeg', 'webp')) : '';
 		$video_url = !empty($log['files']['video']) ? $this->public_report_file_url($log['files']['video'], array('webm', 'mp4', 'mov')) : '';
 		$blocks = array(
 			array(
@@ -1721,13 +1720,6 @@ class MDTFeedbackReporter {
 				);
 			}
 		}
-		if ($screenshot_url !== '') {
-			$blocks[] = array(
-				'type' => 'image',
-				'image_url' => $screenshot_url,
-				'alt_text' => $this->slack_text('Feedback Reporter screenshot ' . $trace_id, 200),
-			);
-		}
 		$actions = array();
 		if ($page_url !== '') {
 			$actions[] = $this->slack_button('開啟回報頁面', $page_url, 'mxp_feedback_open_page');
@@ -1748,7 +1740,7 @@ class MDTFeedbackReporter {
 			'type' => 'context',
 			'elements' => array(array(
 				'type' => 'mrkdwn',
-				'text' => $this->slack_mrkdwn('MXP Feedback Reporter ' . self::VERSION . ' · 檔案保存在 WordPress 本機 log；Slack incoming webhook 不直接上傳檔案。', 300),
+				'text' => $this->slack_mrkdwn('MXP Feedback Reporter ' . self::VERSION . ' · 檔案保存在 WordPress 本機 log；Slack incoming webhook 以文字連結提供檔案入口，不使用 image block。', 300),
 			)),
 		);
 		return array(

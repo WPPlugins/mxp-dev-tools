@@ -6,8 +6,8 @@
  * Requires at least: 5.6
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.7
- * Version: 3.6.7
+ * Stable tag: 3.6.8
+ * Version: 3.6.8
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -40,7 +40,7 @@ class MxpDevTools {
 	use SearchReplace;
 	use Utility;
 	use PluginReplace;
-	static $VERSION = '3.6.7';
+	static $VERSION = '3.6.8';
 	private $themeforest_api_base_url = 'https://api.envato.com/v3';
 	protected static $instance = null;
 	public $plugin_slug = 'mxp_wp_dev_tools';
