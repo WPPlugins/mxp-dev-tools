@@ -5,7 +5,7 @@ Tags: development, snippets, database, migration, security
 Requires at least: 5.6
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.6.9
+Stable tag: 3.6.10
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -204,6 +204,9 @@ Yes. Database search/replace, optimization, cleanup, reset, bulk author changes,
 
 == Upgrade Notice ==
 
+= 3.6.10 =
+Feedback Reporter 修正 Painterro 內含 Lodash 覆蓋 WordPress Underscore 的問題，避免後台媒體庫與特色圖片選取流程出現 `_.contains is not a function`。
+
 = 3.6.9 =
 Feedback Reporter 強化真實用戶 IP 紀錄：可信 Cloudflare 代理範圍會自官方清單快取更新，匿名回報也會保存解析後 IP；同版修正回報介面樣式隔離與 Feedback Logs 長字串欄位溢出。
 
@@ -236,6 +239,10 @@ Feedback Reporter 啟用後預設可保存本機回報；log 頁面會提示 web
 
 
 == Changelog ==
+
+= 3.6.10 =
+
+* Feedback Reporter 載入 Painterro 後會還原既有 `window._`，避免 Painterro 內含的 Lodash 4 覆蓋 WordPress admin 依賴的 Underscore，造成媒體庫 `_.contains is not a function` 並讓特色圖片無法選取。
 
 = 3.6.9 =
 

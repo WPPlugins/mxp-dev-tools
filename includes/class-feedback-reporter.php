@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 class MDTFeedbackReporter {
-	const VERSION = '3.6.9';
+	const VERSION = '3.6.10';
 	const REST_NAMESPACE = 'mxp-dev-tools/v1';
 	const REST_ROUTE = '/feedback-report';
 	const CRON_HOOK = 'mxp_feedback_reporter_cleanup_cron';
@@ -512,6 +512,11 @@ class MDTFeedbackReporter {
 		wp_register_script($this->plugin_slug . '-snapdom', $base_url . 'includes/assets/js/feedback-reporter/vendor/snapdom.js', array(), '3.2.0', true);
 		wp_register_script($this->plugin_slug . '-painterro', $base_url . 'includes/assets/js/feedback-reporter/vendor/painterro.min.js', array(), '1.2.92', true);
 		wp_register_script($this->plugin_slug . '-app', $base_url . 'includes/assets/js/feedback-reporter/app.js', array($this->plugin_slug . '-snapdom', $this->plugin_slug . '-painterro'), $version, true);
+		// Painterro bundles Lodash 4 and writes to window._; keep WordPress' Underscore intact for media/editor scripts.
+		$preserve_underscore_global = '(function(){var state=window.mxpFeedbackReporterGlobals;if(!state||typeof state!=="object"){state={};window.mxpFeedbackReporterGlobals=state;}state.underscore={had:Object.prototype.hasOwnProperty.call(window,"_"),value:window._};}());';
+		$restore_underscore_global = '(function(){var state=window.mxpFeedbackReporterGlobals;if(!state||typeof state!=="object"){return;}var guard=state.underscore;if(!guard){return;}if(guard.had){window._=guard.value;}else{try{delete window._;}catch(err){window._=undefined;}}delete state.underscore;}());';
+		wp_add_inline_script($this->plugin_slug . '-painterro', $preserve_underscore_global, 'before');
+		wp_add_inline_script($this->plugin_slug . '-painterro', $restore_underscore_global);
 
 		wp_register_style($this->plugin_slug . '-painterro', $base_url . 'includes/assets/css/feedback-reporter/vendor/painterro/css/styles.css', array(), '1.2.92');
 		wp_register_style($this->plugin_slug . '-painterro-bar', $base_url . 'includes/assets/css/feedback-reporter/vendor/painterro/css/bar-styles.css', array($this->plugin_slug . '-painterro'), '1.2.92');
