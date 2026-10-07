@@ -5,7 +5,7 @@ Tags: development, snippets, database, migration, security
 Requires at least: 5.6
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.6.10
+Stable tag: 3.6.11
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -68,16 +68,20 @@ Snippets 子外掛會直接接管多個 WordPress hook，適合用 `wp-config.ph
 
 = Dev Tools: Site Manager - Mxp.TW（多站管理） =
 
-Site Manager 用來把多個 WordPress 站台整理成一張管理表。
+Site Manager 用來把多個 WordPress 站台整理成一個維運主控台，同時保留既有匯出/匯入與快速登入流程。
 
-* 匯出目前站台資訊：包含站台 URL、站名、管理員信箱、IPv4、IPv6、DNS A/NS 記錄與 Whois/網域到期資訊。
-* 匯入其他站台匯出的設定字串，儲存在 `mxp_dev_sites_info_db` 站台選項。
-* 管理表以 DataTables 顯示站台 URL、站名、信箱、IP、DNS、網域到期日與操作。
-* 快速登入：對已匯入站台產生加密 token 與 HMAC，POST 到目標站後由目標站驗證 passkey 與 15 秒時間窗，再登入最高權限管理員。
-* 重置站台密鑰：刪除本機 passkey 並在下次使用時重建；既有匯出字串會因此失效。
-* 支援單站 Tools 頁面與 multisite Network Admin 頁面。
+* 匯出目前站台資訊：包含站台 URL、站名、管理員信箱、IPv4、IPv6、DNS A/NS 記錄、Whois/網域到期資訊、Site Manager 版本、登入協議版本、外掛/佈景主題/核心更新、PHP/MySQL 版本、檔案異動、cron 狀態與環境快照。
+* 匯入其他站台匯出的設定字串，經格式、URL、passkey 與欄位結構驗證後仍儲存在 `mxp_dev_sites_info_db` 站台選項；新版主控台會同步寫入 `mxp_sm_sites`、`mxp_sm_site_credentials`、`mxp_sm_site_snapshots`、`mxp_sm_site_events`、`mxp_sm_site_jobs`、`mxp_sm_site_job_logs` 等資料表。
+* 主控台顯示總覽卡片、站台狀態、環境/客戶/標籤備註、更新數、網域到期、最近 heartbeat、事件紀錄與遠端工作紀錄；後台輸出會移除 passkey/secret/token/HMAC/signature 並轉義顯示內容。
+* 快速登入：新版站台使用具版本標記的加密 token、HMAC-SHA256、audience、jti 與 15 秒時間窗；目標站會以 transient 防止同一 token 重放。舊版匯入資料仍維持相容的 legacy token，建議重新匯入以升級登入協議。
+* 安全配對：先以既有匯出字串內的 passkey 作一次性 bootstrap，完成後改用獨立 remote secret；Hub/Agent REST 請求使用 HMAC-SHA256 簽署 canonical request、5 分鐘時間窗與 replay 防護。
+* 遠端控制開放 Level 0/1 安全動作：heartbeat、capabilities、inventory、refresh_snapshot、clear_object_cache、flush_rewrite_rules、trigger_cron、rotate_pair_credential、issue_login_ticket。一次性登入票券只在當次 AJAX 回應交付，不寫入 job 結果或 dashboard state。
+* Level 2 中風險操作已提供基本中控能力：update_plugin、update_theme、update_core_minor、activate_plugin、deactivate_plugin。每站預設關閉，需在該站 policy 啟用；production 站另需勾選 production Level 2。所有 Level 2 都必須先 dry-run，由後端簽發 10 分鐘 confirmation token，execute 時再驗 token；同站同時只允許一個 Level 2 running job，multisite execute 預設拒絕。
+* Level 3（DB search replace/reset、刪除或任意安裝外掛/佈景、編輯檔案、使用者/角色變更等）仍預設未實作且政策拒絕，不顯示可執行按鈕。
+* 重置站台密鑰：刪除本機 passkey 並在下次使用時重建；既有匯出字串會因此失效，已配對的 remote secret 也應解除配對後重新建立。
+* 支援單站 Tools 頁面與 multisite Network Admin 頁面；頁面與 AJAX 使用同一個可 filter 的 capability。
 
-匯出的字串包含 passkey。請只在可信任管理員與可信任傳輸渠道中保存或分享。
+匯出的字串包含 passkey，等同可請求快速登入與配對 bootstrap 的高權限憑證。請只在可信任管理員與可信任傳輸渠道中保存或分享；若曾外洩，請立即重置站台密鑰、解除配對並重新匯出/配對。
 
 = Dev Tools: Hide Login Page - Mxp.TW（登入路徑防護） =
 
@@ -168,9 +172,9 @@ Define `MDT_DOMAIN_EXPIRY_EXTRA_DOMAINS` in `wp-config.php` as an array or comma
 
 Define `MDT_LOGIN_PATH` before WordPress loads. The default slug is `admin-staff`.
 
-= Is Site Manager passwordless login safe to share? =
+= Is Site Manager safe to share or pair across sites? =
 
-No. The exported site string includes the passkey used to create login tokens. Treat it like an administrator credential and share it only through trusted channels.
+No. The exported site string includes the passkey used for quick-login tokens and the first pairing bootstrap. Treat it like an administrator credential, share it only through trusted channels, and rotate the passkey plus re-pair the site if it may have leaked. After pairing, remote control uses a separate encrypted shared secret, HMAC-signed requests, replay protection, and only Level 0/1 low-risk actions.
 
 = How do I configure Feedback Reporter? =
 
@@ -203,6 +207,9 @@ Yes. Database search/replace, optimization, cleanup, reset, bulk author changes,
 8. ** 資料庫關鍵字搜尋與取代工具 ** - 指定或全站資料表掃描固定字眼並取代的功能，搬家時換網域常用。
 
 == Upgrade Notice ==
+
+= 3.6.11 =
+Site Manager 強化遠端新增外掛流程：支援 WordPress.org slug 與外部 ZIP URL（如 GitHub release、私有套件下載）預檢、確認後安裝；同版改善配對、批次變更、操作結果、快照摘要與 DB 版本顯示。
 
 = 3.6.10 =
 Feedback Reporter 修正 Painterro 內含 Lodash 覆蓋 WordPress Underscore 的問題，避免後台媒體庫與特色圖片選取流程出現 `_.contains is not a function`。
@@ -239,6 +246,25 @@ Feedback Reporter 啟用後預設可保存本機回報；log 頁面會提示 web
 
 
 == Changelog ==
+
+= 3.6.11 =
+
+* Site Manager 遠端 Level 2 execute 會在已驗證簽章與 policy 後切入管理員 capability context，避免 REST Agent 無登入使用者時 WordPress upgrader 直接拒絕外掛/佈景/核心更新。
+* Site Manager 新增外掛操作改為多來源流程：可選 WordPress.org slug 或外部 ZIP URL，ZIP 來源會驗證 `http/https`、`.zip` 路徑與下載主機，執行前會先檢查 ZIP 只含單一有效外掛入口，預檢畫面會顯示來源類型、下載主機、預期 slug、既有安裝狀態與安裝後啟用選項。
+* Site Manager 主控台重整站台詳細頁、操作分組與變更預覽介面；配對後依 Agent 回報功能預設開放可用操作，移除畫面上的 Level 術語與一次性 alert，改為持久的頁內狀態回饋。
+* Site Manager 遠端操作失敗時會恢復按鈕狀態，並在操作區塊內保留可除錯的錯誤明細（action、job、Agent 回應摘要等），避免只顯示無法追查的頁首錯誤。
+* Site Manager 匯入網站設定後會立即使用匯出字串內的 bootstrap passkey 嘗試配對 Agent；只有連線、安全檢查或版本能力不足時，畫面才會提示用「重新配對」恢復。
+* Site Manager 新增 `wp mxp-site-manager export|import|pair|list` 指令；CLI 匯入預設會直接配對，也可用 `--skip-pair` 只保存站台設定，支援自動化佈署與救援流程。
+* Site Manager Agent 驗證 Hub 簽章時會鎖定目前站台的配對 credential，避免同一 Hub 管多站時誤用其他站台較新的密鑰而讓遠端操作回 403。
+* Site Manager Dashboard 改用專屬 `MXPSiteManager` 前端設定物件，避免其他管理頁腳本覆寫共用 `MXP` nonce 後造成「登入」等 AJAX 操作出現錯誤驗證。
+* Site Manager 站台列表新增「移除」操作，會先確認再刪除 Hub 端保存的站台設定與配對憑證。
+* Site Manager Level 2 預檢會保留原始 payload 並用該 payload 執行確認，避免畫面重繪後 select 重置造成啟用、停用、更新操作的 confirmation token 驗證失敗。
+* Site Manager 外掛更新、啟用、停用改為表格式批次操作；可勾選多個外掛，一次預檢、一組確認後依序執行。
+* Site Manager 變更操作表格補上明確的功能矩陣說明、列尾「加入批次」按鈕、已選數量與「預檢並準備執行」主按鈕，避免只看到下拉選單卻不知道如何執行。
+* Site Manager 操作結果改為可讀表格與摘要，並在預檢、批次結果、錯誤回饋產生後自動聚焦到對應區塊，避免使用者執行後還停在原畫面找不到結果。
+* Site Manager 的 Inventory / Refresh Snapshot 回饋改為專用可讀摘要：以卡片呈現 WordPress、PHP、DB、Agent、外掛/佈景數量、更新狀態、WP-Cron、檔案修改、時區與語系，並列出實際可更新項目，不再把 `plugins.items` / `themes.items` 物件陣列或英文 action key 直接塞進欄位。
+* Site Manager 狀態同步與維護工具按鈕保留原本卡片結構，執行中只更新主標與說明，不再把按鈕內容壓成純文字；快照資料庫版本改用 `$wpdb->db_version()` 正確擷取。
+* Site Manager 變更操作新增 WordPress.org 外掛安裝：輸入 slug 後先做 Level 2 預檢，確認後才安裝，並可選擇安裝後立即啟用。
 
 = 3.6.10 =
 
