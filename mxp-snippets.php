@@ -3,11 +3,11 @@
  * Plugin Name: Dev Tools: Snippets - Mxp.TW
  * Plugin URI: https://www.mxp.tw/plugins/mxp-dev-tools/
  * Description: 整合 GitHub 中常用的程式碼片段。請注意，並非所有網站都適用全部的選項，有進階需求可以透過設定 wp-config.php 中此外掛預設常數，啟用或停用部分功能。
- * Requires at least: 5.6
+ * Requires at least: 5.5
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.11
- * Version: 3.6.11
+ * Stable tag: 3.6.12
+ * Version: 3.6.12
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -257,9 +257,25 @@ if (!defined("MDT_COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT")) {
 if (!defined("MDT_ENABLE_LOGIN_BOT_FUCKOFF")) {
 	define('MDT_ENABLE_LOGIN_BOT_FUCKOFF', true);
 }
+// Contact Form 7 Honeypot 整合預設關閉
+if (!defined('MDT_ENABLE_CONTACT_FORM_7_HONEYPOT')) {
+	define('MDT_ENABLE_CONTACT_FORM_7_HONEYPOT', false);
+}
+// WooCommerce Honeypot 整合預設關閉
+if (!defined('MDT_ENABLE_WOOCOMMERCE_HONEYPOT')) {
+	define('MDT_ENABLE_WOOCOMMERCE_HONEYPOT', false);
+}
 // 前端給登入註冊機器人看的字串
 if (!defined("MDT_LOGIN_BOT_FUCKOFF_DISPLAY_TEXT")) {
 	define('MDT_LOGIN_BOT_FUCKOFF_DISPLAY_TEXT', 'FUCK OFF LOGIN BOT! If you are not a login bot, please find a way to contact the site administrator. 如果你不是機器人，請想辦法聯繫網站管理員。');
+}
+// Honeypot 表單最短填寫秒數
+if (!defined('MDT_HONEYPOT_MIN_SECONDS')) {
+	define('MDT_HONEYPOT_MIN_SECONDS', 2);
+}
+// Honeypot token 最長有效秒數；前端會從 no-store 端點更新快取頁面的 token
+if (!defined('MDT_HONEYPOT_MAX_SECONDS')) {
+	define('MDT_HONEYPOT_MAX_SECONDS', 900);
 }
 // 網站前端開啟 Basic Authentication 保護內容的功能（預設關閉）
 if (!defined("MDT_ENABLE_FRONTEND_BASIC_AUTH_PROTECT")) {
@@ -294,16 +310,42 @@ if (!defined('MDT_UPLOAD_FILE_SIZE_LIMIT')) {
 	define('MDT_UPLOAD_FILE_SIZE_LIMIT', 1024000);
 }
 require_once __DIR__ . '/includes/class-domain-expiry.php';
+require_once __DIR__ . '/includes/class-honeypot.php';
+require_once __DIR__ . '/includes/honeypot/interface-integration.php';
+require_once __DIR__ . '/includes/honeypot/class-comment-router.php';
+require_once __DIR__ . '/includes/honeypot/class-integration-registry.php';
+require_once __DIR__ . '/includes/honeypot/class-wordpress-forms.php';
+require_once __DIR__ . '/includes/honeypot/class-woocommerce.php';
+require_once __DIR__ . '/includes/honeypot/class-contact-form-7.php';
 
 class MDTSnippets {
+	private $honeypot;
+	private $honeypot_integrations = array();
+
 	public function __construct() {
+		$honeypot_enabled = MDT_ENABLE_LOGIN_BOT_FUCKOFF
+			|| MDT_ENABLE_COMMENT_SPAM_FUCKOFF
+			|| MDT_ENABLE_WOOCOMMERCE_HONEYPOT
+			|| MDT_ENABLE_CONTACT_FORM_7_HONEYPOT;
+		if ($honeypot_enabled) {
+			$this->honeypot = new MDTHoneypot();
+			$comment_router = new MDTHoneypotCommentRouter($this->honeypot);
+			$registry = new MDTHoneypotIntegrationRegistry($this->honeypot, $comment_router);
+			$this->honeypot_integrations = $registry->register_all(array(
+				new MDTHoneypotWordPressForms(
+					MDT_ENABLE_LOGIN_BOT_FUCKOFF,
+					MDT_ENABLE_COMMENT_SPAM_FUCKOFF
+				),
+				new MDTHoneypotWooCommerce(MDT_ENABLE_WOOCOMMERCE_HONEYPOT),
+				new MDTHoneypotContactForm7(MDT_ENABLE_CONTACT_FORM_7_HONEYPOT),
+			));
+		}
 		// 註冊程式碼片段的勾點
 		$this->add_hooks();
 	}
 
 	public function add_hooks() {
 		add_action('plugins_loaded', array($this, 'plugins_loaded_action'));
-		add_action('init', array($this, 'init_action'));
 		add_filter('plugin_action_links', array($this, 'modify_action_link'), 11, 4);
 		// 隱藏 Freemius 的擾人通知
 		if (class_exists('Freemius')) {
@@ -510,20 +552,6 @@ class MDTSnippets {
 		if (MDT_ENABLE_OVERWRITE_I18N_MO_FILE) {
 			add_filter('load_textdomain_mofile', array($this, 'load_custom_translation_mo_file'), 12, 2);
 		}
-		if (MDT_ENABLE_COMMENT_SPAM_FUCKOFF) {
-			// 前端加入關鍵字
-			add_action('comment_form', array($this, 'comment_form_frontend_hack'));
-			// 後端判斷是否有經過前端的處理，沒處理就阻擋
-			add_action('init', array($this, 'mxp_custom_comment_intercept'));
-		}
-		if (MDT_ENABLE_LOGIN_BOT_FUCKOFF) {
-			add_action('login_form', array($this, 'add_honeypot_fields_to_form'));
-			add_action('woocommerce_login_form', array($this, 'add_honeypot_fields_to_form'));
-			add_action('woocommerce_register_form', array($this, 'add_honeypot_fields_to_form'));
-			add_action('register_form', array($this, 'add_honeypot_fields_to_form'));
-			add_action('signup_hidden_fields', array($this, 'add_honeypot_fields_to_form'));
-			add_action('init', array($this, 'honeypot_spam_validation'));
-		}
 		if (MDT_ENABLE_FRONTEND_BASIC_AUTH_PROTECT) {
 			add_action('template_redirect', array($this, 'basic_auth_protect'));
 		}
@@ -557,37 +585,6 @@ class MDTSnippets {
 		return $return;
 	}
 
-	public function add_honeypot_fields_to_form() {
-		echo do_shortcode('[mxp_dev_honeypot]');
-	}
-
-	public function honeypot_spam_validation() {
-		if (empty($_POST)) {
-			return;
-		}
-		// 1. 檢查誘餌欄位 (機器人必填)
-		if (!empty($_POST['user_verify_email'])) {
-			wp_die(MDT_LOGIN_BOT_FUCKOFF_DISPLAY_TEXT, '403 Forbidden', array('response' => 403));
-		}
-		// 2. 檢查加密時間戳
-		$token = isset($_POST['mxp_hp_token']) ? $_POST['mxp_hp_token'] : '';
-		if ($token) {
-			$parts = explode('|', $token);
-			if (count($parts) === 2) {
-				$time = (int) $parts[0];
-				$hash = $parts[1];
-				$expected = wp_hash($time . '|mxp_hp_salt');
-				if (hash_equals($expected, $hash)) {
-					$elapsed = time() - $time;
-					// 太快 ( < 2秒) 或 太慢 ( > 24小時) 都不行
-					if ($elapsed < 2 || $elapsed > 86400) {
-						wp_die(MDT_LOGIN_BOT_FUCKOFF_DISPLAY_TEXT, '403 Forbidden', array('response' => 403));
-					}
-				}
-			}
-		}
-	}
-
 	public function plugins_loaded_action() {
 		// 針對有管理使用者權限的角色開放封鎖功能
 		if (MDT_ENABLE_BLOCK_USER_FUNCTION) {
@@ -604,75 +601,6 @@ class MDTSnippets {
 			// 要影響 Query 結果的話這邊不能傳入空值，要改寫，但下方勾點還可以處理，先放著
 			// add_filter('rest_user_query', '__return_empty_array');
 			add_filter('rest_prepare_user', '__return_empty_array');
-		}
-	}
-
-	public function init_action() {
-		add_shortcode('mxp_dev_honeypot', array($this, 'mxp_dev_honeypot'));
-		// 留言表單也強制加入 Honeypot 欄位
-		add_action('comment_form_after_fields', array($this, 'add_honeypot_fields_to_form'));
-		add_action('comment_form_logged_in_after', array($this, 'add_honeypot_fields_to_form'));
-	}
-
-	public function mxp_dev_honeypot($input_atts, $content = "") {
-		$time = time();
-		$hash = wp_hash($time . '|mxp_hp_salt');
-		$token = $time . '|' . $hash;
-
-		// 誘餌欄位：機器人愛填，人類看不到
-		$show_field = '<div style="position:absolute;left:-9999px;top:-9999px;" aria-hidden="true">';
-		$show_field .= '<input type="text" name="user_verify_email" value="" tabindex="-1" autocomplete="off" />';
-		$show_field .= '</div>';
-		// 加密時間戳
-		$show_field .= '<input type="hidden" name="mxp_hp_token" value="' . esc_attr($token) . '" />';
-
-		return $show_field;
-	}
-
-	public function comment_form_frontend_hack($post_id) {
-		echo "<script>
-        document.addEventListener('submit', function(event) {
-            let form = event.target;
-            if (form.id === 'commentform' || form.classList.contains('comment-form')) {
-                let field = form.querySelector('input[name=\"comment_post_ID\"]');
-                if (field && field.value.indexOf('|mxp_tw') === -1) {
-                    field.value += '|mxp_tw';
-                }
-            }
-        });
-        </script>";
-	}
-
-	public function mxp_custom_comment_intercept() {
-		// 檢查是否為留言提交請求
-		if (isset($_POST['comment']) && isset($_POST['comment_post_ID'])) {
-			// 1. 檢查誘餌欄位
-			if (!empty($_POST['user_verify_email'])) {
-				wp_die(MDT_COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT, '403 Forbidden', array('response' => 403));
-			}
-			// 2. 檢查加密時間戳
-			$token = isset($_POST['mxp_hp_token']) ? $_POST['mxp_hp_token'] : '';
-			if ($token) {
-				$parts = explode('|', $token);
-				if (count($parts) === 2) {
-					$time = (int) $parts[0];
-					$hash = $parts[1];
-					$expected = wp_hash($time . '|mxp_hp_salt');
-					if (hash_equals($expected, $hash)) {
-						$elapsed = time() - $time;
-						if ($elapsed < 2 || $elapsed > 86400) {
-							wp_die(MDT_COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT, '403 Forbidden', array('response' => 403));
-						}
-					}
-				}
-			}
-			// 3. 原有的格式檢查
-			$parts = explode('|', $_POST['comment_post_ID']);
-			if (count($parts) != 2) {
-				wp_die(MDT_COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT, '403 Forbidden', array('response' => 403));
-			} else {
-				$_POST['comment_post_ID'] = intval($parts[0]);
-			}
 		}
 	}
 

@@ -2,10 +2,10 @@
 Contributors: mxp
 Donate link: https://mxp.tw/lw
 Tags: development, snippets, database, migration, security
-Requires at least: 5.6
+Requires at least: 5.5
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.6.11
+Stable tag: 3.6.12
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -14,6 +14,8 @@ WordPress 開發與維運工具箱，整合外掛安裝、資料庫維護、搬�
 == Description ==
 
 一介資男(Mxp.TW) 開發工具箱不是單一功能外掛，而是一個 WordPress 開發、維運、搬站與站點管理工具包。套件內含主要工具箱與四個可獨立啟用的子外掛，讓管理員只啟用目前站台需要的能力。
+整套外掛最低支援 WordPress 5.5 與 PHP 7.4；各項第三方整合仍須同時符合該第三方外掛版本本身的最低環境需求。
+
 
 = 套件架構 =
 
@@ -50,11 +52,24 @@ Snippets 子外掛會直接接管多個 WordPress hook，適合用 `wp-config.ph
 * 檔案修改保護：預設啟用 `DISALLOW_FILE_MODS` / `DISALLOW_FILE_EDIT`，並保護指定管理員不被一般後台列表、編輯、刪除或降權流程影響。
 * 登入與後台調整：登入頁 Logo、登入後導向、管理信箱同步、註冊開關、封鎖使用者登入、顯示內容/分類/使用者 ID、使用者註冊時間欄位、隱藏非管理員更新提示與 Customize 選單。
 * 媒體與上傳政策：可停用縮圖產生、停用大圖縮放、上傳圖片大小限制、自動填入圖片標題/alt/content，並對特權管理員與一般使用者套用不同的檔案大小與 MIME 規則。
-* Bot/垃圾防護：登入、註冊、WooCommerce 與留言表單加入 honeypot 與時間戳檢查。
+* Bot/垃圾防護：WordPress 公開登入、註冊、忘記/重設密碼、多站註冊、留言與文章密碼表單使用 action-bound honeypot 與短效簽章 token；WooCommerce 與 Contact Form 7 則各自提供預設關閉的獨立整合開關。
 * 前台 Basic Auth：可啟用簡易前台驗證，並以指定 query key/cookie 暫時略過。
 * 外部 HTTP 請求管控：可封鎖指定網域，或啟用全域封鎖後只允許白名單。
 * 站台健康回報與自動更新排程：可透過排程回報站台資訊，也可在排程內更新指定外掛。
 * 網域到期檢查：Dashboard widget 顯示 `home_url()`、`site_url()`、多站、額外指定網域與 filter 網域的 RDAP/WHOIS 結果，包含到期日、註冊商、狀態、DNSSEC、Name Server、原始資料與通知狀態。
+
+Honeypot 常用設定與行為：
+
+* `MDT_ENABLE_LOGIN_BOT_FUCKOFF`：預設 `true`。保護 WordPress 登入、註冊、忘記密碼、重設密碼、多站註冊及文章密碼表單，不會自動啟用 WooCommerce 表單保護。
+* `MDT_ENABLE_COMMENT_SPAM_FUCKOFF`：預設 `true`。保護 WordPress 標準留言；WooCommerce 商品評論由獨立開關控制。
+* `MDT_ENABLE_WOOCOMMERCE_HONEYPOT`：預設 `false`。啟用後完整保護 WooCommerce My Account/Classic 登入、註冊、忘記密碼、重設密碼，以及 Classic 商品評論與 `woocommerce/product-review-form` block。標準 form hook／`comment_form()` 會正常注入；主題覆寫模板即使漏掉內部 hook，只要仍由 WooCommerce `wc_get_template()` 載入並保留原生提交欄位，也會由 template fallback 精準補入一次。
+* `MDT_ENABLE_CONTACT_FORM_7_HONEYPOT`：預設 `false`。啟用後保護 Contact Form 7 表單；token 會綁定個別表單 ID，驗證失敗由 Contact Form 7 原生 spam 流程處理。
+* `MDT_HONEYPOT_MIN_SECONDS`：表單至少停留秒數，預設 `2`。
+* `MDT_HONEYPOT_MAX_SECONDS`：token 最長有效秒數，預設 `900`（15 分鐘）。
+* token 綁定表單 action、選用 context、時間與隨機值；缺少、格式錯誤、簽章錯誤、跨表單使用、過快、過期、誘餌欄位缺少或被填入都會被拒絕。WordPress、WooCommerce 帳號與商品評論回應 HTTP 403；Contact Form 7 標記為 spam 且不寄信。
+* 表單 HTML 內含可直接使用的短效 token；前端另以 `no-store` POST 端點在載入、表單 reset、BFCache 還原及到期前刷新，因此完整頁面快取不會固定沿用過期 token。JavaScript 或刷新端點失效時不會放寬後端驗證。
+* 版本更新後須清除既有頁面/CDN 快取，確保舊版、未載入刷新腳本的表單不會殘留。
+* 主題直接 `include` 自製表單、移除 WooCommerce 原生 nonce/提交欄位、改走自訂 AJAX/REST endpoint，已脫離 WooCommerce template/hook 契約，無法安全推斷表單語意，必須另外使用對應的輸出與 server-side 驗證 hook 整合。WPForms，以及 WooCommerce Checkout Blocks/Store API 結帳建帳與 Order Confirmation 延後建帳，目前也不在保護範圍內。
 
 網域到期檢查常用設定：
 
@@ -208,6 +223,9 @@ Yes. Database search/replace, optimization, cleanup, reset, bulk author changes,
 
 == Upgrade Notice ==
 
+= 3.6.12 =
+Snippets honeypot 完整保護 WordPress 公開內建表單，新增具抗快取 token 的 Contact Form 7 與 WooCommerce 獨立選用整合；表單 adapter 已透過註冊契約、registry 與共用留言路由解耦，並完成 WordPress 5.5／PHP 7.4 相容驗證。
+
 = 3.6.11 =
 Site Manager 強化遠端新增外掛流程：支援 WordPress.org slug 與外部 ZIP URL（如 GitHub release、私有套件下載）預檢、確認後安裝；同版改善配對、批次變更、操作結果、快照摘要與 DB 版本顯示。
 
@@ -246,6 +264,17 @@ Feedback Reporter 啟用後預設可保存本機回報；log 頁面會提示 web
 
 
 == Changelog ==
+
+= 3.6.12 =
+
+* Snippets honeypot 驗證會拒絕陣列等非字串 token 與留言文章 ID，避免畸形 POST 在 PHP 8 觸發 `explode()` TypeError 與 HTTP 500。
+* Snippets honeypot 重構為可註冊 action/context 的核心與表單 adapter：受保護的 WordPress 公開內建表單現在強制要求有效短效簽章 token 與空白動態誘餌欄位，補齊忘記/重設密碼、多站註冊及文章密碼流程；快取頁面會從 `no-store` 端點刷新 token，並保留 WooCommerce Classic 帳號表單保護。
+* Honeypot integrations 改由統一 contract 與 registry 註冊；共用留言 router 依優先序隔離 WordPress 留言與 WooCommerce 商品評論，即使個別 integration 關閉也不會被通用規則誤接管，後續新增表單 adapter 不必修改既有 adapter。
+* Snippets 新增預設關閉的 Contact Form 7 honeypot adapter；啟用後會注入表單 ID context-bound token，從 capture phase 協調 AJAX submit，並透過 `wpcf7_spam` 在 server-side 阻擋缺少或無效證明的提交。
+* Snippets WooCommerce honeypot adapter 改為涵蓋公開 My Account 帳號驗證流程；Customer Account block 導向的帳號表單沿用相同保護，Classic 商品評論與 Product Review Form block 則共用 WordPress `comment_form()` 防護，避免重複注入與驗證。Checkout/Store API/Order Confirmation 建帳仍明確排除。
+* Snippets WooCommerce adapter 新增 template-level fallback：主題覆寫 My Account/Classic review 模板即使漏掉表單內 hook，仍會依 WooCommerce nonce 與原生欄位辨識後精準注入，既有標準 hook 輸出則不重複注入。
+* Snippets 新增預設關閉的 `MDT_ENABLE_WOOCOMMERCE_HONEYPOT` 獨立開關；未啟用時 WordPress 登入／留言 honeypot 不再連帶注入或驗證 WooCommerce 帳號與商品評論，啟用後則完整開啟 WooCommerce adapter。
+* 全套外掛最低需求調整並實測為 WordPress 5.5、PHP 7.4；同步相容舊版 `the_password_form` filter 參數與 AJAX `wp_die()` 會覆寫 Cache-Control 的差異，確保 token endpoint 在 WordPress 5.5 仍回傳 `no-store`。
 
 = 3.6.11 =
 

@@ -3,11 +3,11 @@
  * Plugin Name: Dev Tools: Feedback Reporter - Mxp.TW
  * Plugin URI: https://www.mxp.tw/plugins/mxp-dev-tools/
  * Description: 登入用戶全站畫面回報工具，前台與後台可擷取頁面截圖、標註後由本站安全轉送指定 webhook。
- * Requires at least: 5.6
+ * Requires at least: 5.5
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.11
- * Version: 3.6.11
+ * Stable tag: 3.6.12
+ * Version: 3.6.12
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
