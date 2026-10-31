@@ -6,8 +6,8 @@
  * Requires at least: 5.5
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.12
- * Version: 3.6.12
+ * Stable tag: 3.6.13
+ * Version: 3.6.13
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -321,6 +321,7 @@ require_once __DIR__ . '/includes/honeypot/class-contact-form-7.php';
 class MDTSnippets {
 	private $honeypot;
 	private $honeypot_integrations = array();
+	private $login_logo_url = '';
 
 	public function __construct() {
 		$honeypot_enabled = MDT_ENABLE_LOGIN_BOT_FUCKOFF
@@ -400,8 +401,6 @@ class MDTSnippets {
 			// 遮蔽所有留言中留言人提供的網址
 			add_filter('get_comment_author_url', array($this, 'hide_comment_author_url'), 11, 3);
 		}
-		// 使用者登入後轉址回指定位置
-		add_action('template_redirect', array($this, 'redirect_to_after_login'), -1);
 		if (MDT_DISABLE_SELF_PING) {
 			// 停用自己站內的引用
 			add_action('pre_ping', array($this, 'disable_self_ping'), 11, 3);
@@ -487,7 +486,8 @@ class MDTSnippets {
 		if (MDT_ENABLE_LOGIN_REDIRECT) {
 			add_filter('login_redirect', array($this, 'login_redirect'), 11, 3);
 		}
-		if (!empty(MDT_LOGINPAGE_LOGO_URL) && filter_var(MDT_LOGINPAGE_LOGO_URL, FILTER_VALIDATE_URL)) {
+		$this->login_logo_url = $this->normalize_login_logo_url(MDT_LOGINPAGE_LOGO_URL);
+		if ($this->login_logo_url !== '') {
 			add_action('login_enqueue_scripts', array($this, 'login_css_enqueues'));
 		}
 		// 快速更改系統管理員信箱
@@ -1681,81 +1681,175 @@ class MDTSnippets {
 	}
 
 	public function login_css_enqueues() {
-		echo '<style type="text/css">' . $this->admin_login_page_css(MDT_LOGINPAGE_LOGO_URL) . '</style>';
-
+		$css = $this->build_admin_login_page_css($this->login_logo_url);
+		if ($css !== '') {
+			echo '<style type="text/css">' . $css . '</style>';
+		}
 	}
 
 	public function admin_login_page_css($image) {
-		$headers = !empty($image) && ini_get('allow_url_fopen') ? @get_headers($image) : '';
-		if (!empty($image) && $headers && (strpos($headers[0], '404') === false) && (strpos($headers[0],
-			'403') === false) && ini_get('allow_url_fopen')) {
-			$img_id = attachment_url_to_postid($image);
-			if ($img_id) {
-				// First we check if the image has been uploaded on WordPress
-				$img_meta = wp_get_attachment_metadata($img_id);
-				if (isset($img_meta['width']) && isset($img_meta['height'])) {
-					$dimensions = array(
-						$img_meta['width'],
-						$img_meta['height'],
-					);
-				} else {
-					$dimensions = array(
-						'',
-						'',
-					);
-				}
-			} else {
-				// If not (could be an external URL)
-				$dimensions = getimagesize($image);
+		$image = $this->normalize_login_logo_url($image);
+		return $image === '' ? '' : $this->build_admin_login_page_css($image);
+	}
+
+	private function normalize_login_logo_url($url) {
+		if (!is_string($url)) {
+			return '';
+		}
+
+		$url = trim(wp_check_invalid_utf8($url));
+		if ($url === '' || preg_match('/[\x00-\x1F\x7F]/', $url)) {
+			return '';
+		}
+
+		$parts = wp_parse_url($url);
+		if (!is_array($parts) || empty($parts['scheme']) || empty($parts['host']) || isset($parts['user']) || isset($parts['pass'])) {
+			return '';
+		}
+
+		$scheme = strtolower($parts['scheme']);
+		if (!in_array($scheme, array('http', 'https'), true)) {
+			return '';
+		}
+
+		$host = $this->normalize_login_logo_host($parts['host']);
+		if ($host === '') {
+			return '';
+		}
+
+		$port = '';
+		if (isset($parts['port'])) {
+			$port_number = (int) $parts['port'];
+			if ($port_number < 1 || $port_number > 65535) {
+				return '';
 			}
-		} else {
-			$dimensions = array(
-				'',
-				'',
-			);
+			$port = ':' . $port_number;
 		}
-		list($width, $height) = $dimensions; // Get the uploaded image's width and height
-		if ($width != '' && $height != '' && $width < 321) {
-			// If width is recognized, use it
-			$w = $width . 'px auto';
-			$h = 'height: ' . $height . 'px;';
-		} elseif ($width > 320) {
-			// but if it's more than 320 pixels, force it to 320px
-			$r = ($width / $height); // calculate ratio
-			$w = '320px auto';
-			$h = 'height: ' . (320 / $r) . 'px;';
-		} else {
-			$w = 'auto 80px';
-			$h = '';
+
+		$path = isset($parts['path']) ? $this->encode_login_logo_uri_component($parts['path'], false) : '';
+		$query = isset($parts['query']) ? '?' . $this->encode_login_logo_uri_component($parts['query'], true) : '';
+		$fragment = isset($parts['fragment']) ? '#' . $this->encode_login_logo_uri_component($parts['fragment'], true) : '';
+		$normalized = $scheme . '://' . $host . $port . $path . $query . $fragment;
+		$normalized = esc_url_raw($normalized, array('http', 'https'));
+
+		return filter_var($normalized, FILTER_VALIDATE_URL) !== false ? $normalized : '';
+	}
+
+	private function normalize_login_logo_host($host) {
+		$host = trim((string) $host);
+		if ($host === '') {
+			return '';
 		}
-		$output = 'body.login div#login h1 a {
-                background-image: url(' . $image . ');
-                background-size: ' . $w . ';'
-			. $h .
-			'width: 100%;
-                background-position: bottom;
-            }';
+
+		$has_brackets = $host[0] === '[' && substr($host, -1) === ']';
+		$unbracketed_host = $has_brackets ? substr($host, 1, -1) : $host;
+		if (filter_var($unbracketed_host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+			return '[' . strtolower($unbracketed_host) . ']';
+		}
+		if ($has_brackets || strpos($host, '[') !== false || strpos($host, ']') !== false) {
+			return '';
+		}
+		if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+			return $host;
+		}
+
+		$normalizer = new \MxpDevTools\DomainExpiry\DomainNormalizer();
+		$host = $normalizer->to_ascii($host);
+		if ($host === '') {
+			return '';
+		}
+		if ($host !== 'localhost' && !$normalizer->is_valid_ascii_domain($host)) {
+			return '';
+		}
+
+		return $host;
+	}
+
+	private function encode_login_logo_uri_component($value, $allow_question_mark) {
+		$allowed = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!$&\'()*+,;=:@/';
+		if ($allow_question_mark) {
+			$allowed .= '?';
+		}
+
+		$hex = '0123456789ABCDEF';
+		$output = '';
+		$length = strlen($value);
+		for ($i = 0; $i < $length; $i++) {
+			$character = $value[$i];
+			if ($character === '%' && $i + 2 < $length && ctype_xdigit($value[$i + 1]) && ctype_xdigit($value[$i + 2])) {
+				$output .= $character . $value[++$i] . $value[++$i];
+				continue;
+			}
+			if (ord($character) < 128 && strpos($allowed, $character) !== false) {
+				$output .= $character;
+				continue;
+			}
+
+			$byte = ord($character);
+			$output .= '%' . $hex[$byte >> 4] . $hex[$byte & 15];
+		}
 
 		return $output;
 	}
 
-	public function login_redirect($redirect_to, $request, $user) {
-		$admins = false;
-		if (is_wp_error($user)) {
-			return $redirect_to;
+	private function build_admin_login_page_css($image) {
+		if ($image === '') {
+			return '';
 		}
-		if (isset($user) && is_array($user->roles)) {
-			$allowed_roles = apply_filters('mxp_dev_admin_roles', array('editor', 'administrator', 'author', 'shop_manager'));
-			$intersection = array_intersect($user->roles, $allowed_roles);
-			if (!empty($intersection)) {
-				$admins = true;
+
+		$width = 0;
+		$height = 0;
+		$attachment_url = preg_replace('/[?#].*$/', '', $image);
+		$img_id = attachment_url_to_postid($attachment_url);
+		if ($img_id) {
+			$img_meta = wp_get_attachment_metadata($img_id);
+			if (is_array($img_meta) && isset($img_meta['width'], $img_meta['height'])) {
+				$width = absint($img_meta['width']);
+				$height = absint($img_meta['height']);
 			}
 		}
-		if ($admins) {
-			return admin_url();
-		} else {
+
+		$background_size = 'auto 80px';
+		$height_rule = '';
+		if ($width > 0 && $height > 0) {
+			$display_width = min($width, 320);
+			$display_height = max(1, (int) round($height * ($display_width / $width)));
+			$background_size = $display_width . 'px auto';
+			$height_rule = "\n\theight: " . $display_height . 'px;';
+		}
+
+		return 'body.login div#login h1 a {' .
+			"\n\tbackground-image: url(\"" . $image . '");' .
+			"\n\tbackground-size: " . $background_size . ';' .
+			$height_rule .
+			"\n\twidth: 100%;" .
+			"\n\tbackground-position: bottom;" .
+			"\n}";
+	}
+
+	public function login_redirect($redirect_to, $requested_redirect_to, $user) {
+		if (is_wp_error($user) || !($user instanceof \WP_User)) {
 			return $redirect_to;
 		}
+
+		if (is_string($requested_redirect_to) && $requested_redirect_to !== '') {
+			$validated_redirect = wp_validate_redirect($requested_redirect_to, '');
+			if ($validated_redirect !== '') {
+				return $validated_redirect;
+			}
+		}
+
+		$dashboard_roles = apply_filters('mxp_dev_admin_roles', array('editor', 'administrator', 'author', 'shop_manager'));
+		if (!is_array($dashboard_roles)) {
+			return $redirect_to;
+		}
+		$dashboard_roles = array_filter($dashboard_roles, 'is_string');
+
+		if (array_intersect((array) $user->roles, $dashboard_roles)) {
+			return admin_url();
+		}
+
+		return $redirect_to;
 	}
 
 	public function login_page_url_title() {
@@ -2060,23 +2154,6 @@ jQuery(document).ready(function(){
 	public function hide_comment_author_url($url, $id, $comment) {
 		return "";
 	}
-	// 使用者登入後轉址回指定位置
-	public function redirect_to_after_login() {
-		if (!is_user_logged_in()) {
-			$redirect_to = isset($_GET['redirect_to']) ? $_GET['redirect_to'] : '';
-			if (strpos($redirect_to, get_site_url()) === 0) {
-				setcookie('mxp_redirect_to', $redirect_to);
-				setcookie('mxp_redirect_to_count', 0);
-			}
-		} else {
-			if (isset($_COOKIE['mxp_redirect_to']) && $_COOKIE['mxp_redirect_to'] != '' && isset($_COOKIE['mxp_redirect_to_count']) && $_COOKIE['mxp_redirect_to_count'] != 0) {
-				setcookie("mxp_redirect_to", "", time() - 3600);
-				setcookie('mxp_redirect_to_count', 1);
-				wp_redirect($_COOKIE['mxp_redirect_to']);
-				exit;
-			}
-		}
-	}
 	// 停用自己站內的引用
 	public function disable_self_ping(&$post_links, &$pung, $post_id) {
 		$home = get_option('home');
@@ -2089,11 +2166,10 @@ jQuery(document).ready(function(){
 
 	// 輸出安全性的 HTTP 標頭
 	public function add_security_headers($headers) {
-		$headers['X-XSS-Protection'] = '1; mode=block';
+		$headers['X-XSS-Protection'] = '0';
 		$headers['X-Content-Type-Options'] = 'nosniff';
-		$headers['X-Content-Security-Policy'] = "default-src 'self'; script-src 'self'; connect-src 'self'";
-		$headers['X-Permitted-Cross-Domain-Policies'] = "none";
-		$headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains; preload';
+		$headers['X-Permitted-Cross-Domain-Policies'] = 'none';
+		$headers['Referrer-Policy'] = 'strict-origin-when-cross-origin';
 		return $headers;
 	}
 

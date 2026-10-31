@@ -5,7 +5,7 @@ Tags: development, snippets, database, migration, security
 Requires at least: 5.5
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.6.12
+Stable tag: 3.6.13
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -48,15 +48,25 @@ WordPress 開發與維運工具箱，整合外掛安裝、資料庫維護、搬�
 Snippets 子外掛會直接接管多個 WordPress hook，適合用 `wp-config.php` 先定義 `MDT_*` 常數後再啟用。
 
 * 安全強化：停用 XML-RPC、隱藏 REST 使用者資料、移除多種前端 metadata/oEmbed/shortlink 輸出、隱藏作者資訊與頭像、停用 self-ping。
-* HTTP 標頭：可輸出 frame-options、XSS protection、content type options、cross-domain policy 與 HSTS 類型標頭。
+* HTTP 標頭：動態前台回應會停用舊式瀏覽器 XSS Auditor，輸出 MIME sniffing、同源 frame、cross-domain policy 與 referrer policy 防護；HSTS 應由 nginx、Apache、Load Balancer 或 CDN 在所有 HTTPS 回應統一設定。`script-src` 等資源載入 CSP 不由此外掛預設接管。
 * 檔案修改保護：預設啟用 `DISALLOW_FILE_MODS` / `DISALLOW_FILE_EDIT`，並保護指定管理員不被一般後台列表、編輯、刪除或降權流程影響。
 * 登入與後台調整：登入頁 Logo、登入後導向、管理信箱同步、註冊開關、封鎖使用者登入、顯示內容/分類/使用者 ID、使用者註冊時間欄位、隱藏非管理員更新提示與 Customize 選單。
+* 登入頁 Logo：在 WordPress 載入前定義 `MDT_LOGINPAGE_LOGO_URL`；只接受不含帳密的 HTTP/HTTPS URL。中文網域、路徑、查詢與 fragment 會正規化為 Punycode／percent-encoding，既有 `%XX` 編碼不會重複處理。
 * 媒體與上傳政策：可停用縮圖產生、停用大圖縮放、上傳圖片大小限制、自動填入圖片標題/alt/content，並對特權管理員與一般使用者套用不同的檔案大小與 MIME 規則。
 * Bot/垃圾防護：WordPress 公開登入、註冊、忘記/重設密碼、多站註冊、留言與文章密碼表單使用 action-bound honeypot 與短效簽章 token；WooCommerce 與 Contact Form 7 則各自提供預設關閉的獨立整合開關。
 * 前台 Basic Auth：可啟用簡易前台驗證，並以指定 query key/cookie 暫時略過。
 * 外部 HTTP 請求管控：可封鎖指定網域，或啟用全域封鎖後只允許白名單。
 * 站台健康回報與自動更新排程：可透過排程回報站台資訊，也可在排程內更新指定外掛。
 * 網域到期檢查：Dashboard widget 顯示 `home_url()`、`site_url()`、多站、額外指定網域與 filter 網域的 RDAP/WHOIS 結果，包含到期日、註冊商、狀態、DNSSEC、Name Server、原始資料與通知狀態。
+
+安全標頭設定：
+
+* `MDT_ENABLE_SECURITY_HEADERS`：預設 `true`。控制 Snippets 對 WordPress 動態前台回應加入的安全標頭與同源 frame 防護；設為 `false` 不會移除 nginx、Apache、Load Balancer 或 CDN 在 WordPress 外層設定的標頭。
+
+登入後跳轉設定：
+
+* `MDT_ENABLE_LOGIN_REDIRECT`：預設 `true`。登入請求帶有 WordPress 驗證通過的明確 `redirect_to` 時優先返回該位置；未指定時，`editor`、`administrator`、`author`、`shop_manager` 會前往後台，其他角色沿用 WordPress 原始目的地。設為 `false` 時完全交回 WordPress 處理。
+* `mxp_dev_admin_roles` filter：調整未指定 `redirect_to` 時要導向後台的角色清單。
 
 Honeypot 常用設定與行為：
 
@@ -175,6 +185,10 @@ No. Activate the main toolbox for development and maintenance tools. Activate Sn
 
 Most Snippets behavior is controlled with `MDT_*` constants defined before WordPress loads, usually in `wp-config.php`. Some behavior also has filters documented in the source.
 
+= How do I change the WordPress login Logo? =
+
+Define `MDT_LOGINPAGE_LOGO_URL` before WordPress loads, for example `define('MDT_LOGINPAGE_LOGO_URL', 'https://example.com/uploads/品牌標誌.png');`. Snippets accepts Unicode in the host, path, query, and fragment, then normalizes the URL before emitting login-page CSS. Only HTTP/HTTPS URLs without embedded credentials are accepted. WordPress media attachments use their stored dimensions; external images use the safe default Logo size and are fetched by the browser rather than by the WordPress server.
+
 = Will observed HTTP_HOST domains be shown on the domain expiry dashboard? =
 
 No by default. Since 3.5.9, `MDT_DOMAIN_EXPIRY_OBSERVE_HOSTS` defaults to `false`, and observed-only hosts are kept behind a separate detail page instead of the main dashboard list.
@@ -223,6 +237,9 @@ Yes. Database search/replace, optimization, cleanup, reset, bulk author changes,
 
 == Upgrade Notice ==
 
+= 3.6.13 =
+Snippets 強化登入頁 Logo URL 正規化與輸出安全，整理動態前台安全 HTTP 標頭，並修正登入後目的地優先序與移除不安全的舊 cookie 跳轉流程。
+
 = 3.6.12 =
 Snippets honeypot 完整保護 WordPress 公開內建表單，新增具抗快取 token 的 Contact Form 7 與 WooCommerce 獨立選用整合；表單 adapter 已透過註冊契約、registry 與共用留言路由解耦，並完成 WordPress 5.5／PHP 7.4 相容驗證。
 
@@ -264,6 +281,12 @@ Feedback Reporter 啟用後預設可保存本機回報；log 頁面會提示 web
 
 
 == Changelog ==
+
+= 3.6.13 =
+
+* 登入頁 `MDT_LOGINPAGE_LOGO_URL` 支援中文網域、路徑、query 與 fragment，自動產生 Punycode／percent-encoding 且保留既有 `%XX`；限制 http/https、拒絕內嵌帳密、以帶引號的 CSS URL 輸出，並移除登入請求中的 server-side 外部圖片探測。
+* Snippets 安全 HTTP 標頭移除過時的 `X-Content-Security-Policy` 與應由伺服器統一管理的 HSTS，停用舊式 XSS Auditor，並新增 `Referrer-Policy: strict-origin-when-cross-origin`；既有同源 frame 與 MIME sniffing 防護維持不變。
+* Snippets 登入後跳轉改為只使用 WordPress `login_redirect` filter：安全的明確目的地優先於角色預設，未指定時才將可管理角色導向後台；移除失效且可由偽造 cookie 觸發外部導向的舊前台 cookie 流程。
 
 = 3.6.12 =
 
