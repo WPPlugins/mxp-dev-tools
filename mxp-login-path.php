@@ -2,12 +2,12 @@
 /**
  * Plugin Name: Dev Tools: Hide Login Page - Mxp.TW
  * Plugin URI: https://www.mxp.tw/plugins/mxp-dev-tools/
- * Description: 隱藏後台登入位置工具。啟用即更改預設登入網址為 /admin-staff/
+ * Description: 隱藏後台登入位置工具。啟用即停用預設登入網址，改由 MDT_LOGIN_PATH 指定入口。
  * Requires at least: 5.5
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.13
- * Version: 3.6.13
+ * Stable tag: 3.6.15
+ * Version: 3.6.15
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -120,7 +120,9 @@ class MDTHideLoginPage {
 
 		$is_wp_login = preg_match('#^\/(' . $denied_slugs_to_regex . ')(\.php)?$#i', untrailingslashit($request_path));
 
-		if ($is_wp_login && !is_admin()) {
+		if ($is_wp_login && $this->is_public_postpass_request()) {
+			// 讓目前正在執行的 wp-login.php 繼續處理文章密碼 POST；不切換成登入頁流程。
+		} elseif ($is_wp_login && !is_admin()) {
 			$this->wp_login_php = true;
 			$pagenow = 'index.php';
 		} elseif ((untrailingslashit($request_path) === home_url(MDT_LOGIN_PATH, 'relative')) || (!get_option('permalink_structure') && isset($_GET[MDT_LOGIN_PATH]) && empty($_GET[MDT_LOGIN_PATH]))) {
@@ -144,6 +146,9 @@ class MDTHideLoginPage {
 		$request_uri = rawurldecode($_SERVER['REQUEST_URI'] ?? '/');
 		$request = parse_url($request_uri);
 		$request_path = is_array($request) && isset($request['path']) ? $request['path'] : '/';
+		if ($this->is_public_postpass_request()) {
+			return;
+		}
 
 		if (is_admin() && !is_user_logged_in() && !defined('WP_CLI') && !defined('DOING_AJAX') && !defined('DOING_CRON') && $pagenow !== 'admin-post.php') {
 			$this->redirect_to_404();
@@ -271,6 +276,9 @@ class MDTHideLoginPage {
 	}
 
 	public function site_url_filter($url, $path, $scheme) {
+		if ($this->is_postpass_path($path)) {
+			return $url;
+		}
 		return $this->filter_wp_login_php($url, $scheme);
 	}
 
@@ -295,6 +303,26 @@ class MDTHideLoginPage {
 		}
 
 		return $url;
+	}
+
+	private function is_public_postpass_request() {
+		return isset($_SERVER['REQUEST_METHOD'], $_SERVER['SCRIPT_NAME'], $_GET['action'])
+			&& 'POST' === strtoupper((string) $_SERVER['REQUEST_METHOD'])
+			&& 'wp-login.php' === basename((string) $_SERVER['SCRIPT_NAME'])
+			&& is_string($_GET['action'])
+			&& 'postpass' === $_GET['action'];
+	}
+
+	private function is_postpass_path($value) {
+		if (!is_string($value) || '' === $value) {
+			return false;
+		}
+		$parts = parse_url($value);
+		if (!is_array($parts) || empty($parts['path']) || 'wp-login.php' !== basename($parts['path']) || empty($parts['query'])) {
+			return false;
+		}
+		parse_str($parts['query'], $query);
+		return isset($query['action']) && is_string($query['action']) && 'postpass' === $query['action'];
 	}
 
 	public function use_trailing_slashes() {

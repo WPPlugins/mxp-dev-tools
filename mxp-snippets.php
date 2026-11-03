@@ -6,8 +6,8 @@
  * Requires at least: 5.5
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.13
- * Version: 3.6.13
+ * Stable tag: 3.6.15
+ * Version: 3.6.15
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -424,13 +424,28 @@ class MDTSnippets {
 			// 關閉 wp-json 首頁顯示的 API 清單
 			add_filter('rest_index', array($this, 'rest_response_empty_array'), 11, 1);
 		}
+		if (MDT_DISABLE_NO_AUTH_ACCESS_REST_USER) {
+			// 在 REST 驗證完成後統一擋下匿名 Users API，避免空資料仍洩露筆數、ID 是否存在與查詢命中狀態。
+			add_filter('rest_pre_dispatch', array($this, 'block_unauthenticated_rest_users'), 10, 3);
+		}
 		if (MDT_HIDE_AUTHOR_LINK) {
-			// 預設前端作者的連結都不顯示
+			// 以公開顯示名稱的專用搜尋取代作者彙整頁，避免重新暴露 user_nicename 或數字 ID。
 			add_filter('author_link', array($this, 'hide_author_link'), 3, 100);
+			add_filter('query_vars', array($this, 'register_public_author_query_var'));
+			add_action('pre_get_posts', array($this, 'prepare_public_author_search'));
+			add_filter('posts_search', array($this, 'replace_public_author_search_clause'), 10, 2);
+			add_action('template_redirect', array($this, 'redirect_hidden_author_archive'), 1);
+			add_filter('wp_sitemaps_add_provider', array($this, 'hide_author_sitemap_provider'), 10, 2);
 		}
 		if (MDT_HIDE_AUTHOR_NAME) {
-			// add_filter('the_author_posts_link', array($this, 'hide_author_name'), 11, 1);
+			// 同時涵蓋傳統佈景、區塊佈景與 oEmbed；各入口共用相同的公開顯示名規則。
 			add_filter('the_author', array($this, 'hide_author_name'), 11, 1);
+			add_filter('get_the_author_display_name', array($this, 'hide_author_display_name'), 11, 3);
+			add_filter('get_comment_author', array($this, 'hide_comment_author_name'), 11, 3);
+			add_filter('rest_prepare_comment', array($this, 'hide_rest_comment_author'), 11, 3);
+		}
+		if (MDT_HIDE_AUTHOR_NAME || MDT_HIDE_AUTHOR_LINK) {
+			add_filter('oembed_response_data', array($this, 'hide_oembed_author'), 20, 4);
 		}
 		if (MDT_DISABLE_AVATAR) {
 			// 取消站內的全球大頭貼功能，全改為預設大頭貼
@@ -596,12 +611,6 @@ class MDTSnippets {
 				add_action('edit_user_profile_update', array($this, 'save_user_meta_fields'));
 			}
 		}
-		// 沒登入的使用者都無法呼叫 wp/users 這隻 API。不建議完全封鎖掉，會導致有些後台功能運作失靈
-		if (function_exists('get_current_user_id') && get_current_user_id() == 0 && MDT_DISABLE_NO_AUTH_ACCESS_REST_USER) {
-			// 要影響 Query 結果的話這邊不能傳入空值，要改寫，但下方勾點還可以處理，先放著
-			// add_filter('rest_user_query', '__return_empty_array');
-			add_filter('rest_prepare_user', '__return_empty_array');
-		}
 	}
 
 	public function load_custom_translation_mo_file($mofile, $domain) {
@@ -719,6 +728,23 @@ class MDTSnippets {
 		$new_response->set_data(array());
 		// 回傳 WP_REST_Response 物件
 		return $new_response;
+	}
+
+	public function block_unauthenticated_rest_users($result, $server, $request) {
+		if (is_user_logged_in() || !is_object($request) || !method_exists($request, 'get_route')) {
+			return $result;
+		}
+
+		$route = $request->get_route();
+		if (!is_string($route) || !preg_match('#^/wp/v2/users(?:/|$)#', $route)) {
+			return $result;
+		}
+
+		return new \WP_Error(
+			'rest_no_route',
+			'No route was found matching the URL and request method.',
+			array('status' => 404)
+		);
 	}
 
 	public function recently_registered() {
@@ -2173,9 +2199,103 @@ jQuery(document).ready(function(){
 		return $headers;
 	}
 
-	// 預設作者的連結都不顯示
+	// 使用者已設定公開顯示名稱時連到專用搜尋；login 衍生的預設名稱維持不可點擊。
 	public function hide_author_link($link, $author_id, $author_nicename) {
-		return '#';
+		$identity = $this->public_author_identity(get_userdata($author_id));
+		return $identity['searchable'] ? $identity['url'] : '#';
+	}
+
+	public function register_public_author_query_var($query_vars) {
+		$query_vars[] = 'mdt_public_author';
+		return $query_vars;
+	}
+
+	public function prepare_public_author_search($query) {
+		if (is_admin() || !$query->is_main_query() || !$query->is_search() || '1' !== (string) $query->get('mdt_public_author')) {
+			return;
+		}
+
+		$display_name = $this->public_author_search_name($query);
+		$author_ids = $this->find_public_author_ids($display_name);
+		if (empty($author_ids)) {
+			// post ID 0 不存在；author ID 0 可能存在於搬站或匯入後的歷史資料，不能拿來表示空集合。
+			$query->set('post__in', array(0));
+		} else {
+			$query->set('author__in', $author_ids);
+		}
+		if (!is_user_logged_in()) {
+			$query->set('has_password', false);
+		}
+		$query->set('orderby', 'date');
+		$query->set('order', 'DESC');
+	}
+
+	public function replace_public_author_search_clause($search, $query) {
+		if (!is_admin() && $query->is_main_query() && $query->is_search() && '1' === (string) $query->get('mdt_public_author')) {
+			return '';
+		}
+		return $search;
+	}
+
+	private function public_author_search_name($query) {
+		$display_name = stripslashes((string) $query->get('s'));
+		// WP_Query 在 pre_get_posts 之後才解碼 pretty-permalink 的搜尋字串；此處先套用同一規則供作者比對。
+		if (empty($_GET['s'])) {
+			$display_name = urldecode($display_name);
+		}
+		return $display_name;
+	}
+
+	private function find_public_author_ids($display_name) {
+		if ('' === $display_name) {
+			return array();
+		}
+
+		global $wpdb;
+		$authors = $wpdb->get_results($wpdb->prepare(
+			"SELECT ID, user_login, display_name FROM {$wpdb->users} WHERE display_name = %s",
+			$display_name
+		));
+		$author_ids = array();
+		foreach ($authors as $author) {
+			// MySQL 的使用者欄位通常不分大小寫；公開名稱規則則使用 PHP 嚴格比較，兩處必須一致。
+			if ((string) $author->display_name === $display_name && (string) $author->display_name !== (string) $author->user_login) {
+				$author_ids[] = (int) $author->ID;
+			}
+		}
+		return array_values(array_unique($author_ids));
+	}
+
+	public function hide_author_sitemap_provider($provider, $name) {
+		return 'users' === $name ? false : $provider;
+	}
+
+	public function redirect_hidden_author_archive() {
+		$author_id = get_query_var('author');
+		$author_name = get_query_var('author_name');
+		if (!is_author() && empty($author_id) && empty($author_name)) {
+			return;
+		}
+
+		wp_safe_redirect(home_url('/'), 301);
+		exit;
+	}
+
+	public function hide_oembed_author($data, $post, $width, $height) {
+		if (!is_array($data)) {
+			return $data;
+		}
+
+		$author = is_object($post) && isset($post->post_author) ? get_userdata($post->post_author) : false;
+		$identity = $this->public_author_identity($author);
+		if (MDT_HIDE_AUTHOR_NAME && array_key_exists('author_name', $data)) {
+			$data['author_name'] = $identity['name'];
+		}
+		if (MDT_HIDE_AUTHOR_LINK && array_key_exists('author_url', $data)) {
+			$data['author_url'] = $identity['searchable'] ? $identity['url'] : home_url('/');
+		}
+
+		return $data;
 	}
 
 	// 預設不顯示出系統輸出的作者連結與頁面，避免資安問題
@@ -2184,10 +2304,55 @@ jQuery(document).ready(function(){
 			return $name;
 		}
 		global $authordata;
-		if (is_object($authordata)) {
-			return ($authordata->display_name != $authordata->user_login) ? $authordata->display_name : MDT_AUTHOR_DISPLAY_NAME;
+		return $this->public_author_name($authordata);
+	}
+
+	public function hide_author_display_name($name, $user_id, $original_user_id) {
+		if (is_admin()) {
+			return $name;
 		}
-		return MDT_AUTHOR_DISPLAY_NAME;
+		$author = get_userdata($user_id);
+		return $this->public_author_name($author);
+	}
+
+	public function hide_comment_author_name($name, $comment_id, $comment) {
+		if (is_admin() || !is_object($comment) || empty($comment->user_id)) {
+			return $name;
+		}
+		return $this->public_author_name(get_userdata($comment->user_id));
+	}
+
+	public function hide_rest_comment_author($response, $comment, $request) {
+		if (is_user_logged_in() || !is_object($response) || !method_exists($response, 'get_data') || !method_exists($response, 'set_data') || !is_object($comment) || empty($comment->user_id)) {
+			return $response;
+		}
+		$data = $response->get_data();
+		if (is_array($data) && array_key_exists('author_name', $data)) {
+			$data['author_name'] = $this->public_author_name(get_userdata($comment->user_id));
+			$response->set_data($data);
+		}
+		return $response;
+	}
+
+	private function public_author_name($author) {
+		$identity = $this->public_author_identity($author);
+		return $identity['name'];
+	}
+
+	private function public_author_identity($author) {
+		$identity = array(
+			'name' => MDT_AUTHOR_DISPLAY_NAME,
+			'url' => '',
+			'searchable' => false,
+		);
+		if (!is_object($author) || !isset($author->display_name, $author->user_login) || $author->display_name === $author->user_login) {
+			return $identity;
+		}
+
+		$identity['name'] = $author->display_name;
+		$identity['url'] = add_query_arg('mdt_public_author', '1', get_search_link($author->display_name));
+		$identity['searchable'] = true;
+		return $identity;
 	}
 
 	// 取消站內的全球大頭貼功能，全改為預設大頭貼

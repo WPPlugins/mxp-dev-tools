@@ -6,8 +6,8 @@
  * Requires at least: 5.5
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.13
- * Version: 3.6.13
+ * Stable tag: 3.6.15
+ * Version: 3.6.15
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -41,7 +41,7 @@ require_once dirname(__FILE__) . '/includes/class-site-manager-console.php';
 class MDTSiteManager {
 	public $plugin_slug = 'mdt-site-manager';
 	public $console;
-	public static $VERSION = '3.6.13';
+	public static $VERSION = '3.6.15';
 
 	public function __construct() {
 		$this->console = new MDTSiteManagerConsole($this);

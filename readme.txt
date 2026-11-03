@@ -5,7 +5,7 @@ Tags: development, snippets, database, migration, security
 Requires at least: 5.5
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.6.13
+Stable tag: 3.6.15
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -47,7 +47,7 @@ WordPress 開發與維運工具箱，整合外掛安裝、資料庫維護、搬�
 
 Snippets 子外掛會直接接管多個 WordPress hook，適合用 `wp-config.php` 先定義 `MDT_*` 常數後再啟用。
 
-* 安全強化：停用 XML-RPC、隱藏 REST 使用者資料、移除多種前端 metadata/oEmbed/shortlink 輸出、隱藏作者資訊與頭像、停用 self-ping。
+* 安全強化：停用 XML-RPC；匿名 REST Users 路由統一回 404；原生作者頁與使用者 sitemap 不提供帳號枚舉；設定過公開顯示名稱的作者會連到同名作者的專用搜尋，login 衍生的預設「小編」維持不可點擊；oEmbed、傳統佈景與區塊佈景共用作者顯示名遮蔽；另移除多種前端 metadata/oEmbed/shortlink 輸出、隱藏頭像並停用 self-ping。
 * HTTP 標頭：動態前台回應會停用舊式瀏覽器 XSS Auditor，輸出 MIME sniffing、同源 frame、cross-domain policy 與 referrer policy 防護；HSTS 應由 nginx、Apache、Load Balancer 或 CDN 在所有 HTTPS 回應統一設定。`script-src` 等資源載入 CSP 不由此外掛預設接管。
 * 檔案修改保護：預設啟用 `DISALLOW_FILE_MODS` / `DISALLOW_FILE_EDIT`，並保護指定管理員不被一般後台列表、編輯、刪除或降權流程影響。
 * 登入與後台調整：登入頁 Logo、登入後導向、管理信箱同步、註冊開關、封鎖使用者登入、顯示內容/分類/使用者 ID、使用者註冊時間欄位、隱藏非管理員更新提示與 Customize 選單。
@@ -112,10 +112,11 @@ Site Manager 用來把多個 WordPress 站台整理成一個維運主控台，�
 
 Hide Login Page 沒有設定頁，透過常數控制：
 
-* `MDT_LOGIN_PATH`：預設 `admin-staff`，登入網址會變成 `/admin-staff/`；未啟用 pretty permalink 時使用 `/?admin-staff`。
+* `MDT_LOGIN_PATH`：預設 `admin-staff`，登入網址會變成 `/admin-staff/`；未啟用 pretty permalink 時使用 `/?admin-staff`。預設字串與外掛原始碼都是公開資訊，正式站必須在 WordPress 載入前定義每站不同且不可預測的值。
 * `MDT_LOGIN_PATH_DISPLAY`：預設 `true`；設為 `false` 時可在外掛列表隱藏此子外掛。
 
-啟用後，`wp-login.php`、`/login`、`wp-register`、`wp-activate` 與非 multisite 的 `wp-signup` 會走 404 流程；未登入的 `/wp-admin/` 請求也會被導到 `/404`。此外掛也會改寫 WordPress 產生的登入 URL、redirect URL、welcome email 中的登入連結，以及 WooCommerce 密碼重設連結。
+啟用後，`wp-login.php`、`/login`、`wp-register`、`wp-activate` 與非 multisite 的 `wp-signup` 會走 404 流程；未登入的 `/wp-admin/` 請求也會被導到 `/404`。此外掛也會改寫 WordPress 產生的登入 URL、redirect URL、welcome email 中的登入連結，以及 WooCommerce 密碼重設連結。公開文章密碼表單會改用只接受 `POST action=postpass` 的原生處理入口，不再輸出自訂登入路徑。
+登入路徑隱藏只能降低通用掃描雜訊，不是身分驗證或存取控制。若主題、區塊、小工具或第三方外掛刻意向匿名訪客輸出 `wp_login_url()`／註冊連結，自訂路徑仍會出現在公開 HTML；此需求與「路徑不可公開」互斥，應移除該公開登入元件，並另外啟用強密碼、MFA、速率限制與此外掛的登入 honeypot。
 
 = Dev Tools: Feedback Reporter - Mxp.TW（全站問題回報） =
 
@@ -237,6 +238,12 @@ Yes. Database search/replace, optimization, cleanup, reset, bulk author changes,
 
 == Upgrade Notice ==
 
+= 3.6.15 =
+Snippets 在不恢復原生作者頁與帳號識別資訊的前提下，讓明確設定的公開顯示名稱連到專用搜尋，列出所有同名作者的公開文章；一般全文搜尋與預設「小編」行為維持不變。
+
+= 3.6.14 =
+Snippets 補齊 oEmbed、REST Users、作者彙整頁、使用者 sitemap 與區塊作者名稱的帳號枚舉防護；Hide Login Page 的公開文章密碼表單不再輸出自訂登入路徑。
+
 = 3.6.13 =
 Snippets 強化登入頁 Logo URL 正規化與輸出安全，整理動態前台安全 HTTP 標頭，並修正登入後目的地優先序與移除不安全的舊 cookie 跳轉流程。
 
@@ -281,6 +288,19 @@ Feedback Reporter 啟用後預設可保存本機回報；log 頁面會提示 web
 
 
 == Changelog ==
+
+= 3.6.15 =
+
+* Snippets 將明確設定的公開顯示名稱連到專用作者搜尋；搜尋以完整顯示名稱比對使用者，支援多位同名作者，並沿用 WordPress 公開文章、密碼保護與分頁限制。
+* 專用作者搜尋不恢復原生作者 archive、`user_nicename` 或數字 ID；login 衍生的預設「小編」仍不可點擊，普通內容搜尋也不會被擴張為作者搜尋。
+* oEmbed 的 `author_url` 與前台作者連結使用相同公開身分規則：明確公開顯示名稱連到專用搜尋，否則維持站台首頁。
+
+= 3.6.14 =
+
+* Snippets 的作者隱藏現在涵蓋 oEmbed `author_name`／`author_url`、區塊佈景直接讀取的 `display_name`、註冊用戶留言的前台與 REST 作者名稱、作者彙整頁，以及 WordPress 5.5 起的使用者 sitemap。
+* 匿名 `wp/v2/users` collection、單筆、搜尋與 HEAD 請求統一回相同 404；不再以空陣列保留命中筆數、`X-WP-Total` 或既有 ID／不存在 ID 的狀態差異，已驗證登入的 REST 用戶維持原功能。
+* Hide Login Page 的文章密碼表單改用只接受 POST 的原生 `wp-login.php?action=postpass` 處理器，頁面與 RSS 不再洩露 `MDT_LOGIN_PATH`；既有登入路徑與舊入口 404 行為維持不變。
+* 文件明確標示預設 `admin-staff` 是公開資訊，登入路徑隱藏只用於降低掃描雜訊；正式站應設定每站唯一值，且不得同時向匿名頁面輸出公開登入元件並期待路徑保密。
 
 = 3.6.13 =
 
