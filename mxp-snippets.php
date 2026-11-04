@@ -6,8 +6,8 @@
  * Requires at least: 5.5
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.15
- * Version: 3.6.15
+ * Stable tag: 3.6.20
+ * Version: 3.6.20
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -249,6 +249,14 @@ if (!defined("MDT_ENABLE_REMOVE_VERSION_QUERY")) {
 if (!defined("MDT_ENABLE_COMMENT_SPAM_FUCKOFF")) {
 	define('MDT_ENABLE_COMMENT_SPAM_FUCKOFF', true);
 }
+// 預設關閉非白名單 post type 的新內容留言；既有內容會執行一次性狀態正規化
+if (!defined('MDT_ENABLE_COMMENT_DEFAULT_CLOSED')) {
+	define('MDT_ENABLE_COMMENT_DEFAULT_CLOSED', true);
+}
+// 新內容預設開放留言的 post type；單篇儲存的 comment_status 始終是最終狀態
+if (!defined('MDT_COMMENT_DEFAULT_OPEN_POST_TYPES')) {
+	define('MDT_COMMENT_DEFAULT_OPEN_POST_TYPES', array('post'));
+}
 // 前端給留言機器人看的字串
 if (!defined("MDT_COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT")) {
 	define('MDT_COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT', 'FUCK OFF SPAM! If you are not a comment bot, please find a way to contact the site administrator. 如果你不是留言機器人，請想辦法聯繫網站管理員。');
@@ -257,13 +265,13 @@ if (!defined("MDT_COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT")) {
 if (!defined("MDT_ENABLE_LOGIN_BOT_FUCKOFF")) {
 	define('MDT_ENABLE_LOGIN_BOT_FUCKOFF', true);
 }
-// Contact Form 7 Honeypot 整合預設關閉
+// Contact Form 7 Honeypot 整合預設開啟；未安裝 CF7 時不註冊實際表單
 if (!defined('MDT_ENABLE_CONTACT_FORM_7_HONEYPOT')) {
-	define('MDT_ENABLE_CONTACT_FORM_7_HONEYPOT', false);
+	define('MDT_ENABLE_CONTACT_FORM_7_HONEYPOT', true);
 }
-// WooCommerce Honeypot 整合預設關閉
+// WooCommerce Honeypot 整合預設開啟；未安裝 WooCommerce 時保持無作用
 if (!defined('MDT_ENABLE_WOOCOMMERCE_HONEYPOT')) {
-	define('MDT_ENABLE_WOOCOMMERCE_HONEYPOT', false);
+	define('MDT_ENABLE_WOOCOMMERCE_HONEYPOT', true);
 }
 // 前端給登入註冊機器人看的字串
 if (!defined("MDT_LOGIN_BOT_FUCKOFF_DISPLAY_TEXT")) {
@@ -273,9 +281,13 @@ if (!defined("MDT_LOGIN_BOT_FUCKOFF_DISPLAY_TEXT")) {
 if (!defined('MDT_HONEYPOT_MIN_SECONDS')) {
 	define('MDT_HONEYPOT_MIN_SECONDS', 2);
 }
-// Honeypot token 最長有效秒數；前端會從 no-store 端點更新快取頁面的 token
-if (!defined('MDT_HONEYPOT_MAX_SECONDS')) {
-	define('MDT_HONEYPOT_MAX_SECONDS', 900);
+// 所有受保護表單的無狀態 PoW SHA-256 前導零位元難度
+if (!defined('MDT_HONEYPOT_POW_DIFFICULTY')) {
+	define('MDT_HONEYPOT_POW_DIFFICULTY', 18);
+}
+// 所有受保護表單的 PoW challenge 最長有效秒數
+if (!defined('MDT_HONEYPOT_POW_MAX_SECONDS')) {
+	define('MDT_HONEYPOT_POW_MAX_SECONDS', 60);
 }
 // 網站前端開啟 Basic Authentication 保護內容的功能（預設關閉）
 if (!defined("MDT_ENABLE_FRONTEND_BASIC_AUTH_PROTECT")) {
@@ -310,6 +322,7 @@ if (!defined('MDT_UPLOAD_FILE_SIZE_LIMIT')) {
 	define('MDT_UPLOAD_FILE_SIZE_LIMIT', 1024000);
 }
 require_once __DIR__ . '/includes/class-domain-expiry.php';
+require_once __DIR__ . '/includes/class-comment-policy.php';
 require_once __DIR__ . '/includes/class-honeypot.php';
 require_once __DIR__ . '/includes/honeypot/interface-integration.php';
 require_once __DIR__ . '/includes/honeypot/class-comment-router.php';
@@ -319,11 +332,16 @@ require_once __DIR__ . '/includes/honeypot/class-woocommerce.php';
 require_once __DIR__ . '/includes/honeypot/class-contact-form-7.php';
 
 class MDTSnippets {
+	private $comment_policy;
 	private $honeypot;
 	private $honeypot_integrations = array();
 	private $login_logo_url = '';
 
 	public function __construct() {
+		$this->comment_policy = new MDTCommentPolicy(
+			MDT_ENABLE_COMMENT_DEFAULT_CLOSED,
+			MDT_COMMENT_DEFAULT_OPEN_POST_TYPES
+		);
 		$honeypot_enabled = MDT_ENABLE_LOGIN_BOT_FUCKOFF
 			|| MDT_ENABLE_COMMENT_SPAM_FUCKOFF
 			|| MDT_ENABLE_WOOCOMMERCE_HONEYPOT

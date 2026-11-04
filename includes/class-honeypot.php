@@ -14,10 +14,11 @@ if (!defined('ABSPATH')) {
 final class MDTHoneypot {
 	const AJAX_ACTION = 'mxp_honeypot_token';
 	const SCRIPT_HANDLE = 'mxp-dev-tools-honeypot';
-	const SCRIPT_VERSION = '2.0.0';
-	const TOKEN_VERSION = 'v2';
+	const SCRIPT_VERSION = '4.0.0';
+	const POW_TOKEN_VERSION = 'v4';
 	const ACTION_FIELD = 'mxp_hp_action';
 	const TOKEN_FIELD = 'mxp_hp_token';
+	const POW_FIELD = 'mxp_hp_pow';
 
 	private $actions = array();
 
@@ -51,12 +52,15 @@ final class MDTHoneypot {
 		$token = $this->issue_token($action, $context);
 		$this->enqueue_script();
 		$endpoint = admin_url('admin-ajax.php');
-		$style = 'position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;';
+		$worker_url = add_query_arg('ver', self::SCRIPT_VERSION, plugins_url('assets/js/honeypot/pow-worker.js', __FILE__));
+		$hidden_style = 'position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;';
 
-		$html = '<span data-mxp-honeypot="1" data-endpoint="' . esc_url($endpoint) . '" data-form-action="' . esc_attr($action) . '" data-form-context="' . esc_attr($context) . '" data-issued-at="' . esc_attr($token['issued_at']) . '" data-min-submit-at="' . esc_attr($token['min_submit_at']) . '" data-expires-at="' . esc_attr($token['expires_at']) . '">';
+		$html = '<span data-mxp-honeypot="1" data-endpoint="' . esc_url($endpoint) . '" data-form-action="' . esc_attr($action) . '" data-form-context="' . esc_attr($context) . '" data-server-time="' . esc_attr($token['server_time']) . '" data-issued-at="' . esc_attr($token['issued_at']) . '" data-min-submit-at="' . esc_attr($token['min_submit_at']) . '" data-expires-at="' . esc_attr($token['expires_at']) . '" data-pow-required="1" data-pow-difficulty="' . esc_attr($token['pow_difficulty']) . '" data-pow-worker="' . esc_url($worker_url) . '" data-pow-pending-text="' . esc_attr__('Completing security verification. Please wait...', 'mxp-dev-tools') . '" data-pow-error-text="' . esc_attr__('Security verification could not be completed. Please try again.', 'mxp-dev-tools') . '">';
 		$html .= '<input type="hidden" name="' . esc_attr(self::ACTION_FIELD) . '" value="' . esc_attr($action) . '" />';
 		$html .= '<input type="hidden" name="' . esc_attr(self::TOKEN_FIELD) . '" value="' . esc_attr($token['token']) . '" />';
-		$html .= '<span style="' . esc_attr($style) . '" aria-hidden="true">';
+		$html .= '<input type="hidden" name="' . esc_attr(self::POW_FIELD) . '" value="" />';
+		$html .= '<span data-mxp-pow-status="1" role="status" aria-live="polite" style="' . esc_attr($hidden_style) . '"></span>';
+		$html .= '<span style="' . esc_attr($hidden_style) . '" aria-hidden="true">';
 		$html .= '<label>Contact email <input type="text" name="' . esc_attr($token['honeypot_field']) . '" value="" tabindex="-1" autocomplete="off" /></label>';
 		$html .= '</span></span>';
 		return $html;
@@ -91,33 +95,52 @@ final class MDTHoneypot {
 		}
 
 		$token = wp_unslash($submission[self::TOKEN_FIELD]);
-		if (768 < strlen($token)) {
+		if (1024 < strlen($token)) {
 			return $this->validation_error('mxp_honeypot_token_format');
 		}
 		$parts = explode('|', $token);
-		if (6 !== count($parts)) {
+		if (8 !== count($parts)) {
 			return $this->validation_error('mxp_honeypot_token_format');
 		}
-		list($version, $token_action, $token_context, $issued_at_raw, $nonce, $signature) = $parts;
-		if (self::TOKEN_VERSION !== $version || $expected_action !== $token_action || $expected_context !== $token_context) {
+
+		list($version, $token_action, $token_context, $issued_at_raw, $expires_at_raw, $difficulty_raw, $nonce, $signature) = $parts;
+		if (self::POW_TOKEN_VERSION !== $version || $expected_action !== $token_action || $expected_context !== $token_context) {
 			return $this->validation_error('mxp_honeypot_token_scope');
 		}
-		if (1 !== preg_match('/\A[0-9]{1,12}\z/', $issued_at_raw)) {
-			return $this->validation_error('mxp_honeypot_token_time');
-		}
-		if (1 !== preg_match('/\A[A-Za-z0-9]{32}\z/', $nonce)) {
-			return $this->validation_error('mxp_honeypot_token_nonce');
+		if (1 !== preg_match('/\A[0-9]{1,12}\z/', $issued_at_raw)
+			|| 1 !== preg_match('/\A[0-9]{1,12}\z/', $expires_at_raw)
+			|| 1 !== preg_match('/\A[0-9]{1,2}\z/', $difficulty_raw)
+			|| 1 !== preg_match('/\A[A-Za-z0-9]{32}\z/', $nonce)) {
+			return $this->validation_error('mxp_honeypot_token_format');
 		}
 
-		$payload = $version . '|' . $token_action . '|' . $token_context . '|' . $issued_at_raw . '|' . $nonce;
-		$expected_signature = wp_hash($payload, 'nonce');
+		$signed_payload = implode('|', array_slice($parts, 0, 7));
+		$expected_signature = wp_hash($signed_payload, 'nonce');
 		if (!hash_equals($expected_signature, $signature)) {
 			return $this->validation_error('mxp_honeypot_token_signature');
 		}
 
-		$elapsed = time() - (int) $issued_at_raw;
-		if ($elapsed < $this->minimum_seconds() || $elapsed > $this->maximum_seconds()) {
+		$issued_at = (int) $issued_at_raw;
+		$expires_at = (int) $expires_at_raw;
+		$difficulty = (int) $difficulty_raw;
+		$now = time();
+		if ($issued_at > $now
+			|| $now - $issued_at < $this->minimum_seconds()
+			|| $expires_at < $now
+			|| $expires_at <= $issued_at
+			|| $expires_at - $issued_at > $this->pow_maximum_seconds()
+			|| $difficulty < 8
+			|| $difficulty > 24) {
 			return $this->validation_error('mxp_honeypot_token_age');
+		}
+
+		if (!isset($submission[self::POW_FIELD]) || !is_string($submission[self::POW_FIELD])) {
+			return $this->validation_error('mxp_honeypot_pow_missing');
+		}
+		$counter_raw = wp_unslash($submission[self::POW_FIELD]);
+		if (1 !== preg_match('/\A(?:0|[1-9][0-9]{0,9})\z/', $counter_raw)
+			|| 2147483647 < (float) $counter_raw) {
+			return $this->validation_error('mxp_honeypot_pow_format');
 		}
 
 		$honeypot_field = $this->honeypot_field_name($nonce, $signature);
@@ -126,6 +149,15 @@ final class MDTHoneypot {
 		}
 		if ('' !== wp_unslash($submission[$honeypot_field])) {
 			return $this->validation_error('mxp_honeypot_field_filled');
+		}
+
+		$payload_hash = $this->submission_payload_hash($submission, $honeypot_field);
+		if (is_wp_error($payload_hash)) {
+			return $payload_hash;
+		}
+		$proof_hash = hash('sha256', $token . hex2bin($payload_hash) . pack('N', (int) $counter_raw), true);
+		if (!$this->has_leading_zero_bits($proof_hash, $difficulty)) {
+			return $this->validation_error('mxp_honeypot_pow_invalid');
 		}
 		return true;
 	}
@@ -161,8 +193,10 @@ final class MDTHoneypot {
 
 	private function issue_token($action, $context) {
 		$issued_at = time();
+		$expires_at = $issued_at + $this->pow_maximum_seconds();
+		$difficulty = $this->pow_difficulty();
 		$nonce = wp_generate_password(32, false, false);
-		$payload = self::TOKEN_VERSION . '|' . $action . '|' . $context . '|' . $issued_at . '|' . $nonce;
+		$payload = self::POW_TOKEN_VERSION . '|' . $action . '|' . $context . '|' . $issued_at . '|' . $expires_at . '|' . $difficulty . '|' . $nonce;
 		$signature = wp_hash($payload, 'nonce');
 		return array(
 			'action' => $action,
@@ -172,7 +206,9 @@ final class MDTHoneypot {
 			'server_time' => $issued_at,
 			'issued_at' => $issued_at,
 			'min_submit_at' => $issued_at + $this->minimum_seconds(),
-			'expires_at' => $issued_at + $this->maximum_seconds(),
+			'expires_at' => $expires_at,
+			'pow_required' => true,
+			'pow_difficulty' => $difficulty,
 		);
 	}
 
@@ -215,8 +251,96 @@ final class MDTHoneypot {
 		return max(0, (int) MDT_HONEYPOT_MIN_SECONDS);
 	}
 
-	private function maximum_seconds() {
-		return max($this->minimum_seconds() + 1, (int) MDT_HONEYPOT_MAX_SECONDS);
+	/**
+	 * Hashes every successful scalar control except the proof's own fields and
+	 * the dynamic decoy. File controls are intentionally outside this scalar
+	 * payload contract; their accompanying form fields remain bound.
+	 */
+	private function submission_payload_hash($submission, $honeypot_field) {
+		$entries = array();
+		$submission = wp_unslash($submission);
+		foreach ($submission as $name => $value) {
+			$name = (string) $name;
+			if ($this->is_internal_payload_field($name, $honeypot_field)) {
+				continue;
+			}
+			if (!$this->flatten_payload_value($name, $value, $entries)) {
+				return $this->validation_error('mxp_honeypot_pow_payload');
+			}
+		}
+
+		usort($entries, array($this, 'compare_payload_entries'));
+		$hash = hash_init('sha256');
+		foreach ($entries as $entry) {
+			$name = $entry[0];
+			$value = $entry[1];
+			hash_update($hash, strlen($name) . ':' . $name . ':' . strlen($value) . ':');
+			hash_update($hash, $value);
+		}
+		return hash_final($hash);
+	}
+
+	private function is_internal_payload_field($name, $honeypot_field) {
+		return self::ACTION_FIELD === $name
+			|| self::TOKEN_FIELD === $name
+			|| self::POW_FIELD === $name
+			|| $honeypot_field === $name
+			|| in_array($name, array(
+				'g-recaptcha-response',
+				'h-captcha-response',
+				'cf-turnstile-response',
+				'_wpcf7_recaptcha_response',
+			), true);
+	}
+
+	private function flatten_payload_value($name, $value, &$entries) {
+		if (is_string($value)) {
+			$entries[] = array($name, str_replace(array("\r\n", "\r"), "\n", $value));
+			return true;
+		}
+		if (!is_array($value)) {
+			return false;
+		}
+		foreach ($value as $key => $child) {
+			if (is_int($key)) {
+				$child_name = $name . '[]';
+			} else {
+				$child_name = $name . '[' . (string) $key . ']';
+			}
+			if (!$this->flatten_payload_value($child_name, $child, $entries)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private function compare_payload_entries($left, $right) {
+		$name_comparison = strcmp($left[0], $right[0]);
+		return 0 !== $name_comparison ? $name_comparison : strcmp($left[1], $right[1]);
+	}
+
+	private function pow_difficulty() {
+		return min(24, max(8, (int) MDT_HONEYPOT_POW_DIFFICULTY));
+	}
+
+	private function pow_maximum_seconds() {
+		$configured = min(300, max(3, (int) MDT_HONEYPOT_POW_MAX_SECONDS));
+		return max($this->minimum_seconds() + 1, $configured);
+	}
+
+	private function has_leading_zero_bits($hash, $difficulty) {
+		$full_bytes = intdiv($difficulty, 8);
+		for ($index = 0; $index < $full_bytes; $index++) {
+			if (0 !== ord($hash[$index])) {
+				return false;
+			}
+		}
+		$remaining_bits = $difficulty % 8;
+		if (0 === $remaining_bits) {
+			return true;
+		}
+		$mask = (0xff << (8 - $remaining_bits)) & 0xff;
+		return 0 === (ord($hash[$full_bytes]) & $mask);
 	}
 
 	private function validation_error($code) {

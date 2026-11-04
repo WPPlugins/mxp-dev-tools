@@ -54,6 +54,13 @@ final class MDTHoneypotContactForm7 implements MDTHoneypotIntegration {
 		if ($spam) {
 			return true;
 		}
+		// Contact Form 7 5.2.x passes only the spam flag. Newer releases also
+		// pass the current submission as the second filter argument.
+		if (null === $submission
+			&& class_exists('WPCF7_Submission')
+			&& is_callable(array('WPCF7_Submission', 'get_instance'))) {
+			$submission = \WPCF7_Submission::get_instance();
+		}
 		if (!is_object($submission) || !is_callable(array($submission, 'get_contact_form')) || !is_callable(array($submission, 'get_posted_data'))) {
 			return true;
 		}
@@ -66,7 +73,7 @@ final class MDTHoneypotContactForm7 implements MDTHoneypotIntegration {
 		$result = $this->honeypot->validate_submission(
 			self::ACTION,
 			$context,
-			$submission->get_posted_data()
+			$_POST
 		);
 		if (!is_wp_error($result)) {
 			return false;

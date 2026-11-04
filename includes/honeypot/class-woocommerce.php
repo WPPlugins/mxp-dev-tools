@@ -49,7 +49,7 @@ final class MDTHoneypotWooCommerce implements MDTHoneypotCommentIntegration {
 			'woocommerce_resetpass',
 		);
 		foreach ($actions as $action) {
-			$this->honeypot->register_action($action);
+			$this->honeypot->register_action($action, array($this, 'context_is_allowed'));
 		}
 
 		add_action('woocommerce_login_form', array($this, 'render_login_fields'));
@@ -63,6 +63,10 @@ final class MDTHoneypotWooCommerce implements MDTHoneypotCommentIntegration {
 
 	public function owns_product_review($post_id) {
 		return class_exists('WooCommerce') && 'product' === get_post_type(absint($post_id));
+	}
+
+	public function context_is_allowed($context) {
+		return '' === $context && class_exists('WooCommerce');
 	}
 
 	public function render_login_fields() {
@@ -179,7 +183,10 @@ final class MDTHoneypotWooCommerce implements MDTHoneypotCommentIntegration {
 					return $form;
 				}
 
-				$fields = $this->honeypot->render_fields($action);
+				$context = 'comment' === $action
+					? $this->form_field_value($form, 'comment_post_ID')
+					: '';
+				$fields = $this->honeypot->render_fields($action, $context);
 				$position = strripos($form, '</form');
 				if ('' === $fields || false === $position) {
 					return $form;
@@ -251,6 +258,28 @@ final class MDTHoneypotWooCommerce implements MDTHoneypotCommentIntegration {
 		$name = preg_quote($name, '/');
 		return 1 === preg_match('/\bname\s*=\s*(["\'])' . $name . '\1/i', $form)
 			|| 1 === preg_match('/\bname\s*=\s*' . $name . '(?=\s|\/?>)/i', $form);
+	}
+
+	private function form_field_value($form, $name) {
+		if (!is_string($form) || !is_string($name)) {
+			return '';
+		}
+		if (false === preg_match_all('/<input\b[^>]*>/i', $form, $matches) || empty($matches[0])) {
+			return '';
+		}
+		foreach ($matches[0] as $input) {
+			if (!$this->form_has_field($input, $name)) {
+				continue;
+			}
+			if (1 === preg_match('/\bvalue\s*=\s*(["\'])(.*?)\1/is', $input, $value_match)) {
+				return html_entity_decode($value_match[2], ENT_QUOTES, get_bloginfo('charset'));
+			}
+			if (1 === preg_match('/\bvalue\s*=\s*([^\s>\/]+)/i', $input, $value_match)) {
+				return html_entity_decode($value_match[1], ENT_QUOTES, get_bloginfo('charset'));
+			}
+			return '';
+		}
+		return '';
 	}
 
 	private function has_nonce_marker($field, $generic_action) {

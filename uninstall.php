@@ -33,6 +33,17 @@ foreach ($keys as $index => $key) {
     $sql = 'DELETE FROM ' . $table . ' WHERE ' . $column . ' LIKE %s';
     $del = $wpdb->query($wpdb->prepare($sql, $key));
 }
+// Comment policy migration state is stored per site, including when network activated.
+if (is_multisite() && function_exists('get_sites')) {
+    $site_ids = get_sites(array('fields' => 'ids', 'number' => 0));
+    foreach ($site_ids as $site_id) {
+        switch_to_blog((int) $site_id);
+        delete_option('mdt_comment_policy_migration_version');
+        restore_current_blog();
+    }
+} else {
+    delete_option('mdt_comment_policy_migration_version');
+}
 // 清除超連結目錄中的檔案
 $mxpdev_folder = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR . '/uploads/MXPDEV/');
 if (is_dir($mxpdev_folder)) {

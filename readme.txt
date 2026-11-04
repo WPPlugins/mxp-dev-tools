@@ -5,7 +5,7 @@ Tags: development, snippets, database, migration, security
 Requires at least: 5.5
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.6.15
+Stable tag: 3.6.20
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -53,7 +53,8 @@ Snippets 子外掛會直接接管多個 WordPress hook，適合用 `wp-config.ph
 * 登入與後台調整：登入頁 Logo、登入後導向、管理信箱同步、註冊開關、封鎖使用者登入、顯示內容/分類/使用者 ID、使用者註冊時間欄位、隱藏非管理員更新提示與 Customize 選單。
 * 登入頁 Logo：在 WordPress 載入前定義 `MDT_LOGINPAGE_LOGO_URL`；只接受不含帳密的 HTTP/HTTPS URL。中文網域、路徑、查詢與 fragment 會正規化為 Punycode／percent-encoding，既有 `%XX` 編碼不會重複處理。
 * 媒體與上傳政策：可停用縮圖產生、停用大圖縮放、上傳圖片大小限制、自動填入圖片標題/alt/content，並對特權管理員與一般使用者套用不同的檔案大小與 MIME 規則。
-* Bot/垃圾防護：WordPress 公開登入、註冊、忘記/重設密碼、多站註冊、留言與文章密碼表單使用 action-bound honeypot 與短效簽章 token；WooCommerce 與 Contact Form 7 則各自提供預設關閉的獨立整合開關。
+* Bot/垃圾防護：WordPress 公開登入、註冊、忘記/重設密碼、多站註冊、留言與文章密碼表單，以及 WooCommerce、Contact Form 7 已支援表單，預設使用 action-bound honeypot、短效簽章 token 與前端 PoW；未安裝選用外掛時不會攔截請求。
+* 留言預設白名單：新內容預設只讓 `post` 開放留言，`page`、附件、商品與其他自訂 post type 預設關閉；首次由管理員載入後台時，既有非白名單內容也會一次性關閉，但保留既有留言。
 * 前台 Basic Auth：可啟用簡易前台驗證，並以指定 query key/cookie 暫時略過。
 * 外部 HTTP 請求管控：可封鎖指定網域，或啟用全域封鎖後只允許白名單。
 * 站台健康回報與自動更新排程：可透過排程回報站台資訊，也可在排程內更新指定外掛。
@@ -68,17 +69,28 @@ Snippets 子外掛會直接接管多個 WordPress hook，適合用 `wp-config.ph
 * `MDT_ENABLE_LOGIN_REDIRECT`：預設 `true`。登入請求帶有 WordPress 驗證通過的明確 `redirect_to` 時優先返回該位置；未指定時，`editor`、`administrator`、`author`、`shop_manager` 會前往後台，其他角色沿用 WordPress 原始目的地。設為 `false` 時完全交回 WordPress 處理。
 * `mxp_dev_admin_roles` filter：調整未指定 `redirect_to` 時要導向後台的角色清單。
 
+留言開關政策：
+
+* `MDT_ENABLE_COMMENT_DEFAULT_CLOSED`：預設 `true`。設為 `false` 時不改寫新內容預設值、不執行一次性遷移，也不攔截既有項目的留言狀態；若先前已完成遷移，停用功能不會自動還原已儲存的 `comment_status`。
+* `MDT_COMMENT_DEFAULT_OPEN_POST_TYPES`：新內容預設開放留言的 post type，預設為 `array('post')`。可在外掛載入前以 `wp-config.php` 常數替換完整陣列，或使用 `mxp_dev_comment_default_open_post_types` filter 調整。
+* 功能啟用後，具 `manage_options` 權限的管理員首次載入該站後台時，會把既有且不在白名單內的 `comment_status=open` 一次性改為 `closed`；既有留言與 `ping_status` 不變。多站環境各站分別執行。
+* 白名單只決定新內容的預設值與首次遷移範圍，不是永久封鎖規則。遷移完成後以 WordPress 原生單篇「允許留言」狀態為準：管理員可手動開放任何頁面、附件、商品或 CPT，也可關閉單篇文章。日後增加白名單 post type 不會自動重開舊內容。
+* 更新後應清除頁面/CDN 快取，避免已關閉內容的舊快取仍顯示表單；WordPress 接收留言時仍會依資料庫狀態拒絕已關閉項目。
+
 Honeypot 常用設定與行為：
 
-* `MDT_ENABLE_LOGIN_BOT_FUCKOFF`：預設 `true`。保護 WordPress 登入、註冊、忘記密碼、重設密碼、多站註冊及文章密碼表單，不會自動啟用 WooCommerce 表單保護。
-* `MDT_ENABLE_COMMENT_SPAM_FUCKOFF`：預設 `true`。保護 WordPress 標準留言；WooCommerce 商品評論由獨立開關控制。
-* `MDT_ENABLE_WOOCOMMERCE_HONEYPOT`：預設 `false`。啟用後完整保護 WooCommerce My Account/Classic 登入、註冊、忘記密碼、重設密碼，以及 Classic 商品評論與 `woocommerce/product-review-form` block。標準 form hook／`comment_form()` 會正常注入；主題覆寫模板即使漏掉內部 hook，只要仍由 WooCommerce `wc_get_template()` 載入並保留原生提交欄位，也會由 template fallback 精準補入一次。
-* `MDT_ENABLE_CONTACT_FORM_7_HONEYPOT`：預設 `false`。啟用後保護 Contact Form 7 表單；token 會綁定個別表單 ID，驗證失敗由 Contact Form 7 原生 spam 流程處理。
-* `MDT_HONEYPOT_MIN_SECONDS`：表單至少停留秒數，預設 `2`。
-* `MDT_HONEYPOT_MAX_SECONDS`：token 最長有效秒數，預設 `900`（15 分鐘）。
-* token 綁定表單 action、選用 context、時間與隨機值；缺少、格式錯誤、簽章錯誤、跨表單使用、過快、過期、誘餌欄位缺少或被填入都會被拒絕。WordPress、WooCommerce 帳號與商品評論回應 HTTP 403；Contact Form 7 標記為 spam 且不寄信。
-* 表單 HTML 內含可直接使用的短效 token；前端另以 `no-store` POST 端點在載入、表單 reset、BFCache 還原及到期前刷新，因此完整頁面快取不會固定沿用過期 token。JavaScript 或刷新端點失效時不會放寬後端驗證。
-* 版本更新後須清除既有頁面/CDN 快取，確保舊版、未載入刷新腳本的表單不會殘留。
+* `MDT_ENABLE_LOGIN_BOT_FUCKOFF`：預設 `true`。保護 WordPress 登入、註冊、忘記密碼、重設密碼、多站註冊及文章密碼表單。
+* `MDT_ENABLE_COMMENT_SPAM_FUCKOFF`：預設 `true`。保護 WordPress 標準留言與附件留言。
+* `MDT_ENABLE_WOOCOMMERCE_HONEYPOT`：預設 `true`。完整保護 WooCommerce My Account/Classic 登入、註冊、忘記密碼、重設密碼，以及 Classic 商品評論與 `woocommerce/product-review-form` block。標準 form hook／`comment_form()` 會正常注入；主題覆寫模板即使漏掉內部 hook，只要仍由 WooCommerce `wc_get_template()` 載入並保留原生提交欄位，也會由 template fallback 精準補入一次。未安裝 WooCommerce 時不會攔截一般請求；可在外掛載入前定義為 `false` 關閉整合。
+* `MDT_ENABLE_CONTACT_FORM_7_HONEYPOT`：預設 `true`。保護 Contact Form 7 表單，challenge 綁定個別表單 ID，驗證失敗由 Contact Form 7 原生 spam 流程處理。未安裝 Contact Form 7 時不會攔截一般請求；可在外掛載入前定義為 `false` 關閉整合。
+* `MDT_HONEYPOT_MIN_SECONDS`：challenge 簽發後最短可提交秒數，預設 `2`。
+* `MDT_HONEYPOT_POW_DIFFICULTY`：所有受保護表單的 SHA-256 Hashcash 前導零位元難度，預設 `18`，有效範圍 `8`～`24`；每增加一位，平均求解量約加倍。實際時間依裝置與瀏覽器而異，無法保證固定秒數。
+* `MDT_HONEYPOT_POW_MAX_SECONDS`：所有受保護表單的 PoW challenge 最長有效秒數，預設 `60`，有效範圍 `3`～`300`。
+* 所有已支援表單都要求 payload-bound PoW。challenge 僅簽署 action、context、時間、難度與隨機值；密碼和表單內容不會為取得 challenge 而額外傳到 token endpoint。Worker 在本機將 challenge、最終 scalar 表單 payload hash 與 counter 一起求解，伺服器由最終 POST 重建 payload hash 後無狀態驗證。
+* 前端會在輸入停止後背景準備 proof；即使瀏覽器或密碼管理器直接自動填入帳密而未觸發 input event，送出攔截器仍會重新讀取當下 `FormData`、等待 proof 完成，再恢復原生 submit event。計算期間提交按鈕會暫停並以 `aria-busy`／live status 表示；Worker、Web Crypto 或 challenge endpoint 失敗時保留表單內容並顯示錯誤，不會送出一個必定被後端拒絕的請求。
+* payload canonicalization 支援 scalar、重複欄位與巢狀陣列，統一換行並排除 token、proof、動態誘餌及由 reCAPTCHA／hCaptcha／Turnstile 自行驗證且可能在 submit listener 後才產生的短效 response。檔案 input 的二進位內容不納入 payload hash，但同一份表單的其他欄位仍須完成 PoW。
+* challenge endpoint 使用 `no-store` POST，且 token 無伺服器 session、資料表或 transient；頁面/CDN 快取、表單 reset 與 BFCache 還原都不會放寬後端驗證。完全相同 payload/proof 在有效期內仍可重送，登入節流、留言去重與其他業務限制仍由 WordPress／整合外掛處理。
+* 版本更新後須清除既有頁面/CDN 快取，並確認 `admin-ajax.php?action=mxp_honeypot_token` 不被快取；舊版 `v2`／`v3` token 與未載入新版 Worker 的表單會 fail closed。
 * 主題直接 `include` 自製表單、移除 WooCommerce 原生 nonce/提交欄位、改走自訂 AJAX/REST endpoint，已脫離 WooCommerce template/hook 契約，無法安全推斷表單語意，必須另外使用對應的輸出與 server-side 驗證 hook 整合。WPForms，以及 WooCommerce Checkout Blocks/Store API 結帳建帳與 Order Confirmation 延後建帳，目前也不在保護範圍內。
 
 網域到期檢查常用設定：
@@ -237,6 +249,21 @@ Yes. Database search/replace, optimization, cleanup, reset, bulk author changes,
 8. ** 資料庫關鍵字搜尋與取代工具 ** - 指定或全站資料表掃描固定字眼並取代的功能，搬家時換網域常用。
 
 == Upgrade Notice ==
+= 3.6.20 =
+Snippets 新增預設關閉留言的 post type 白名單政策：文章預設開放，頁面、附件、商品與其他 CPT 預設關閉；既有內容會執行一次性遷移，之後仍可用 WordPress 原生單篇控制明確開放或關閉。
+
+= 3.6.19 =
+Snippets 補齊 Contact Form 7 5.2.x 的舊版 spam filter 契約；已在 WordPress 5.5、PHP 7.4、WooCommerce 4.5.0 與 Contact Form 7 5.2.1 的最低版本測試站完成 Core、WooCommerce、CF7 與忘記密碼瀏覽器回歸。
+
+= 3.6.18 =
+Snippets 的 WooCommerce 與 Contact Form 7 PoW 整合改為預設開啟；WordPress Core 與 WooCommerce 忘記／重設密碼表單均納入預設 payload-bound PoW，未安裝選用外掛時保持無作用，既有常數仍可明確關閉個別整合。
+
+= 3.6.17 =
+Snippets 的所有已支援表單統一要求無狀態、短效且綁定最終 scalar payload 的 SHA-256 Proof-of-Work；前端會攔截直接送出並等待計算完成，瀏覽器自動填入帳密後立即登入不會被誤判為缺少 proof。
+
+= 3.6.16 =
+Snippets 的 WordPress Core 與選用 WooCommerce 留言防護新增無狀態、短效且綁定最終表單內容的 SHA-256 Proof-of-Work；瀏覽器以本機 Worker 背景求解，伺服器低成本驗證，頁面/CDN 快取不會共用 challenge。
+
 
 = 3.6.15 =
 Snippets 在不恢復原生作者頁與帳號識別資訊的前提下，讓明確設定的公開顯示名稱連到專用搜尋，列出所有同名作者的公開文章；一般全文搜尋與預設「小編」行為維持不變。
@@ -288,6 +315,40 @@ Feedback Reporter 啟用後預設可保存本機回報；log 頁面會提示 web
 
 
 == Changelog ==
+= 3.6.20 =
+
+* 新增預設啟用的 `MDT_ENABLE_COMMENT_DEFAULT_CLOSED` 留言政策；新內容只有 `post` 預設開放留言，`page`、附件、WooCommerce 商品與其他非白名單 post type 預設關閉。
+* `MDT_COMMENT_DEFAULT_OPEN_POST_TYPES` 常數與 `mxp_dev_comment_default_open_post_types` filter 可調整新內容白名單；功能可完整停用，不與 honeypot／PoW adapter 耦合。
+* 管理員首次載入各站後台時，分批關閉既有非白名單內容並清除 post cache；既有留言與 `ping_status` 保留。遷移完成前，非白名單內容在執行期維持 fail closed。
+* 遷移後以 WordPress 原生單篇留言狀態為最終依據；已透過實際 Gutenberg Discussion 控制開啟、儲存、關閉並驗證資料庫狀態，也確認明確開放的頁面可通過既有 payload-bound PoW 留言流程。
+* DDEV 現行環境 WordPress 7.1.3、PHP 8.2.30、WooCommerce 11.2.1、Contact Form 7 6.1.7，以及最低環境 WordPress 5.5、PHP 7.4.33、WooCommerce 4.5.0、Contact Form 7 5.2.1，均完成政策、Core、WooCommerce 與 CF7 回歸。
+
+= 3.6.19 =
+
+* Contact Form 7 adapter 相容 5.2.x 僅傳入 spam flag 的 `wpcf7_spam` 舊契約，會安全取得該次 `WPCF7_Submission` 後執行相同 payload-bound PoW 驗證，不再把具有效 proof 的舊版 CF7 提交誤標為 spam。
+* DDEV 最低相容性矩陣實測 WordPress 5.5、PHP 7.4.33、WooCommerce 4.5.0 與 Contact Form 7 5.2.1；Core、Classic WooCommerce、CF7 回歸及 Core／WooCommerce 忘記密碼瀏覽器直接送出均通過。
+* 回歸腳本在舊版 CF7 的 WP-CLI 建表單流程明確指定站台 URL，並在替換 WooCommerce My Account 測試頁後刷新 rewrite rules，排除 CLI 缺少主機資訊與舊 rewrite 快取造成的假失敗。
+
+= 3.6.18 =
+
+* `MDT_ENABLE_WOOCOMMERCE_HONEYPOT` 與 `MDT_ENABLE_CONTACT_FORM_7_HONEYPOT` 預設值改為 `true`，安裝 Snippets 後即保護目前已支援的 Core、WooCommerce 與 Contact Form 7 公開表單。
+* WordPress Core `lostpassword`／`retrievepassword` 與 WooCommerce `lost-password` render、challenge、submit validation 路徑納入預設回歸與瀏覽器驗證。
+* WooCommerce 或 Contact Form 7 未安裝時，預設開關只註冊安全的 adapter hooks，不會宣告不存在的 token context 或攔截一般請求；需要停用時仍可在外掛載入前將個別常數設為 `false`。
+
+= 3.6.17 =
+
+* WordPress 登入、註冊、忘記／重設密碼、多站註冊、文章密碼、自訂 shortcode、留言／附件留言，以及啟用後的 WooCommerce 帳號表單、商品評論和 Contact Form 7 全部改用 `v4` payload-bound PoW challenge。
+* challenge 不接收密碼或表單內容；本機 Worker 將簽署 token、最終 scalar payload hash 與 counter 一起求解，伺服器由最終 POST 重建 canonical payload 並驗證，維持無狀態與頁面快取相容。
+* 前端 submit gate 會處理密碼管理器／瀏覽器自動填入後的立即點擊、Enter 送出、背景 proof 過期、欄位變更、重複點擊、BFCache 與 reset；proof 完成前不送出，失敗時保留輸入並顯示可重試錯誤。
+* Contact Form 7 改由原始最終 POST 驗證重複／陣列欄位；檔案 input 的二進位內容不納入 payload hash。移除已無非 PoW 路徑使用的 `MDT_HONEYPOT_MAX_SECONDS`。
+
+= 3.6.16 =
+
+* WordPress Core 留言與啟用後的 WooCommerce 商品評論 token 現在綁定文章/附件 ID、父留言、作者、Email、網址與留言內容；任一欄位變更都會使既有 proof 失效。
+* 新增本機 SHA-256 Web Worker，在留言欄位停止輸入後背景準備、送出時等待必要 proof；challenge 由既有 `no-store` POST endpoint 短效核發，不載入 CDN 或第三方服務。
+* 伺服器以 HMAC、payload hash 與單次 SHA-256 無狀態驗證，不新增資料表、session、transient 或外部 API；完全相同 payload 的重送仍交由 WordPress Core 重複留言檢查。
+* 新增 `MDT_HONEYPOT_POW_DIFFICULTY`（預設 18）與 `MDT_HONEYPOT_POW_MAX_SECONDS`（預設 60）供站台依裝置實測調整難度與期限。
+
 
 = 3.6.15 =
 

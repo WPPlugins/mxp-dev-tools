@@ -45,7 +45,7 @@ final class MDTHoneypotCommentRouter {
 
 		if ($enabled && !$this->hooks_registered) {
 			$this->hooks_registered = true;
-			$this->honeypot->register_action('comment');
+			$this->honeypot->register_action('comment', array($this, 'is_valid_comment_context'));
 			add_action('comment_form', array($this, 'render_fields'));
 			add_action('init', array($this, 'validate_request'), 1);
 		}
@@ -53,11 +53,12 @@ final class MDTHoneypotCommentRouter {
 	}
 
 	public function render_fields($post_id = 0) {
-		$route = $this->resolve_route(absint($post_id));
-		if (null === $route || !$route['enabled']) {
+		$post_id = absint($post_id);
+		$route = $this->resolve_route($post_id);
+		if (0 === $post_id || null === $route || !$route['enabled']) {
 			return;
 		}
-		echo $this->honeypot->render_fields('comment'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $this->honeypot->render_fields('comment', (string) $post_id); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	public function validate_request() {
@@ -70,10 +71,19 @@ final class MDTHoneypotCommentRouter {
 			return;
 		}
 
-		$result = $this->honeypot->validate_submission('comment');
+		$context = $this->submitted_post_id();
+		$result = $this->honeypot->validate_submission('comment', $context);
 		if (is_wp_error($result)) {
 			wp_die($route['display_text'], '403 Forbidden', array('response' => 403));
 		}
+	}
+
+	public function is_valid_comment_context($context) {
+		if (!is_string($context) || 1 !== preg_match('/\A[1-9][0-9]*\z/', $context)) {
+			return false;
+		}
+		$route = $this->resolve_route((int) $context);
+		return null !== $route && $route['enabled'];
 	}
 
 	private function compare_routes($left, $right) {
@@ -92,6 +102,14 @@ final class MDTHoneypotCommentRouter {
 			return $this->first_enabled_route();
 		}
 		return $this->resolve_route((int) $post_id);
+	}
+
+	private function submitted_post_id() {
+		if (!isset($_POST['comment_post_ID']) || !is_string($_POST['comment_post_ID'])) {
+			return '';
+		}
+		$post_id = wp_unslash($_POST['comment_post_ID']);
+		return 1 === preg_match('/\A[1-9][0-9]*\z/', $post_id) ? $post_id : '';
 	}
 
 	private function resolve_route($post_id) {
