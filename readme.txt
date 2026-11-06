@@ -5,7 +5,7 @@ Tags: development, snippets, database, migration, security
 Requires at least: 5.5
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.6.20
+Stable tag: 3.6.22
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -51,6 +51,7 @@ Snippets 子外掛會直接接管多個 WordPress hook，適合用 `wp-config.ph
 * HTTP 標頭：動態前台回應會停用舊式瀏覽器 XSS Auditor，輸出 MIME sniffing、同源 frame、cross-domain policy 與 referrer policy 防護；HSTS 應由 nginx、Apache、Load Balancer 或 CDN 在所有 HTTPS 回應統一設定。`script-src` 等資源載入 CSP 不由此外掛預設接管。
 * 檔案修改保護：預設啟用 `DISALLOW_FILE_MODS` / `DISALLOW_FILE_EDIT`，並保護指定管理員不被一般後台列表、編輯、刪除或降權流程影響。
 * 登入與後台調整：登入頁 Logo、登入後導向、管理信箱同步、註冊開關、封鎖使用者登入、顯示內容/分類/使用者 ID、使用者註冊時間欄位、隱藏非管理員更新提示與 Customize 選單。
+* Heartbeat 負載控制：後台登入狀態、nonce、自動儲存、文章／訂單鎖等輪詢的最短間隔預設設為 60 秒，背景分頁仍沿用 Core 的 120 秒策略；公開前台預設不載入 Heartbeat，後台、登入頁與 Customizer 預覽不受影響。
 * 登入頁 Logo：在 WordPress 載入前定義 `MDT_LOGINPAGE_LOGO_URL`；只接受不含帳密的 HTTP/HTTPS URL。中文網域、路徑、查詢與 fragment 會正規化為 Punycode／percent-encoding，既有 `%XX` 編碼不會重複處理。
 * 媒體與上傳政策：可停用縮圖產生、停用大圖縮放、上傳圖片大小限制、自動填入圖片標題/alt/content，並對特權管理員與一般使用者套用不同的檔案大小與 MIME 規則。
 * Bot/垃圾防護：WordPress 公開登入、註冊、忘記/重設密碼、多站註冊、留言與文章密碼表單，以及 WooCommerce、Contact Form 7 已支援表單，預設使用 action-bound honeypot、短效簽章 token 與前端 PoW；未安裝選用外掛時不會攔截請求。
@@ -59,6 +60,11 @@ Snippets 子外掛會直接接管多個 WordPress hook，適合用 `wp-config.ph
 * 外部 HTTP 請求管控：可封鎖指定網域，或啟用全域封鎖後只允許白名單。
 * 站台健康回報與自動更新排程：可透過排程回報站台資訊，也可在排程內更新指定外掛。
 * 網域到期檢查：Dashboard widget 顯示 `home_url()`、`site_url()`、多站、額外指定網域與 filter 網域的 RDAP/WHOIS 結果，包含到期日、註冊商、狀態、DNSSEC、Name Server、原始資料與通知狀態。
+
+Heartbeat 設定：
+
+* `MDT_HEARTBEAT_INTERVAL`：後台 Heartbeat 最短輪詢秒數，預設 `60`，只接受 `15`～`120`；超出範圍會回退為 `60`。WordPress 6.0 以上使用 Core 原生 `minimalInterval`，WordPress 5.5～5.9 避開舊版毫秒換算錯誤並以前端 interval guard 提供相同行為。設定值不應超過 120 秒，避免逼近 Core 150 秒文章／WooCommerce 訂單鎖的失效窗口。
+* `MDT_DISABLE_FRONTEND_HEARTBEAT`：預設 `true`，會在公開前台 deregister Core `heartbeat` script handle，包含第三方外掛 enqueue 的同一 handle。若前台會員、協作或即時狀態功能明確依賴 Heartbeat，請在 `wp-config.php` 設為 `false`。此外設定不攔截 `admin-ajax.php`，因為已登入前台與後台 Heartbeat 共用同一個 authenticated AJAX action，伺服器端無法可靠區分來源而不誤傷後台。
 
 安全標頭設定：
 
@@ -249,6 +255,12 @@ Yes. Database search/replace, optimization, cleanup, reset, bulk author changes,
 8. ** 資料庫關鍵字搜尋與取代工具 ** - 指定或全站資料表掃描固定字眼並取代的功能，搬家時換網域常用。
 
 == Upgrade Notice ==
+= 3.6.22 =
+Snippets 預設停用公開前台 Heartbeat script，防止主題或第三方外掛在一般訪客頁持續輪詢；後台 60 秒降頻、登入頁與 Customizer 預覽維持原行為，可用 `MDT_DISABLE_FRONTEND_HEARTBEAT=false` 恢復前台相依功能。
+
+= 3.6.21 =
+Snippets 將後台 Heartbeat 最短輪詢預設調整為 60 秒，支援 `MDT_HEARTBEAT_INTERVAL` 覆蓋，並針對 WordPress 5.5～5.9 與 6.0～7.1 的不同 interval 實作分流，保留登入狀態、nonce、自動儲存與文章／訂單鎖。
+
 = 3.6.20 =
 Snippets 新增預設關閉留言的 post type 白名單政策：文章預設開放，頁面、附件、商品與其他 CPT 預設關閉；既有內容會執行一次性遷移，之後仍可用 WordPress 原生單篇控制明確開放或關閉。
 
@@ -315,6 +327,18 @@ Feedback Reporter 啟用後預設可保存本機回報；log 頁面會提示 web
 
 
 == Changelog ==
+= 3.6.22 =
+
+* 新增預設啟用的 `MDT_DISABLE_FRONTEND_HEARTBEAT`：公開前台在一般 enqueue 結束及 footer script 列印前移除 `heartbeat` handle，涵蓋第三方延遲 enqueue。
+* 後台、登入頁與 Customizer 預覽不受影響；需要前台會員、協作或即時狀態功能時，可在外掛載入前將常數設為 `false`。
+* WordPress 5.5～5.9 相容 guard 保留 Core 支援的較慢間隔與 long-polling，並在伺服器結束 long-polling 或要求更快間隔後重新套用最低 60 秒；6.0 以上仍使用 Core 原生 `minimalInterval`。
+
+= 3.6.21 =
+
+* 新增 `MDT_HEARTBEAT_INTERVAL`，後台 Heartbeat 最短輪詢預設為 60 秒，可在 `wp-config.php` 設為 15～120 秒；無效值安全回退為 60 秒。
+* 不停用 Heartbeat，不改寫 150 秒編輯鎖，也不影響第三方前台 Heartbeat；背景分頁繼續由 Core 降為 120 秒。
+* WordPress 6.0～7.1 使用 Core 原生 `minimalInterval`，WordPress 5.5～5.9 避開舊版秒／毫秒比較錯誤並使用相容 guard，防止文章、清單或外掛把後台間隔降回 5／15 秒。
+
 = 3.6.20 =
 
 * 新增預設啟用的 `MDT_ENABLE_COMMENT_DEFAULT_CLOSED` 留言政策；新內容只有 `post` 預設開放留言，`page`、附件、WooCommerce 商品與其他非白名單 post type 預設關閉。

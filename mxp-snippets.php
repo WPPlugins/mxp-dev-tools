@@ -6,8 +6,8 @@
  * Requires at least: 5.5
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.20
- * Version: 3.6.20
+ * Stable tag: 3.6.22
+ * Version: 3.6.22
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -237,6 +237,14 @@ if (!defined("MDT_BLOCK_ALL_NETWORK_FUNCTION")) {
 if (!defined("MDT_ENABLE_LOGIN_REDIRECT")) {
 	define('MDT_ENABLE_LOGIN_REDIRECT', true);
 }
+// 後台 Heartbeat 最短輪詢秒數；限制在 15 至 120 秒，兼顧多人操作負載與 150 秒編輯鎖
+if (!defined('MDT_HEARTBEAT_INTERVAL')) {
+	define('MDT_HEARTBEAT_INTERVAL', 60);
+}
+// 預設停用公開前台 Heartbeat；後台、登入頁與 Customizer 預覽不受影響
+if (!defined('MDT_DISABLE_FRONTEND_HEARTBEAT')) {
+	define('MDT_DISABLE_FRONTEND_HEARTBEAT', true);
+}
 // 開啟子主題下的 languages 目錄繼承翻譯 mo 檔案的功能
 if (!defined("MDT_ENABLE_OVERWRITE_I18N_MO_FILE")) {
 	define('MDT_ENABLE_OVERWRITE_I18N_MO_FILE', true);
@@ -379,6 +387,17 @@ class MDTSnippets {
 		add_filter("pre_update_site_option_auto_update_plugins", array($this, 'pre_update_site_option_auto_update_plugins'), 11, 4);
 		// v5.8.0 後提供的客製化更新勾點
 		// add_filter("update_plugins_snippets.dev.mxp.tw", array($this, 'update_plugins_snippets'), 11, 4);
+		// 限制後台 Heartbeat 最短間隔，避免多分頁把文章、訂單鎖定輪詢放大成伺服器負載
+		if (is_admin()) {
+			add_filter('heartbeat_settings', array($this, 'heartbeat_settings'), PHP_INT_MAX, 1);
+			add_action('admin_enqueue_scripts', array($this, 'enqueue_legacy_heartbeat_control'), PHP_INT_MAX);
+		}
+		// 公開前台不需要 Core Heartbeat；在 enqueue 結束與 footer 列印前各清除一次，涵蓋延遲 enqueue
+		if (MDT_DISABLE_FRONTEND_HEARTBEAT) {
+			add_action('wp_enqueue_scripts', array($this, 'disable_frontend_heartbeat'), PHP_INT_MAX);
+			add_action('wp_print_footer_scripts', array($this, 'disable_frontend_heartbeat'), 9);
+		}
+
 
 		if (MDT_ENABLE_OPTIMIZE_THEME) {
 			// 主題相關最佳化
@@ -591,6 +610,80 @@ class MDTSnippets {
 		add_filter('mxp_dev_basic_auth_bypass_check', array($this, 'mxp_dev_basic_auth_bypass_filter'));
 
 	}
+	public function disable_frontend_heartbeat() {
+		if (is_admin() || did_action('login_init') || (function_exists('is_customize_preview') && is_customize_preview())) {
+			return;
+		}
+		wp_dequeue_script('heartbeat');
+		wp_deregister_script('heartbeat');
+	}
+
+	private function heartbeat_interval() {
+		$interval = filter_var(MDT_HEARTBEAT_INTERVAL, FILTER_VALIDATE_INT);
+		if (false === $interval || $interval < 15 || $interval > 120) {
+			return 60;
+		}
+		return $interval;
+	}
+
+	private function heartbeat_supports_minimal_interval() {
+		global $wp_version;
+		return version_compare((string) $wp_version, '6.0', '>=');
+	}
+
+	public function heartbeat_settings($settings) {
+		if (!is_array($settings)) {
+			$settings = array();
+		}
+		$interval = $this->heartbeat_interval();
+		$settings['interval'] = $interval;
+		if ($this->heartbeat_supports_minimal_interval()) {
+			$settings['minimalInterval'] = $interval;
+		} else {
+			/*
+			 * WordPress 5.5 至 5.9 在初始化時先把 minimalInterval 轉成毫秒，
+			 * 卻仍拿它和秒數比較，會把 60 秒再乘 1000 成 16.7 小時。
+			 * 舊版改由下方 JS guard 覆寫公開 interval API。
+			 */
+			unset($settings['minimalInterval']);
+		}
+		return $settings;
+	}
+
+	public function enqueue_legacy_heartbeat_control() {
+		if ($this->heartbeat_supports_minimal_interval()) {
+			return;
+		}
+		$interval = $this->heartbeat_interval();
+		$script = '(function(window,$,minimumInterval){'
+			. '"use strict";'
+			. 'var heartbeat=window.wp&&window.wp.heartbeat;'
+			. 'if(!heartbeat||typeof heartbeat.interval!=="function"||heartbeat.mdtIntervalGuard){return;}'
+			. 'var setInterval=heartbeat.interval,isLongPolling=false;'
+			. 'heartbeat.mdtIntervalGuard=true;'
+			. 'heartbeat.interval=function(speed,ticks){'
+			. 'var nextSpeed=speed,parsed;'
+			. 'if(speed==="long-polling"){isLongPolling=true;}'
+			. 'else if(typeof speed!=="undefined"){'
+			. 'isLongPolling=false;'
+			. 'if(speed==="fast"){nextSpeed=minimumInterval;}'
+			. 'else{parsed=parseInt(speed,10);if(!isNaN(parsed)&&parsed<minimumInterval){nextSpeed=minimumInterval;}}'
+			. '}'
+			. 'return setInterval.call(heartbeat,nextSpeed,ticks);'
+			. '};'
+			. 'heartbeat.interval(minimumInterval);'
+			. '$(document).on("heartbeat-tick.mdt-heartbeat-control",function(){'
+			. 'window.setTimeout(function(){'
+			. 'var currentInterval=parseInt(heartbeat.interval(),10);'
+			. 'if(isLongPolling&&currentInterval===0){return;}'
+			. 'isLongPolling=false;'
+			. 'if(!isNaN(currentInterval)&&currentInterval<minimumInterval){heartbeat.interval(minimumInterval);}'
+			. '},0);'
+			. '});'
+			. '})(window,jQuery,' . $interval . ');';
+		wp_add_inline_script('heartbeat', $script, 'after');
+	}
+
 
 	public function basic_auth_protect() {
 		if (MDT_BASIC_AUTH_USERNAME != "" && MDT_BASIC_AUTH_PASSWORD != "" && !is_user_logged_in() && apply_filters('mxp_dev_basic_auth_bypass_check', true)) {
