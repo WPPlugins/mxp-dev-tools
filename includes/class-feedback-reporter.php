@@ -7,7 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 class MDTFeedbackReporter {
-	const VERSION = '3.6.22';
+	const VERSION = '3.6.23';
 	const REST_NAMESPACE = 'mxp-dev-tools/v1';
 	const REST_ROUTE = '/feedback-report';
 	const CRON_HOOK = 'mxp_feedback_reporter_cleanup_cron';

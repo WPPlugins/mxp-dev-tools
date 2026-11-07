@@ -1304,24 +1304,32 @@ class MDTSiteManagerConsole {
 	private function level2_core_update($mode) {
 		require_once ABSPATH . 'wp-admin/includes/update.php';
 		$updates = function_exists('get_core_updates') ? get_core_updates() : array();
+		$current = get_bloginfo('version');
+		$current_branch = implode('.', array_slice(preg_split('/[.-]/', $current), 0, 2));
 		$candidate = false;
+		$candidate_version = '';
 		foreach ((array) $updates as $update) {
-			if (is_object($update) && isset($update->response) && $update->response === 'upgrade') {
+			if (!is_object($update) || !isset($update->response) || $update->response !== 'upgrade') {
+				continue;
+			}
+			$update_version = isset($update->version) ? (string) $update->version : (isset($update->current) ? (string) $update->current : '');
+			if ($update_version === '') {
+				continue;
+			}
+			$target_branch = implode('.', array_slice(preg_split('/[.-]/', $update_version), 0, 2));
+			if ($target_branch === $current_branch) {
 				$candidate = $update;
+				$candidate_version = $update_version;
 				break;
 			}
 		}
-		$current = get_bloginfo('version');
-		$target = $candidate && isset($candidate->version) ? $candidate->version : '';
+		$target = $candidate_version;
 		$plan = array('current_version' => $current, 'new_version' => $target, 'update_available' => (bool) $candidate);
 		if ($mode === 'dry_run') {
 			return array('success' => true, 'summary' => array('dry_run' => true, 'plan' => $plan));
 		}
 		if (!$candidate) {
 			return array('success' => false, 'summary' => array('error' => 'no_update_available', 'plan' => $plan));
-		}
-		if (strtok($current, '.') !== strtok($target, '.')) {
-			return array('success' => false, 'summary' => array('error' => 'major_update_not_allowed', 'plan' => $plan));
 		}
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 		$upgrader = new \Core_Upgrader(new \Automatic_Upgrader_Skin());

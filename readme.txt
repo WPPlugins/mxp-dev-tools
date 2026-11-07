@@ -5,7 +5,7 @@ Tags: development, snippets, database, migration, security
 Requires at least: 5.5
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.6.22
+Stable tag: 3.6.23
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -49,7 +49,7 @@ Snippets 子外掛會直接接管多個 WordPress hook，適合用 `wp-config.ph
 
 * 安全強化：停用 XML-RPC；匿名 REST Users 路由統一回 404；原生作者頁與使用者 sitemap 不提供帳號枚舉；設定過公開顯示名稱的作者會連到同名作者的專用搜尋，login 衍生的預設「小編」維持不可點擊；oEmbed、傳統佈景與區塊佈景共用作者顯示名遮蔽；另移除多種前端 metadata/oEmbed/shortlink 輸出、隱藏頭像並停用 self-ping。
 * HTTP 標頭：動態前台回應會停用舊式瀏覽器 XSS Auditor，輸出 MIME sniffing、同源 frame、cross-domain policy 與 referrer policy 防護；HSTS 應由 nginx、Apache、Load Balancer 或 CDN 在所有 HTTPS 回應統一設定。`script-src` 等資源載入 CSP 不由此外掛預設接管。
-* 檔案修改保護：預設啟用 `DISALLOW_FILE_MODS` / `DISALLOW_FILE_EDIT`，並保護指定管理員不被一般後台列表、編輯、刪除或降權流程影響。
+* 檔案修改保護：預設啟用 `DISALLOW_FILE_MODS` / `DISALLOW_FILE_EDIT`，並保護指定管理員不被一般後台列表、編輯、刪除或降權流程影響；WordPress 原生背景更新器只在 WP-Cron 的 `wp_maybe_auto_update` 執行期間取得窄範圍例外。
 * 登入與後台調整：登入頁 Logo、登入後導向、管理信箱同步、註冊開關、封鎖使用者登入、顯示內容/分類/使用者 ID、使用者註冊時間欄位、隱藏非管理員更新提示與 Customize 選單。
 * Heartbeat 負載控制：後台登入狀態、nonce、自動儲存、文章／訂單鎖等輪詢的最短間隔預設設為 60 秒，背景分頁仍沿用 Core 的 120 秒策略；公開前台預設不載入 Heartbeat，後台、登入頁與 Customizer 預覽不受影響。
 * 登入頁 Logo：在 WordPress 載入前定義 `MDT_LOGINPAGE_LOGO_URL`；只接受不含帳密的 HTTP/HTTPS URL。中文網域、路徑、查詢與 fragment 會正規化為 Punycode／percent-encoding，既有 `%XX` 編碼不會重複處理。
@@ -58,8 +58,12 @@ Snippets 子外掛會直接接管多個 WordPress hook，適合用 `wp-config.ph
 * 留言預設白名單：新內容預設只讓 `post` 開放留言，`page`、附件、商品與其他自訂 post type 預設關閉；首次由管理員載入後台時，既有非白名單內容也會一次性關閉，但保留既有留言。
 * 前台 Basic Auth：可啟用簡易前台驗證，並以指定 query key/cookie 暫時略過。
 * 外部 HTTP 請求管控：可封鎖指定網域，或啟用全域封鎖後只允許白名單。
-* 站台健康回報與自動更新排程：可透過排程回報站台資訊，也可在排程內更新指定外掛。
+* 站台健康回報與自動更新：站台資訊回報使用獨立排程；Core minor、安全性修正版、翻譯，以及已啟用自動更新的外掛與佈景主題交由 WordPress 原生背景更新器處理。
 * 網域到期檢查：Dashboard widget 顯示 `home_url()`、`site_url()`、多站、額外指定網域與 filter 網域的 RDAP/WHOIS 結果，包含到期日、註冊商、狀態、DNSSEC、Name Server、原始資料與通知狀態。
+
+= 背景更新設定 =
+
+* `MDT_ENABLE_CRON_AUTO_UPDATE`：預設 `true`。即使 `MDT_DISALLOW_FILE_MODS` 啟用，也只在 WP-Cron 正在執行 WordPress 原生 `wp_maybe_auto_update` 時允許 `automatic_updater` context；離開該 call stack 後立即恢復封鎖。Core 是否更新仍遵守 `WP_AUTO_UPDATE_CORE`、`auto_update_core_minor`、版本分支、PHP／資料庫相容性、檔案系統與 VCS 檢查；外掛與佈景主題只更新已啟用自動更新的項目。設為 `false` 可取消此外掛提供的背景更新例外。
 
 Heartbeat 設定：
 
@@ -255,6 +259,9 @@ Yes. Database search/replace, optimization, cleanup, reset, bulk author changes,
 8. ** 資料庫關鍵字搜尋與取代工具 ** - 指定或全站資料表掃描固定字眼並取代的功能，搬家時換網域常用。
 
 == Upgrade Notice ==
+= 3.6.23 =
+Snippets 的檔案修改保護只在 WP-Cron 原生背景更新 call stack 內放行 `automatic_updater`，恢復 Core minor、安全性修正版與已啟用項目的自動更新；Site Manager 同步嚴格限制 Core minor 操作只能選擇相同版本分支。
+
 = 3.6.22 =
 Snippets 預設停用公開前台 Heartbeat script，防止主題或第三方外掛在一般訪客頁持續輪詢；後台 60 秒降頻、登入頁與 Customizer 預覽維持原行為，可用 `MDT_DISABLE_FRONTEND_HEARTBEAT=false` 恢復前台相依功能。
 
@@ -327,6 +334,13 @@ Feedback Reporter 啟用後預設可保存本機回報；log 頁面會提示 web
 
 
 == Changelog ==
+= 3.6.23 =
+
+* `MDT_ENABLE_CRON_AUTO_UPDATE` 改由 WordPress 原生 `WP_Automatic_Updater` 執行，只在 WP-Cron 的 `wp_maybe_auto_update` call stack 內放行 `automatic_updater` context；一般 HTTP、REST、AJAX、其他 Cron callback 與離開 action 後仍維持 `MDT_DISALLOW_FILE_MODS` 封鎖。
+* Core 更新沿用原生 minor branch、相容性、檔案系統、VCS、鎖、rollback、重試與通知政策；外掛、佈景主題與翻譯沿用各自既有的自動更新選擇，`MDT_ENABLE_CRON_AUTO_UPDATE=false` 可停用此外掛提供的例外。
+* 移除綁在站台健康回報排程內、只覆蓋安裝 MDT 自身的重複更新流程，避免兩套 updater 與不同鎖定／失敗政策並存。
+* Site Manager 的 `update_core_minor` 會略過較新分支候選並選擇相同 `x.y` 分支，不再把 `x.y` 到 `x.(y+1)` 誤判為 minor。
+
 = 3.6.22 =
 
 * 新增預設啟用的 `MDT_DISABLE_FRONTEND_HEARTBEAT`：公開前台在一般 enqueue 結束及 footer script 列印前移除 `heartbeat` handle，涵蓋第三方延遲 enqueue。

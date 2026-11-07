@@ -6,8 +6,8 @@
  * Requires at least: 5.5
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.22
- * Version: 3.6.22
+ * Stable tag: 3.6.23
+ * Version: 3.6.23
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -221,7 +221,7 @@ if (!defined('MDT_HIDE_CUSTOMIZE_LINK')) {
 if (!defined('MDT_HIDE_FRONTEND_ADMIN_BAR')) {
 	define('MDT_HIDE_FRONTEND_ADMIN_BAR', true);
 }
-// 執行 CRON 任務的時候順便自動更新外掛
+// 允許 WordPress 原生背景更新器在 WP-Cron 內更新 Core minor 與已啟用自動更新的項目
 if (!defined("MDT_ENABLE_CRON_AUTO_UPDATE")) {
 	define('MDT_ENABLE_CRON_AUTO_UPDATE', true);
 }
@@ -944,54 +944,6 @@ class MDTSnippets {
 		}
 		if (defined('WP_DEBUG') && WP_DEBUG == true) {
 			error_log($req['domain'] . "_CRONJOB_DONE");
-		}
-		// 執行自動更新
-		if (MDT_ENABLE_CRON_AUTO_UPDATE) {
-			if (!function_exists('wp_update_plugins')) {
-				require_once ABSPATH . 'wp-includes/update.php';
-			}
-			// 先檢查外掛更新
-			wp_update_plugins(array('timestamp'));
-			// 取得要更新的外掛列表快取資訊
-			$plugin_updates = apply_filters('mxp_dev_update_plugins', get_site_transient('update_plugins'));
-			// 取得自動更新的外掛清單
-			$auto_update_list = apply_filters('mxp_dev_auto_update_plugins', array('mxp-dev-tools/index.php'));
-			// 取得全部需要更新的外掛
-			if ($plugin_updates && !empty($plugin_updates->response)) {
-				include_once ABSPATH . 'wp-admin/includes/file.php';
-				include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-				remove_action('upgrader_process_complete', 'wp_version_check');
-				remove_action('upgrader_process_complete', 'wp_update_plugins');
-				remove_action('upgrader_process_complete', 'wp_update_themes');
-				foreach ($plugin_updates->response as $plugin_file => $plugin_data) {
-					if (in_array($plugin_file, $auto_update_list, true)) {
-						// 判斷 PHP 版本有沒有符合升級要素前提，確定不滿足就跳開，否則繼續升級程序
-						if (isset($plugin_data->requires_php) && isset($diagnostic_info['PHP']) && version_compare($diagnostic_info['PHP'], $plugin_data->requires_php, '<')) {
-							continue;
-						}
-						$skin = new \WP_Ajax_Upgrader_Skin();
-						$upgrader = new \Plugin_Upgrader($skin);
-						$plugin_download_link = apply_filters('mxp_dev_update_plugin_download_link', $plugin_data->package, $plugin_file, $plugin_data);
-						$update_result = $upgrader->install($plugin_download_link, array('overwrite_package' => true));
-						if (is_wp_error($update_result)) {
-							$error_message = $update_result->get_error_message();
-							if (defined('WP_DEBUG') && WP_DEBUG == true) {
-								error_log("更新 {$plugin_file} 外掛失敗：$error_message");
-							}
-						} else {
-							if (defined('WP_DEBUG') && WP_DEBUG == true) {
-								// 更新成功
-								error_log("更新 {$plugin_file} 外掛成功。");
-							}
-						}
-					}
-				}
-				if (!function_exists('wp_clean_plugins_cache')) {
-					include_once ABSPATH . 'wp-admin/includes/plugin.php';
-				}
-				// Force refresh of plugin update information.
-				wp_clean_plugins_cache();
-			}
 		}
 	}
 
@@ -2529,14 +2481,17 @@ jQuery(document).ready(function(){
 		}
 	}
 
-	public function filter_file_mod_allowed($disallow, $context) {
-		if (defined('MDT_DISALLOW_FILE_MODS') && MDT_DISALLOW_FILE_MODS === true) {
-			if (defined('MDT_DISALLOW_FILE_MODS_ADMINS') && is_array(MDT_DISALLOW_FILE_MODS_ADMINS) && in_array(get_current_user_id(), MDT_DISALLOW_FILE_MODS_ADMINS)) {
-				return MDT_DISALLOW_FILE_MODS;
-			}
-			return !MDT_DISALLOW_FILE_MODS;
+	public function filter_file_mod_allowed($file_mod_allowed, $context) {
+		if (!defined('MDT_DISALLOW_FILE_MODS') || MDT_DISALLOW_FILE_MODS !== true) {
+			return $file_mod_allowed;
 		}
-		return $disallow;
+		if (MDT_ENABLE_CRON_AUTO_UPDATE && $context === 'automatic_updater' && wp_doing_cron() && doing_action('wp_maybe_auto_update')) {
+			return true;
+		}
+		if (defined('MDT_DISALLOW_FILE_MODS_ADMINS') && is_array(MDT_DISALLOW_FILE_MODS_ADMINS) && in_array(get_current_user_id(), MDT_DISALLOW_FILE_MODS_ADMINS, true)) {
+			return true;
+		}
+		return false;
 	}
 
 	public function mxp_get_plugin_details($plugin_path, $suffix = '') {
