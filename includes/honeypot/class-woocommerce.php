@@ -32,7 +32,7 @@ final class MDTHoneypotWooCommerce implements MDTHoneypotCommentIntegration {
 			$this->id(),
 			array($this, 'owns_product_review'),
 			$this->enabled,
-			MDT_COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT,
+			MDT_COMMENT_FORM_REJECTION_MESSAGE,
 			100
 		);
 	}
@@ -299,7 +299,7 @@ final class MDTHoneypotWooCommerce implements MDTHoneypotCommentIntegration {
 	private function reject_invalid_submission($action) {
 		$result = $this->honeypot->validate_submission($action);
 		if (is_wp_error($result)) {
-			wp_die(MDT_LOGIN_BOT_FUCKOFF_DISPLAY_TEXT, '403 Forbidden', array('response' => 403));
+			wp_die(MDT_LOGIN_FORM_REJECTION_MESSAGE, 'Request blocked', array('response' => 403));
 		}
 	}
 

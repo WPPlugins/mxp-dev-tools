@@ -16,21 +16,20 @@ class Mxp_Plugins_List_Table extends WP_List_Table {
 		$this->waiting_info('off');
 		$this->handle_actions();
 		//usort($data, array(&$this, 'sort_data'));
-		$this->set_columns_style();
 		$this->_column_headers = array($columns, $hidden, $sortable);
 		$this->items = $data;
 	}
 	public function get_columns() {
 		$columns = array(
-			'id' => '編號',
-			'cb' => '操作',
-			'name' => '外掛名稱',
-			'slug' => '外掛代號',
-			'hosted' => '服務資源',
-			'dlink' => '下載連結',
-			'status' => '狀態',
-			'file' => '本機檔案',
-			'description' => '外掛描述',
+			'id' => __('ID', 'mxp-dev-tools'),
+			'cb' => __('Actions', 'mxp-dev-tools'),
+			'name' => __('Plugin Name', 'mxp-dev-tools'),
+			'slug' => __('Plugin Identifier', 'mxp-dev-tools'),
+			'hosted' => __('Hosted Resources', 'mxp-dev-tools'),
+			'dlink' => __('Download Link', 'mxp-dev-tools'),
+			'status' => __('Status', 'mxp-dev-tools'),
+			'file' => __('Local File', 'mxp-dev-tools'),
+			'description' => __('Plugin Description', 'mxp-dev-tools'),
 		);
 
 		return $columns;
@@ -44,19 +43,10 @@ class Mxp_Plugins_List_Table extends WP_List_Table {
 	public function column_slug($items) {
 		return $items['slug'];
 	}
-	private function set_columns_style() {
-		echo '<style type="text/css">';
-		echo '.wp-list-table .column-id { width: 16%; }';
-		echo '.wp-list-table .column-cb { width: 5%; }';
-		echo '.wp-list-table .column-name { width: 17%; }';
-		echo '.wp-list-table .column-status { width: 12%; }';
-		echo '.wp-list-table .column-description { width: 50%;}';
-		echo '</style>';
-	}
 	public function get_bulk_actions() {
 		$actions = array(
-			'install' => '安裝',
-			'activate' => '啟用',
+			'install' => __('Install', 'mxp-dev-tools'),
+			'activate' => __('Activate', 'mxp-dev-tools'),
 		);
 		return $actions;
 	}
@@ -73,7 +63,8 @@ class Mxp_Plugins_List_Table extends WP_List_Table {
 			$viewDetailsLink = sprintf('<a href="%s" class="thickbox open-plugin-details-modal" aria-label="%s" data-title="%s">%s</a>',
 				esc_url(network_admin_url('plugin-install.php?tab=plugin-information&plugin=' . urlencode($item['slug']) .
 					'&TB_iframe=true&width=600&height=550')),
-				esc_attr(sprintf(__('更多關於 %s'), $item['name'])),
+				/* translators: %s: plugin name. */
+				esc_attr(sprintf(__('More about %s', 'mxp-dev-tools'), $item['name'])),
 				esc_attr($item['name']),
 				$item['name']
 			);
@@ -84,13 +75,13 @@ class Mxp_Plugins_List_Table extends WP_List_Table {
 		$status = $item['status'];
 		switch ($status) {
 		case 'install':
-			$status = '尚未安裝';
+			$status = __('Not installed', 'mxp-dev-tools');
 			break;
 		case 'latest_installed':
-			$status = '已安裝最新版';
+			$status = __('Latest version installed', 'mxp-dev-tools');
 			break;
 		case 'update_available':
-			$status = '需要更新';
+			$status = __('Update required', 'mxp-dev-tools');
 			break;
 		default:
 			$status = $item['status'];
@@ -103,11 +94,11 @@ class Mxp_Plugins_List_Table extends WP_List_Table {
 		if (is_array($response) && !is_wp_error($response) && $response['response']['code'] == 200) {
 			$data = json_decode($response['body'], true);
 			if (!$data) {
-				echo '<br/>請回報下列錯誤資訊至：im@mxp.tw<br/>錯誤的格式：<br/><pre>' . esc_html(print_r($response, true)) . '</pre>';
+				echo __('<br/>Please report the following error details to im@mxp.tw:<br/>Invalid format:<br/><pre>', 'mxp-dev-tools') . esc_html(print_r($response, true)) . '</pre>';
 				wp_die();
 			}
 		} else {
-			echo '<br/>請回報下列錯誤資訊至：im@mxp.tw<br/>檔案不存在或伺服器發生問題：<br/><pre>' . esc_html(print_r($response, true)) . '</pre>';
+			echo __('<br/>Please report the following error details to im@mxp.tw:<br/>The file does not exist or the server encountered an error:<br/><pre>', 'mxp-dev-tools') . esc_html(print_r($response, true)) . '</pre>';
 			wp_die();
 		}
 		$requests = [];
@@ -186,9 +177,12 @@ class Mxp_Plugins_List_Table extends WP_List_Table {
 	}
 	public function column_id($item) {
 		$actions = array();
-		$actions['activate'] = sprintf('<button type="button" class="button button-default mxp-activate" data-id="p_%s" disabled>啟用</button>', $item['id']);
-		$actions['update'] = sprintf('<button type="button" class="button button-default mxp-update" data-id="p_%s" disabled>更新</button>', $item['id']);
-		$actions['install'] = sprintf('<button type="button" class="button button-default mxp-install" data-id="p_%s" disabled>安裝</button>', $item['id']);
+		/* translators: %s: internal plugin row ID. */
+		$actions['activate'] = sprintf(__('<button type="button" class="button button-default mxp-activate" data-id="p_%s" disabled>Activate</button>', 'mxp-dev-tools'), $item['id']);
+		/* translators: %s: internal plugin row ID. */
+		$actions['update'] = sprintf(__('<button type="button" class="button button-default mxp-update" data-id="p_%s" disabled>Update</button>', 'mxp-dev-tools'), $item['id']);
+		/* translators: %s: internal plugin row ID. */
+		$actions['install'] = sprintf(__('<button type="button" class="button button-default mxp-install" data-id="p_%s" disabled>Install</button>', 'mxp-dev-tools'), $item['id']);
 		return sprintf('%1$s %2$s', $item['id'], $this->row_actions($actions));
 	}
 	public function column_default($item, $column_name) {
@@ -206,7 +200,7 @@ class Mxp_Plugins_List_Table extends WP_List_Table {
 	private function waiting_info($flag) {
 		if ($flag == 'on') {
 			ob_start();
-			echo '<div id="mxp_info">請稍候，正在讀取中。(由於清單會即時比對最新版本的外掛，所以讀取速度較為緩慢)</div>';
+			echo __('<div id="mxp_info">Please wait while the list loads. This may take a while because plugin versions are checked in real time.</div>', 'mxp-dev-tools');
 			ob_flush();
 			flush();
 			ob_end_clean();

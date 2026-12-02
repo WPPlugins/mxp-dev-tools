@@ -30,7 +30,7 @@ final class MDTHoneypotWordPressForms implements MDTHoneypotCommentIntegration {
 			$this->id(),
 			array($this, 'owns_comment'),
 			$this->comment_enabled,
-			MDT_COMMENT_SPAM_FUCKOFF_DISPLAY_TEXT,
+			MDT_COMMENT_FORM_REJECTION_MESSAGE,
 			0
 		);
 	}
@@ -127,11 +127,11 @@ final class MDTHoneypotWordPressForms implements MDTHoneypotCommentIntegration {
 			? basename(wp_unslash($_SERVER['SCRIPT_NAME']))
 			: '';
 		if ($this->login_enabled && 'wp-signup.php' === $script_name && isset($_POST['stage'])) {
-			$this->reject_invalid_submission('multisite_signup', MDT_LOGIN_BOT_FUCKOFF_DISPLAY_TEXT);
+			$this->reject_invalid_submission('multisite_signup', MDT_LOGIN_FORM_REJECTION_MESSAGE);
 			return;
 		}
 		if (isset($_POST[MDTHoneypot::ACTION_FIELD]) && is_string($_POST[MDTHoneypot::ACTION_FIELD]) && 'custom' === wp_unslash($_POST[MDTHoneypot::ACTION_FIELD])) {
-			$this->reject_invalid_submission('custom', MDT_LOGIN_BOT_FUCKOFF_DISPLAY_TEXT);
+			$this->reject_invalid_submission('custom', MDT_LOGIN_FORM_REJECTION_MESSAGE);
 		}
 	}
 
@@ -161,14 +161,14 @@ final class MDTHoneypotWordPressForms implements MDTHoneypotCommentIntegration {
 
 	private function reject_post_request($action) {
 		if ($this->is_post_request()) {
-			$this->reject_invalid_submission($action, MDT_LOGIN_BOT_FUCKOFF_DISPLAY_TEXT);
+			$this->reject_invalid_submission($action, MDT_LOGIN_FORM_REJECTION_MESSAGE);
 		}
 	}
 
 	private function reject_invalid_submission($action, $display_text) {
 		$result = $this->honeypot->validate_submission($action);
 		if (is_wp_error($result)) {
-			wp_die($display_text, '403 Forbidden', array('response' => 403));
+			wp_die($display_text, 'Request blocked', array('response' => 403));
 		}
 	}
 

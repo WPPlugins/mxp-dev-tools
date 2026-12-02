@@ -5,7 +5,7 @@ Tags: development, snippets, database, migration, security
 Requires at least: 5.5
 Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 3.6.23
+Stable tag: 3.6.46
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -23,7 +23,7 @@ WordPress 開發與維運工具箱，整合外掛安裝、資料庫維護、搬�
 * `Dev Tools: Snippets - Mxp.TW`：常用維運片段。集中處理安全強化、登入/後台調整、媒體上傳政策、報告排程與網域到期檢查。
 * `Dev Tools: Site Manager - Mxp.TW`：多站管理輔助。匯出/匯入站台資訊，並以 passkey、加密 token 與 HMAC 提供跨站快速登入。
 * `Dev Tools: Hide Login Page - Mxp.TW`：登入路徑防護。將預設登入入口改為自訂路徑，並把原始登入與未登入後台入口導向 404。
-* `Dev Tools: Feedback Reporter - Mxp.TW`：登入用戶全站問題回報。前台與後台可擷取目前頁面、錄製短片、標註截圖、填寫描述後由本站安全轉送 webhook。
+* `Dev Tools: Feedback Reporter - Mxp.TW`：全站問題回報。登入用戶可在前台與後台回報；也可明確開啟預設關閉的匿名前台回報。流程可擷取目前頁面、錄製短片、標註截圖、填寫描述，再由本站安全轉送 webhook。
 
 = Dev Tools - Mxp.TW（主要工具箱） =
 
@@ -40,17 +40,18 @@ WordPress 開發與維運工具箱，整合外掛安裝、資料庫維護、搬�
 * 資料庫檢視與匯出：列出資料庫與資料表，支援單表、全表、背景 SQL 匯出與 `wp-content` 打包。
 * 資料庫關鍵字取代：以 Search Replace DB 類別處理序列化資料安全的預覽與實際取代。
 * WP 資料庫最佳化：檢視大型 autoload options，清理 orphan/duplicate meta、未使用 option、使用者 metabox，也提供重置 WordPress 的高風險操作。
-* 查看最近變更檔案：掃描並分類近期異動的核心、上傳、主題、外掛與其他檔案。
+* 查看最近變更檔案：掃描並分類近期異動的核心、上傳、主題、外掛與其他檔案；無法讀取的路徑會列出原因並略過，其他位置仍會繼續掃描。
 * Hook 執行時間除錯：登入狀態下加上 `?debug` 時，在 admin bar 顯示 hook 執行時間統計。
 
 = Dev Tools: Snippets - Mxp.TW（常用片段與站台行為） =
 
 Snippets 子外掛會直接接管多個 WordPress hook，適合用 `wp-config.php` 先定義 `MDT_*` 常數後再啟用。
 
-* 安全強化：停用 XML-RPC；匿名 REST Users 路由統一回 404；原生作者頁與使用者 sitemap 不提供帳號枚舉；設定過公開顯示名稱的作者會連到同名作者的專用搜尋，login 衍生的預設「小編」維持不可點擊；oEmbed、傳統佈景與區塊佈景共用作者顯示名遮蔽；另移除多種前端 metadata/oEmbed/shortlink 輸出、隱藏頭像並停用 self-ping。
+* 安全強化：停用 XML-RPC 驗證型方法；Trackback 預設在執行期拒絕且不改寫 WordPress 討論設定，外部 Pingback 預設維持 Core 原生驗證並可切換為只接受同站已發布文章；匿名 REST Users 路由統一回 404；原生作者頁與使用者 sitemap 不提供帳號枚舉；設定過公開顯示名稱的作者會連到同名作者的專用搜尋，login 衍生的預設「小編」維持不可點擊；oEmbed、傳統佈景與區塊佈景共用作者顯示名遮蔽；另移除多種前端 metadata/oEmbed/shortlink 輸出、隱藏頭像並停用 self-ping。
 * HTTP 標頭：動態前台回應會停用舊式瀏覽器 XSS Auditor，輸出 MIME sniffing、同源 frame、cross-domain policy 與 referrer policy 防護；HSTS 應由 nginx、Apache、Load Balancer 或 CDN 在所有 HTTPS 回應統一設定。`script-src` 等資源載入 CSP 不由此外掛預設接管。
 * 檔案修改保護：預設啟用 `DISALLOW_FILE_MODS` / `DISALLOW_FILE_EDIT`，並保護指定管理員不被一般後台列表、編輯、刪除或降權流程影響；WordPress 原生背景更新器只在 WP-Cron 的 `wp_maybe_auto_update` 執行期間取得窄範圍例外。
-* 登入與後台調整：登入頁 Logo、登入後導向、管理信箱同步、註冊開關、封鎖使用者登入、顯示內容/分類/使用者 ID、使用者註冊時間欄位、隱藏非管理員更新提示與 Customize 選單。
+* 登入與後台調整：登入頁 Logo、登入後導向、管理信箱同步、註冊開關、封鎖使用者登入、可選的單一 Cookie Session 限制，以及從使用者列表撤銷單人／多人登入或由「使用者工作階段」頁登出全站使用者；另提供內容/分類/使用者 ID、使用者註冊時間欄位、非管理員更新提示與 Customize 選單調整。
+* Security Monitor：預設只記錄並通知可採取行動的資安事件，不取代一般 Activity Log。涵蓋管理員登入、暴力登入聚合、失敗後成功登入、管理員／高風險權限授予、管理員 Application Password、新上傳外掛啟用，以及 Core checksum 異常。
 * Heartbeat 負載控制：後台登入狀態、nonce、自動儲存、文章／訂單鎖等輪詢的最短間隔預設設為 60 秒，背景分頁仍沿用 Core 的 120 秒策略；公開前台預設不載入 Heartbeat，後台、登入頁與 Customizer 預覽不受影響。
 * 登入頁 Logo：在 WordPress 載入前定義 `MDT_LOGINPAGE_LOGO_URL`；只接受不含帳密的 HTTP/HTTPS URL。中文網域、路徑、查詢與 fragment 會正規化為 Punycode／percent-encoding，既有 `%XX` 編碼不會重複處理。
 * 媒體與上傳政策：可停用縮圖產生、停用大圖縮放、上傳圖片大小限制、自動填入圖片標題/alt/content，並對特權管理員與一般使用者套用不同的檔案大小與 MIME 規則。
@@ -59,7 +60,8 @@ Snippets 子外掛會直接接管多個 WordPress hook，適合用 `wp-config.ph
 * 前台 Basic Auth：可啟用簡易前台驗證，並以指定 query key/cookie 暫時略過。
 * 外部 HTTP 請求管控：可封鎖指定網域，或啟用全域封鎖後只允許白名單。
 * 站台健康回報與自動更新：站台資訊回報使用獨立排程；Core minor、安全性修正版、翻譯，以及已啟用自動更新的外掛與佈景主題交由 WordPress 原生背景更新器處理。
-* 網域到期檢查：Dashboard widget 顯示 `home_url()`、`site_url()`、多站、額外指定網域與 filter 網域的 RDAP/WHOIS 結果，包含到期日、註冊商、狀態、DNSSEC、Name Server、原始資料與通知狀態。
+* 網域到期檢查：Dashboard widget 顯示 `home_url()`、`site_url()`、多站、額外指定網域與 filter 網域的 RDAP/WHOIS 結果，包含到期日、註冊商、狀態、DNSSEC、Name Server、原始資料與通知狀態。到期通知信會先列出需要處理的數量與第一步，再列個別網域證據，網站與檢查來源資訊移到信末。
+* 匿名頁面快取：Snippets 新啟用時預設安裝自有 `advanced-cache.php`，只快取完整公開 HTML；登入、個人化、購物車、寫入、管理、REST、登入、私有與設定 Cookie 的回應都會略過。既有啟用中的網站更新後不會自動接管既有 drop-in。
 
 = 背景更新設定 =
 
@@ -70,6 +72,27 @@ Heartbeat 設定：
 * `MDT_HEARTBEAT_INTERVAL`：後台 Heartbeat 最短輪詢秒數，預設 `60`，只接受 `15`～`120`；超出範圍會回退為 `60`。WordPress 6.0 以上使用 Core 原生 `minimalInterval`，WordPress 5.5～5.9 避開舊版毫秒換算錯誤並以前端 interval guard 提供相同行為。設定值不應超過 120 秒，避免逼近 Core 150 秒文章／WooCommerce 訂單鎖的失效窗口。
 * `MDT_DISABLE_FRONTEND_HEARTBEAT`：預設 `true`，會在公開前台 deregister Core `heartbeat` script handle，包含第三方外掛 enqueue 的同一 handle。若前台會員、協作或即時狀態功能明確依賴 Heartbeat，請在 `wp-config.php` 設為 `false`。此外設定不攔截 `admin-ajax.php`，因為已登入前台與後台 Heartbeat 共用同一個 authenticated AJAX action，伺服器端無法可靠區分來源而不誤傷後台。
 
+Security Monitor 設定與行為：
+
+* `MDT_ENABLE_SECURITY_MONITOR`：預設 `true`。設為 `false` 會停止事件 hook 與排程，但不刪除既有紀錄。
+* `MDT_SECURITY_NOTIFICATION_EMAIL`：主要通知收件人；空字串時使用該站 `admin_email`。每封通知還會合併 `MDT_DISALLOW_FILE_MODS_ADMINS` 內有效使用者的 email；登入、登入暴力與失敗後成功事件另會在 `MDT_SECURITY_NOTIFY_LOGIN_USER=true`（預設）且目標帳號具 `manage_options` 或 Super Admin 權限時，加入該管理帳號信箱。普通會員、訂閱者、顧客等非管理帳號不會收到自身登入事件副本；資安收件人仍可收到其異常登入事件。所有地址會在 filter 前後各自驗證，並以不分大小寫的完整 email 去重，因此同一地址同一事件只會寄送一次；每位收件者使用獨立郵件信封，登入帳號與資安收件者不會在 To 欄互相看到地址。未自行指定保護名單常數時，MDT 預設會由目前管理員與多站 Super Admin 建立名單。HTML 通知先回答「為什麼通知你」，接著顯示發生時間、影響帳號、來源或事件關鍵指標與「先做什麼」；完整證據、判讀限制、網站來源及事件代碼移到下方，需要調查時再查看。信件使用相容郵件客戶端的兩欄表格與純 inline style，不直接輸出內部 JSON。`MDT_SECURITY_NOTIFY_LOGIN_USER=false` 可停止寄送管理帳號副本；`mxp_security_notify_login_user` 可依事件調整開關，但不會繞過管理權限檢查。另有主要地址、最終地址、subject 與 message filters。
+* `MDT_SECURITY_RETENTION_DAYS`：資安事件預設保留 `360` 天；登入聚合 bucket 只保留 24 小時。每個帳號另以 HMAC IP identity 保存最多 5 個成功登入來源摘要，用於 360 天內的新／曾見來源判斷；超出判斷視窗的摘要會在該帳號下次成功登入時清除，user meta 不保存原始 IP。每日排程以有上限的批次清理事件資料，停用外掛不刪除資料，移除整套外掛時才清除資料表、來源摘要與狀態。
+* 登入失敗以 5 分鐘 bucket 聚合並保存 HMAC account/IP identity；同帳號約 10 分鐘 5 次進入 warning、約 15 分鐘 10 次進入 high，同 IP 對多帳號與多 IP 對管理員的集中攻擊另行建立事件。通知依規則與時間窗去重。
+* 動態 PoW 只提高攻擊來源的 `login`／`woocommerce_login` challenge；warning 為 20 bits、high 為 22 bits，其他表單與未命中風險的正常登入維持 `MDT_HONEYPOT_POW_DIFFICULTY`。不使用 `sleep()`、永久鎖帳號或單純 IP block，風險在 10～15 分鐘後自動失效。
+* 管理員正常登入會通知；同一帳號、解析後來源 IP 與 User-Agent 在自最近一次通知起算的滾動視窗內視為相同登入，只建立聚合事件且不重複寄信。`MDT_SECURITY_ADMIN_LOGIN_DEDUP_WINDOW` 預設 `3600` 秒，可在 5 分鐘至 24 小時之間調整；來源 IP 或 User-Agent 改變會視為不同登入並通知。任何帳號若同帳號或同來源最近已有至少 5 次失敗後成功登入，仍會建立 critical incident，不受一般登入去重影響。管理帳號的登入事件預設同時通知該帳號信箱與資安收件人；一般使用者正常登入不建立 incident 或通知，異常登入即使建立事件也只通知資安收件人，不寄給一般使用者本人。
+* `MDT_SECURITY_IP_INTELLIGENCE`：預設 `true`；`MDT_SECURITY_IP_INTELLIGENCE_MODE` 預設 `local_with_remote_enrichment`。登入與登入攻擊事件會先把事件內容、偵測時間及當下收件人快照寫入持久通知佇列，再交給即時 WP-Cron 單次工作查詢 IP 情報、組合城市資訊及寄信；登入請求本身不等待本機資料庫、外部 Whois API 或 SMTP。若單次排程建立失敗，已保存的工作會由後續請求或每日維護重建，不會在登入流程同步查詢或寄信；只有佇列無法持久化時才立即降級寄送不含遠端情報的通知。寄信部分成功時只重試失敗收件人，採 1 分鐘起、最長 6 小時的退避；停用再啟用外掛後也會重建尚未完成的排程。本機國別／ASN 保持優先，城市只作參考方向，不參與封鎖或風險判定。
+* 本機資料使用 `sapics/ip-location-db` 的 `server-country.mmdb` 與 `origin-asn.mmdb`（資料授權 PDDL-1.0），透過隨外掛封裝的 MaxMind DB Reader 1.14.0（Apache-2.0）讀取。啟用後 5～15 分鐘內排入首次背景下載；每日維護排程只檢查資料是否已滿 7 天，需更新時才下載。`MDT_SECURITY_IP_DATABASE_UPDATE_INTERVAL` 可在 1～30 天內調整，`MDT_SECURITY_IP_DATABASE_TIMEOUT` 預設 30 秒並限制在 5～60 秒。
+* 下載會串流到 uploads 下的暫存目錄、限制每個檔案最多 32 MiB，先驗證官方 release 提供的 SHA-256，再驗證 MMDB metadata；兩個檔案全部通過後才以同檔案系統 rename 原子切換。更新失敗或最新 generation 損壞時保留並讀取上一份有效資料，初始下載失敗會以 6～24 小時退避，不會隨訪客請求密集重試，也不會阻斷登入、PoW、網站請求或 WP-CLI。多站共用主站 uploads 內一份資料；停用外掛會取消排程但保留資料，移除外掛才刪除。
+* `MDT_SECURITY_IP_INTELLIGENCE_MODE` 可設為 `local_with_remote_enrichment`、`local_with_remote_fallback`、`local_only`、`remote_only` 或 `disabled`。預設 enrichment 會用遠端資料補充本機沒有的城市資訊；舊有 fallback 只在本機完全查無資料時使用遠端；`local_only` 永不把 IP 傳送給情報服務。`mxp_security_ip_intelligence_mode`、`mxp_security_ip_database_directory` 與 `mxp_security_ip_database_assets` filters 可供受控環境調整模式、儲存位置與來源。無效模式會安全回退到預設 enrichment。
+* 遠端補充沿用 `MDT_SECURITY_IP_INTELLIGENCE_TIMEOUT`／`MDT_SECURITY_IP_INTELLIGENCE_CACHE_TTL`：背景工作 timeout 預設 `1.0` 秒並限制在 `0.5`～`3.0` 秒；成功結果預設按完整 IP 快取 30 天、失敗 1 小時、限流 6 小時。只有實際寄送通知且該 IP 沒有快取時才請求 IPWhois.io；`local_only` 與 `disabled` 仍使用背景寄信佇列，但不會建立遠端 IP 情報請求。若停用訪客觸發的 WP-Cron，主機必須以 system cron 定期呼叫 `wp-cron.php`，否則背景通知會保留在資料庫並等到排程可執行時才寄出。
+* 公開 IP 通知同時提供 IPWhois、AbuseIPDB 與 VirusTotal 的人工調查連結；私有／保留 IP 不產生外部連結。地理位置、ISP、ASN、代理狀態與 User-Agent 都可能不精確或遭偽造，不能單獨作為入侵或封鎖結論。
+* `MDT_SECURITY_CORE_CHECKSUM`：預設 `true`。每日以 WordPress.org checksum API 啟動，單批最多 200 個檔案或 8 MiB，透過單次排程續跑，不在一般前台請求同步掃描；Core 更新完成後延遲 10 分鐘重查。檔案比對由 MDT 內建 PHP 驗證器執行，不需要主機安裝 WP-CLI；通知的「事件觸發環境」只表示該次事件由 WP-Cron、WP-CLI 排程或網站請求中的哪一種環境建立。只在結果 fingerprint 改變時通知，恢復正常時通知一次，API 連續失敗 3 次才發操作警告。若停用訪客觸發的 WP-Cron，主機仍須以 system cron 定期呼叫 `wp-cron.php`。
+* Core checksum 會略過 `wp-content`，檢查已知 Core 檔案的遺失／修改，並找出 `wp-admin`、`wp-includes` 額外 PHP；當 `MDT_DELETE_XMLRPC_PHP`／`MDT_DELETE_INSTALL_PHP` 啟用時，對應檔案遺失視為 MDT 預期狀態，檔案若仍存在且 checksum 正確也不會被誤判成額外 PHP，只有存在但內容遭修改才會通報。通知中的 `wp core verify-checksums` 只是不影響自動偵測的選用人工複核方式。
+* `MDT_SECURITY_TRUST_PROXY_HEADERS`：預設 `true`，但只有 `REMOTE_ADDR` 位於內建／快取的 Cloudflare 官方 CIDR 或明確加入的可信代理 CIDR 時才解析轉送鏈；`CF-Connecting-IP` 與 `CF-IPCountry` 只在直接來源是 Cloudflare 時採信。
+* `MDT_SECURITY_ADDITIONAL_TRUSTED_PROXY_CIDRS`：自家 Load Balancer／reverse proxy 的單一 CIDR、逗號字串或陣列。`mxp_security_trusted_proxy_cidrs` filter 可調整最終清單；不可把不受控的公開網段列為可信代理。
+* `MDT_SECURITY_CLOUDFLARE_IPS_AUTO_UPDATE`／`MDT_SECURITY_CLOUDFLARE_IPS_CACHE_TTL`：預設自動更新 Cloudflare 官方 CIDR，快取 7 天；下載失敗保留上一份有效清單或內建 fallback，不在登入請求即時抓取網路資料。
+
+
 安全標頭設定：
 
 * `MDT_ENABLE_SECURITY_HEADERS`：預設 `true`。控制 Snippets 對 WordPress 動態前台回應加入的安全標頭與同源 frame 防護；設為 `false` 不會移除 nginx、Apache、Load Balancer 或 CDN 在 WordPress 外層設定的標頭。
@@ -78,6 +101,19 @@ Heartbeat 設定：
 
 * `MDT_ENABLE_LOGIN_REDIRECT`：預設 `true`。登入請求帶有 WordPress 驗證通過的明確 `redirect_to` 時優先返回該位置；未指定時，`editor`、`administrator`、`author`、`shop_manager` 會前往後台，其他角色沿用 WordPress 原始目的地。設為 `false` 時完全交回 WordPress 處理。
 * `mxp_dev_admin_roles` filter：調整未指定 `redirect_to` 時要導向後台的角色清單。
+
+使用者工作階段設定：
+
+* `MDT_DISALLOW_CONCURRENT_USER_SESSIONS`：預設 `false`。設為 `true` 後，每個帳號最多保留一個有效的 WordPress Cookie Session；第二個裝置通過帳密驗證後仍會被拒絕，原登入不受影響。同一個有效 Session 重新驗證時會安全換發 token，開啟功能前已存在的多個 Session 則由第一個再次活動的 Session 保留，其餘撤銷。
+* WordPress Session 代表尚未過期的登入 token，不是即時在線狀態。直接關閉瀏覽器而未登出時，資料庫中的 Session 仍可能維持至原到期時間；使用者可登出原裝置，或請管理員從「使用者」列表使用「登出網站」／「登出所選使用者」撤銷。`mxp_dev_concurrent_login_message` filter 可調整第二次登入的提示文字。
+* 「使用者 → 使用者工作階段」提供全員登出，包含執行操作的管理員本人。單站僅 `manage_options` 管理員可用；Multisite 僅 `manage_network_users` 可用，且單人、批次與全員撤銷都會影響該帳號在整個 WordPress Network 的 Cookie Sessions。Application Password 不屬於 Cookie Session，不受此限制或撤銷功能影響。
+
+Pingback／Trackback 政策：
+
+* `MDT_DISABLE_TRACKBACKS`：預設 `true`。Trackback 進站時回傳原生協定錯誤，並在 comment insertion 層拒絕繞過公開 endpoint 的 Trackback；不修改 `default_ping_status`、文章 `ping_status`、既有 Pingback／Trackback 或後台討論設定。確有舊系統需求時可設為 `false` 恢復 WordPress 原生行為。
+* `MDT_ALLOW_EXTERNAL_PINGBACKS`：預設 `true`，外部 Pingback 仍由 WordPress Core 抓取來源頁面、確認真實連結及執行留言審核。設為 `false` 時只接受與該站 `home_url()` 完全相同 scheme、host、port，且來源與目標皆能解析為不同已發布文章的 Pingback；不依賴來源 IP、代理標頭或 Cloudflare。
+* `mxp_dev_allow_external_pingbacks` filter 會收到目前布林值、來源 URL 與目標 URL，可依來源／目標收窄或放寬單次外部 Pingback。回傳 `false` 時仍保留上述經驗證的同站 Pingback。
+* `MDT_DISABLE_SELF_PING` 仍維持預設 `true`，因此本站不會主動對自己的站內連結發送 Pingback；若需要 WordPress 自動建立站內引用，須另設為 `false`。這不影響其他網站傳入且通過政策的 Pingback。
 
 留言開關政策：
 
@@ -89,8 +125,10 @@ Heartbeat 設定：
 
 Honeypot 常用設定與行為：
 
-* `MDT_ENABLE_LOGIN_BOT_FUCKOFF`：預設 `true`。保護 WordPress 登入、註冊、忘記密碼、重設密碼、多站註冊及文章密碼表單。
-* `MDT_ENABLE_COMMENT_SPAM_FUCKOFF`：預設 `true`。保護 WordPress 標準留言與附件留言。
+* `MDT_ENABLE_LOGIN_FORM_PROTECTION`：預設 `true`。保護 WordPress 登入、註冊、忘記密碼、重設密碼、多站註冊及文章密碼表單。
+* `MDT_ENABLE_COMMENT_FORM_PROTECTION`：預設 `true`。保護 WordPress 標準留言與附件留言。
+* `MDT_LOGIN_FORM_REJECTION_MESSAGE`：登入、註冊及密碼表單驗證失敗時的公開訊息；預設提供中性雙語重試與聯絡管理員指引，可在外掛載入前覆寫。
+* `MDT_COMMENT_FORM_REJECTION_MESSAGE`：留言驗證失敗時的公開訊息；預設提供中性雙語重試與聯絡管理員指引，可在外掛載入前覆寫。
 * `MDT_ENABLE_WOOCOMMERCE_HONEYPOT`：預設 `true`。完整保護 WooCommerce My Account/Classic 登入、註冊、忘記密碼、重設密碼，以及 Classic 商品評論與 `woocommerce/product-review-form` block。標準 form hook／`comment_form()` 會正常注入；主題覆寫模板即使漏掉內部 hook，只要仍由 WooCommerce `wc_get_template()` 載入並保留原生提交欄位，也會由 template fallback 精準補入一次。未安裝 WooCommerce 時不會攔截一般請求；可在外掛載入前定義為 `false` 關閉整合。
 * `MDT_ENABLE_CONTACT_FORM_7_HONEYPOT`：預設 `true`。保護 Contact Form 7 表單，challenge 綁定個別表單 ID，驗證失敗由 Contact Form 7 原生 spam 流程處理。未安裝 Contact Form 7 時不會攔截一般請求；可在外掛載入前定義為 `false` 關閉整合。
 * `MDT_HONEYPOT_MIN_SECONDS`：challenge 簽發後最短可提交秒數，預設 `2`。
@@ -98,20 +136,44 @@ Honeypot 常用設定與行為：
 * `MDT_HONEYPOT_POW_MAX_SECONDS`：所有受保護表單的 PoW challenge 最長有效秒數，預設 `60`，有效範圍 `3`～`300`。
 * 所有已支援表單都要求 payload-bound PoW。challenge 僅簽署 action、context、時間、難度與隨機值；密碼和表單內容不會為取得 challenge 而額外傳到 token endpoint。Worker 在本機將 challenge、最終 scalar 表單 payload hash 與 counter 一起求解，伺服器由最終 POST 重建 payload hash 後無狀態驗證。
 * 前端會在輸入停止後背景準備 proof；即使瀏覽器或密碼管理器直接自動填入帳密而未觸發 input event，送出攔截器仍會重新讀取當下 `FormData`、等待 proof 完成，再恢復原生 submit event。計算期間提交按鈕會暫停並以 `aria-busy`／live status 表示；Worker、Web Crypto 或 challenge endpoint 失敗時保留表單內容並顯示錯誤，不會送出一個必定被後端拒絕的請求。
-* payload canonicalization 支援 scalar、重複欄位與巢狀陣列，統一換行並排除 token、proof、動態誘餌及由 reCAPTCHA／hCaptcha／Turnstile 自行驗證且可能在 submit listener 後才產生的短效 response。檔案 input 的二進位內容不納入 payload hash，但同一份表單的其他欄位仍須完成 PoW。
-* challenge endpoint 使用 `no-store` POST，且 token 無伺服器 session、資料表或 transient；頁面/CDN 快取、表單 reset 與 BFCache 還原都不會放寬後端驗證。完全相同 payload/proof 在有效期內仍可重送，登入節流、留言去重與其他業務限制仍由 WordPress／整合外掛處理。
-* 版本更新後須清除既有頁面/CDN 快取，並確認 `admin-ajax.php?action=mxp_honeypot_token` 不被快取；舊版 `v2`／`v3` token 與未載入新版 Worker 的表單會 fail closed。
+* PoW submit listener 會在 document capture 階段先完成 proof，再讓 form-level 的其他非同步 gate 執行；未取消送出的事件抵達 document bubble 時，會以所有 form handler 執行後的 successful controls 再驗一次 payload。若同步 handler 改變欄位，前端會攔下該次原生提交並重新求解；WP Cloud 等自行取消後重送的 gate 也會在下一次 submit event 重新比對，直到提交內容穩定。
+* payload canonicalization 支援 scalar、重複欄位與巢狀陣列，統一換行並排除 token、proof、動態誘餌，以及由 reCAPTCHA／hCaptcha／Turnstile／WP Cloud Bot Protection 自行驗證且可能在 submit listener 後才產生的短效 response。檔案 input 的二進位內容不納入 payload hash，但同一份表單的其他欄位仍須完成 PoW。
+* 其他可信 gate 若有會在 submit 流程中變動且不應綁入業務 payload 的短效欄位，可用 `mxp_honeypot_excluded_payload_fields` filter 加入頂層欄位名稱；callback 依序接收欄位陣列、action 與 context。PHP 驗證器會正規化名稱並把同一份清單安全發布給前端，避免巢狀欄位或兩端規則分歧。此 filter 只能由可信 server-side 程式使用，不應排除帳號、密碼、留言、訂單或其他使用者可控制的業務欄位。
+* challenge endpoint 使用帶隨機 request nonce 的 `no-store` POST；前端不採用 HTML 內嵌 challenge，而會在求解前重新取得當下風險難度。token 無伺服器 session、資料表或 transient；頁面/CDN 快取、表單 reset 與 BFCache 還原都不會把舊難度固定給後續訪客或放寬後端驗證。完全相同 payload/proof 在有效期內仍可重送，登入節流、留言去重與其他業務限制仍由 WordPress／整合外掛處理。
+* 版本更新後須清除既有頁面/CDN 快取，並確認 `admin-ajax.php?action=mxp_honeypot_token` 的 POST 不被快取；舊版 `v2`／`v3` token 與未載入新版 Worker 的表單會 fail closed。
 * 主題直接 `include` 自製表單、移除 WooCommerce 原生 nonce/提交欄位、改走自訂 AJAX/REST endpoint，已脫離 WooCommerce template/hook 契約，無法安全推斷表單語意，必須另外使用對應的輸出與 server-side 驗證 hook 整合。WPForms，以及 WooCommerce Checkout Blocks/Store API 結帳建帳與 Order Confirmation 延後建帳，目前也不在保護範圍內。
+
+匿名頁面快取設定與行為：
+
+* `MDT_ENABLE_PAGE_CACHE` 預設 `true`，作為部署層總開關；新啟用 Snippets 時另建立站台啟用狀態並安全安裝自有 drop-in。既有啟用中的站台不會因更新而自動安裝，其他元件擁有的 `advanced-cache.php` 永遠不會被覆寫或移除。
+* 「設定 → MXP 頁面快取」提供有效狀態、drop-in 所有權、儲存可寫性與政策檢視，可啟用／停用、清除全部、清除單一本站 URL 及重新協調安裝。所有變更只接受具 `manage_options` 權限、有效 nonce 的 POST；Admin Bar 只提供狀態與前往管理頁，Site Health 會在要求啟用但無法運作時回報 critical。
+* `MDT_PAGE_CACHE_TTL` 預設一小時並限制在 60 秒至 7 天；`MDT_PAGE_CACHE_DEBUG_HEADER` 控制 `X-MXP-Cache` 診斷標頭。`MDT_PAGE_CACHE_EXCLUDED_PATHS`、`MDT_PAGE_CACHE_ALLOWED_QUERY_ARGS`、`MDT_PAGE_CACHE_REJECTED_COOKIE_NAMES` 與 `MDT_PAGE_CACHE_REJECTED_COOKIE_PREFIXES` 仍只由載入前定義的常數控制，管理頁不會改寫或取代這些部署設定。
+* 快取只接受同站已知 Host 的匿名 GET／HEAD，預設拒絕所有 query string、Range、授權標頭、登入／購物車 Cookie、管理、登入、REST、XML、PHP、feed、sitemap 與可疑編碼路徑。只有 HTTP 200、完整 `text/html` 且沒有 `Set-Cookie`、private/no-store、`Vary: Cookie` 或 `DONOTCACHEPAGE` 的回應才會寫入。
+* 寫入使用每鍵短鎖與同檔案系統原子 rename；內容、留言、分類、選單、側欄、佈景與永久連結變更會輪替 generation，舊檔由有上限的背景工作移除。公開整合可用 `mxp_page_cache_purge_all` 與 `mxp_page_cache_purge_urls` actions 主動失效快取。
+* 停用只移除本外掛擁有的 drop-in、產生設定與 `WP_CACHE` 標記，不刪除或改寫其他元件的檔案。若主機、CDN 或其他外掛另有快取，仍須由各自管理介面清除。
+
+Two Factor 系統政策整合：
+
+* `MDT_ENABLE_TWO_FACTOR_INTEGRATION` 預設 `true`；只有已安裝 WordPress.org 官方 Two Factor，或資料庫仍留有已啟用政策需要復原時，才顯示「設定 → MXP Two Factor」管理入口。系統強制政策仍預設關閉，必須由管理員在該頁手動啟用；設為 `false` 可完全停用整合模組。
+* 整合最低支援 Two Factor `0.9.1`。該版需求為 WordPress 4.3／PHP 5.6，可涵蓋本專案 WordPress 5.5／PHP 7.4 基線；較新的 Two Factor 版本仍須遵守其自身較高的 WordPress／PHP 需求。MXP 不自行產生、保存或驗證 OTP，而是沿用官方外掛的 provider、登入 nonce、單次 token、嘗試節流、Recovery Codes 及使用者驗證設定。
+* 管理員可依角色及 Multisite super admin 身分強制 2FA。受政策管理的帳號會由系統加入 Email provider；可選擇固定以 Email OTP 為主要方式，或尊重使用者選定的 TOTP 等主要方式。其他已設定 providers 是替代驗證方式，不會被串成 Email 後再 TOTP 的三階段驗證。
+* Email OTP 有效時間可設 `5`～`30` 分鐘。Two Factor `0.9.1` 固定產生 8 位數 Email OTP；`0.11.0` 以上才依官方 filter 提供 `6`～`10` 位長度設定。有效時間只覆寫受 MXP 政策管理的帳號；新版長度 filter 則依官方契約套用本站所有 Email provider 使用者。
+* 政策啟用後，Two Factor 的 Email、TOTP、Recovery Codes 及第二階段 redirect 都使用同一個官方 `loginform`，MXP 會在該表單加入 payload-bound PoW，並對初次、切換 provider、驗證失敗重顯及 revalidate 回應送出 `no-store`／`no-cache` 標頭。proof 綁定當次最終 OTP、provider、nonce 與 redirect 等 scalar payload；不取代官方 OTP、nonce 或節流驗證。
+* 管理頁會檢查外掛版本與 Email provider，並提供 `wp_mail()` 發信測試與 Site Health 狀態。發信測試成功只證明 WordPress 已把工作交付郵件傳輸層，仍須確認實際收件。
+* 本整合只承接 Two Factor 的標準 `wp-login.php?action=validate_2fa`／`revalidate_2fa` 契約。任何自行取代登入端點、JSON 回應或驗證頁的第三方登入方案都不在此整合契約內，應與 Two Factor 擇一使用，MXP 不為特定第三方外掛加入例外判斷或降級繞過。
+* 政策啟用後若 Two Factor 或 Email provider 被移除，受管理帳號會 fail closed，不會降級成單因素登入；管理員後台與 Site Health 會顯示 critical。緊急復原可先以 WP-CLI 執行 `wp option update mdt_two_factor_policy '{\"enabled\":false}' --format=json`，修復依賴後再重新啟用。
+* `mxp_dev_two_factor_required_for_user` filter 可依個別使用者調整角色判定；不得用此 filter 對一般互動式管理帳號建立未記錄的長期繞過。
 
 網域到期檢查常用設定：
 
 * `MDT_DOMAIN_EXPIRY_CHECK`：是否啟用網域到期檢查，預設 `true`。
-* `MDT_DOMAIN_EXPIRY_NOTICE_DAYS`：到期通知門檻，預設 `90, 60, 30, 14, 7, 3, 1` 天。
+* `MDT_DOMAIN_EXPIRY_NOTICE_DAYS`：到期通知門檻，預設 `90, 60, 30, 14, 7, 3, 1` 天。尚未到期會顯示剩餘天數與命中的門檻；今天到期與已過期改用獨立狀態，已過期會顯示逾期天數、緊急主旨與立即續約建議，不會再顯示負數天數或「到期前 1 天」。既有未到期門檻沿用原去重 key，避免只因信件改版重寄；已過期狀態只對同一到期時間通知一次。
 * `MDT_DOMAIN_EXPIRY_EXTRA_DOMAINS`：額外指定檢查網域，支援陣列或逗號分隔字串。
 * `MDT_DOMAIN_EXPIRY_OBSERVE_HOSTS`：是否自動記錄非設定來源的 HTTP_HOST，預設 `false`。
 * `MDT_DOMAIN_EXPIRY_OBSERVED_HOST_RETENTION_DAYS`：觀察到的 HTTP_HOST 紀錄保留天數，預設 `180`。
 * `MDT_DOMAIN_EXPIRY_MAX_DOMAINS_PER_RUN`：單次排程最多查詢數量，預設 `20`。
 * `MDT_DOMAIN_EXPIRY_STORE_RAW_DATA`：是否儲存 RDAP/WHOIS 原始資料，預設 `true`。
+* 網域通知採純文字分區格式，使用網站時區並列出查詢網域、到期時間、目前狀態、註冊商、RDAP／WHOIS 來源與建議處理。`mxp_domain_expiry_notice_subject`、`mxp_domain_expiry_notice_message` filters 可調整最終主旨與內容。
 
 = Dev Tools: Site Manager - Mxp.TW（多站管理） =
 
@@ -142,13 +204,16 @@ Hide Login Page 沒有設定頁，透過常數控制：
 
 = Dev Tools: Feedback Reporter - Mxp.TW（全站問題回報） =
 
-Feedback Reporter 沒有設定頁，透過 `MDT_FEEDBACK_REPORTER_*` 常數控制。啟用外掛後預設啟用回報功能；只允許登入並符合 role / user ID 規則的使用者在前台與後台看到回報入口。若要關閉，可在 `wp-config.php` 將 `MDT_FEEDBACK_REPORTER_ENABLE` 定義為 `false`。
+Feedback Reporter 沒有設定頁，透過 `MDT_FEEDBACK_REPORTER_*` 常數控制。啟用外掛後預設啟用回報功能；登入且符合 role / user ID 規則的使用者可在前台與後台看到回報入口。匿名回報預設關閉，明確啟用後只在前台提供入口。若要關閉整個功能，可在 `wp-config.php` 將 `MDT_FEEDBACK_REPORTER_ENABLE` 定義為 `false`。
 
 * 前台使用明確的「回報問題」浮動按鈕；後台使用低干擾的小型「回報」入口，避免遮住主要操作或一直提醒使用者回報。
 * 使用者點擊後才啟動回報流程，可選擇擷取目前頁面「當下捲動視野」，或開啟獨立錄影控制器錄製最長 60 秒短片；控制器留在獨立視窗中，原頁跳轉或重新整理不會中斷錄影，錄影中會顯示倒數與停止按鈕，不必錄滿一分鐘。
 * 截圖模式可在截圖上畫框、箭頭、文字、自由畫筆與馬賽克；錄影模式會送出錄影檔與自動產生的封面截圖。若自動 DOM 截圖無法呈現互動畫面，可上傳 PNG/JPEG/WebP 或從剪貼簿貼上外部截圖取代，再填寫問題描述。
 * 前端只送到本站 REST endpoint；webhook URL 與 secret 不會輸出到瀏覽器。
-* WordPress server-side 驗證登入、nonce、role/user ID、rate limit、截圖與錄影 MIME，並在 webhook 前重新檢查與壓縮截圖大小；未設定 webhook 時仍會保存本機 log/截圖/錄影，設定 webhook 後才送出外部通知；匿名回報也會保存解析後的回報 IP 與 IP hash，方便追蹤濫用來源。
+* WordPress server-side 會依登入狀態驗證 nonce 與 role/user ID，或驗證匿名同站來源、頁面 URL 與 honeypot；兩條路徑都會執行專用 PoW、rate limit、截圖與錄影 MIME 檢查，並在 webhook 前重新檢查與壓縮截圖大小。未設定 webhook 時仍會保存本機 log/截圖/錄影，設定 webhook 後才送出外部通知；匿名回報也會保存解析後的回報 IP 與 IP hash，方便追蹤濫用來源。
+* 每次回報都必須完成 Feedback Reporter 專用、無狀態且綁定提交內容的 SHA-256 PoW；登入回報的 challenge 綁定使用者，匿名回報綁定解析後來源 IP，不能跨帳號、登入／匿名模式或來源重用。
+* 前端只在使用者確認送出後，以帶隨機 request nonce 的 `no-store` POST 取得短效 challenge；本機 Worker 將完整 scalar 回報資料、截圖 SHA-256／大小及選用錄影 SHA-256／大小綁入 proof。伺服器會在圖片壓縮、錄影解析、寫檔與 webhook 前重建 payload hash 驗證，任何描述或檔案變更都使 proof 失效。
+* Worker、Web Crypto 或 challenge endpoint 失敗時不會上傳一個必定被拒絕的回報，畫面、標註、錄影與描述會保留供重試。完全相同的 payload/proof 在有效期內仍可重送，實際提交頻率另外由既有使用者、來源 IP 與全站 rate limit 約束。
 * 回報 IP 會優先使用可信任反向代理還原出的真實用戶 IP：預設會從 Cloudflare 官方 `ips-v4` / `ips-v6` 清單取得並快取可信 edge CIDR，抓取失敗時才回退到內建 Cloudflare 範圍；只有當 `REMOTE_ADDR` 落在可信代理 CIDR 內才讀取 `CF-Connecting-IP`、`CF-Connecting-IPv6`、`True-Client-IP`、`X-Real-IP`、`Forwarded` 或 `X-Forwarded-For`，避免直接打到 origin 的請求偽造 client IP header。若 origin 已由防火牆限制只能經 Cloudflare 進站，也仍建議保留此閘門作為防呆；不建議無條件信任 header。
 * log 目錄預設在 `wp-content/uploads/mxp-dev-tools/feedback-reporter/`，每次回報會寫入不可預測的隨機子目錄與隨機檔名；Apache/LiteSpeed 會透過 `.htaccess` 關閉目錄列表並拒絕 JSON log 直連，但允許圖片/影片媒體檔讓內部 webhook 連結可直接開啟，nginx 需由站台自行決定是否加上等效規則；再依保留天數與檔案數上限自動清理，移除 Feedback Reporter 子外掛時預設會刪除 log/截圖/錄影。
 * Discord webhook 會以附件方式上傳截圖並在訊息中預覽；Slack incoming webhook 只送出 JSON + Block Kit 文字欄位與 Log / 檔案連結，不使用 image block，避免站台圖片 URL 被主機資安策略阻擋時造成整包通知失敗。
@@ -156,6 +221,11 @@ Feedback Reporter 沒有設定頁，透過 `MDT_FEEDBACK_REPORTER_*` 常數控�
 常用常數：
 
 * `MDT_FEEDBACK_REPORTER_ENABLE`：是否啟用全站回報，預設 `true`；可設為 `false` 關閉。
+* `MDT_FEEDBACK_REPORTER_ALLOW_ANONYMOUS`：是否開放未登入訪客從前台回報，預設 `false`；啟用後仍受同站來源、頁面 URL、honeypot、匿名 PoW 與來源／全站 rate limit 保護。
+* `MDT_FEEDBACK_REPORTER_POW_DIFFICULTY`：登入回報的 SHA-256 前導零位元難度，預設 `18`，有效範圍 `8`～`24`。
+* `MDT_FEEDBACK_REPORTER_ANON_POW_DIFFICULTY`：匿名回報的 SHA-256 前導零位元難度，預設 `20`，有效範圍 `8`～`24`；匿名回報本身仍預設關閉。
+* `MDT_FEEDBACK_REPORTER_POW_MIN_SECONDS`：challenge 簽發後最短可提交秒數，預設 `2`，限制 `0`～`30`。
+* `MDT_FEEDBACK_REPORTER_POW_MAX_SECONDS`：challenge 最長有效秒數，預設 `600`，設定值限制 `30`～`1800`，且實際期限至少比最短提交時間多 1 秒；期限包含求解及截圖／錄影上傳時間。
 * `MDT_FEEDBACK_REPORTER_ADMIN_ENABLE`：是否在 `wp-admin` 輸出低干擾後台回報入口，預設 `true`。
 * `MDT_FEEDBACK_REPORTER_ADMIN_BUTTON_MODE`：後台入口樣式，預設 `subtle-tab`，另可用 `compact-pill`。
 * `MDT_FEEDBACK_REPORTER_WEBHOOK_URL`：接收回報的 webhook URL；預設要求 HTTPS，未設定時仍可回報並保存本機 log/截圖/錄影，但不送出外部通知。
@@ -259,6 +329,75 @@ Yes. Database search/replace, optimization, cleanup, reset, bulk author changes,
 8. ** 資料庫關鍵字搜尋與取代工具 ** - 指定或全站資料表掃描固定字眼並取代的功能，搬家時換網域常用。
 
 == Upgrade Notice ==
+= 3.6.46 =
+Snippets 新增安全的匿名頁面快取、精準失效與後台管理介面；升級後既有啟用中的網站不會自動接管 advanced-cache.php。
+
+= 3.6.45 =
+Adds task-oriented admin navigation and package-local UI components while preserving existing tool actions and Snippets defaults.
+
+= 3.6.44 =
+完成全套件英文原文與繁體中文 PHP／JavaScript 國際化，並統一外掛自有後台表格的隔離、欄寬與窄螢幕呈現；繁中既有畫面、Snippets 常數、功能流程及 WordPress 5.5／PHP 7.4 支援維持不變。
+
+= 3.6.43 =
+在不改變 Snippets `MDT_*` 常數、預設值與 `wp-config.php` 覆寫行為的前提下，強化後台前端資產隔離與外掛安裝協議可靠性，並將已失效的搜尋服務網域遷移至 `search.hcchiang.com`；最低支援仍為 WordPress 5.5／PHP 7.4。
+
+= 3.6.42 =
+在不改變 Snippets `MDT_*` 常數、預設值及 `wp-config.php` 覆寫行為的前提下，完成通訊與載入邊界重構、資料庫依賴管理、Feedback 截圖依賴更新及 PoW Worker 快取版本對齊；升級前後仍支援 WordPress 5.5／PHP 7.4。
+
+= 3.6.41 =
+完成 3.6.40 後續純重構：集中既有政策邊界並拆分 Two Factor、使用者工作階段及資料庫管理頁職責；預設權限、請求結果、登入流程、頁面輸出與 WordPress 5.5／PHP 7.4 支援維持不變。
+
+= 3.6.40 =
+將五個子外掛的組合根、設定、依賴與大型職責拆分為可獨立理解的邊界；所有既有方法、勾點、資料表、選項、頁面輸出及最低 WordPress 5.5／PHP 7.4 支援維持不變。
+
+= 3.6.39 =
+統一五個子外掛入口及執行期版本為 3.6.39，新增版本與最低需求一致性回歸，並確認五個子外掛可在 WordPress 5.5／PHP 7.4 最低支援環境同時啟用。
+
+= 3.6.38 =
+修正 Two Factor 整合建構子的 nullable 型別宣告，避免 PHP 8.4 在 WP-CLI 與除錯紀錄產生 implicit nullable deprecation；PHP 7.4 相容性與既有登入行為不變。
+
+= 3.6.37 =
+Snippets 新增 WordPress.org Two Factor 系統政策整合：最低相容 Two Factor 0.9.1，可依角色強制密碼後的 Email OTP／其他 provider 驗證，第二階段表單加入抗快取 payload-bound PoW，並提供相容性狀態、發信測試、Site Health 與 fail-closed 管理控制。模組預設載入，政策仍須手動啟用。
+
+= 3.6.36 =
+Honeypot 現在會在 form-level submit handler 執行後重新核對最終 successful controls；同步修改欄位時會在原生送出前重新求解，不再只針對 WordPress 重設密碼的 `pass2` 特例處理。前端資源版本更新為 `4.3.1`，部署後須清除頁面與 CDN 快取。
+
+= 3.6.35 =
+修正 WordPress Core 重設密碼表單在送出時同步確認欄位，導致 Honeypot proof 與實際 POST 不一致而回傳 403 的問題。Honeypot 公開阻擋頁也改為中性雙語重試指引；相關設定常數已改為 `MDT_ENABLE_LOGIN_FORM_PROTECTION`、`MDT_ENABLE_COMMENT_FORM_PROTECTION`、`MDT_LOGIN_FORM_REJECTION_MESSAGE` 與 `MDT_COMMENT_FORM_REJECTION_MESSAGE`，曾在 `wp-config.php` 覆寫登入、留言保護或阻擋文案的網站必須同步改用新名稱。
+
+= 3.6.34 =
+「查看最近變更檔案」現在會略過無法讀取的目錄或檔案、繼續掃描其他位置，並在頁面列出完整路徑與權限／遍歷原因；不再因單一外掛內的 `.git` 等目錄權限不足造成後台嚴重錯誤。
+
+= 3.6.33 =
+Snippets 新增預設關閉的單一帳號 Session 限制，並在使用者列表與「使用者工作階段」頁提供單人、多人及全員強制登出。若要拒絕同帳號的第二個裝置登入，請先在 `wp-config.php` 設定 `MDT_DISALLOW_CONCURRENT_USER_SESSIONS=true`。
+
+= 3.6.32 =
+Honeypot PoW 會先於 form-level 的 WP Cloud Bot Protection 完成 proof，再把提交交還其他安全 gate，避免雙方反覆 `requestSubmit()` 導致登入停滯。更新後須清除頁面/CDN 快取，確保載入 `honeypot/app.js?ver=4.3.0`。
+
+= 3.6.31 =
+Feedback Reporter 的登入與匿名回報現在都必須完成專用、短效且綁定完整回報內容的 PoW；匿名 challenge 另綁定解析後來源 IP 並使用較高預設難度。資安與網域到期通知也改成先說明通知原因、關鍵資訊及第一步，網站與調查細節移到後段。更新後請重新整理已開啟的回報頁面再送出。
+
+= 3.6.30 =
+PoW submit 狀態機可與其他非同步表單 gate 安全重送；新增前後端共用的可信短效欄位排除契約，並相容 WP Cloud Bot Protection。
+
+= 3.6.29 =
+預設阻擋 Trackback 且不改寫 WordPress 討論設定；外部 Pingback 維持開啟，可透過常數或 filter 切換為只接受同站已發布文章。
+
+= 3.6.28 =
+資安通知改為可讀的 HTML 表格；登入 IP 情報與寄信移至持久背景佇列，避免阻塞登入並支援逐收件人重試。管理員相同 IP／UA 登入會在滾動視窗內去重，且只有具管理權限的登入帳號會收到自身事件副本。
+
+= 3.6.27 =
+資安 IP 情報改為本機優先：背景下載並每週更新 country／ASN MMDB，經 SHA-256 與 metadata 驗證後原子切換，失敗時保留上一份有效資料；只有本機無資料時才以 IPWhois.io 作最後備援。可用 `MDT_SECURITY_IP_INTELLIGENCE_MODE=local_only` 完全停止自動外送公開 IP，且整套更新與查詢不阻斷登入、PoW 或 WP-CLI。
+
+= 3.6.26 =
+資安通知現在會針對公開來源 IP 自動取得國家、區域、城市、ASN、網路組織、ISP、網域與時區，並加入 User-Agent 與人工調查連結；查詢採 1 秒短逾時、有界快取及失敗降級，不依賴 Cloudflare、不改變登入或 PoW 判斷，也不阻斷 WP-CLI。IPWhois.io 會收到被查詢的公開 IP，可用 `MDT_SECURITY_IP_INTELLIGENCE=false` 停止自動查詢。
+
+= 3.6.25 =
+修正 Security Monitor 對 MDT 預期刪除 Core 檔案的誤報，並將資安與網域到期通知改為可讀、可採取行動的中文分區內容；登入與敏感操作會補充可信代理、IP 類型及帳號來源新舊判斷，Core 通知也會明確標示 MDT 自動驗證不依賴 WP-CLI。已過期網域會顯示逾期天數與緊急處理建議，不再顯示負數剩餘天數或錯誤的到期前 1 天門檻。
+
+= 3.6.24 =
+Snippets 新增預設啟用的 Security Monitor，偵測登入暴力、失敗後成功登入、高風險權限、Application Password、上傳外掛啟用與 Core checksum 異常；通知會合併主要地址及 `MDT_DISALLOW_FILE_MODS_ADMINS` 名單。動態 PoW 僅提高風險登入來源難度，更新後請確認 WP-Cron 與寄信功能正常。
+
 = 3.6.23 =
 Snippets 的檔案修改保護只在 WP-Cron 原生背景更新 call stack 內放行 `automatic_updater`，恢復 Core minor、安全性修正版與已啟用項目的自動更新；Site Manager 同步嚴格限制 Core minor 操作只能選擇相同版本分支。
 
@@ -334,6 +473,158 @@ Feedback Reporter 啟用後預設可保存本機回報；log 頁面會提示 web
 
 
 == Changelog ==
+= 3.6.46 =
+
+* Snippets 新增預設供新啟用站台使用的匿名頁面快取，包含嚴格公開回應政策、原子儲存、併發鎖、generation 失效與 bounded GC。
+* 新增 MXP 頁面快取管理頁、Admin Bar 與 Site Health 狀態，所有變更操作均要求 manage_options、POST 與 nonce。
+* 維持所有既有 MDT_* 常數覆寫契約，且不覆寫或移除其他元件擁有的 WordPress 快取 drop-in。
+
+= 3.6.45 =
+
+* Refactored admin navigation, rendering, and local UI components with unchanged functional contracts.
+
+= 3.6.44 =
+
+* 五個外掛入口、執行期版本、Stable tag、語系 catalog metadata 與 release metadata 統一升級至 3.6.44。
+* 完成第一方 PHP 與 JavaScript 使用者介面的英文 gettext 原文及完整 `zh_TW` catalogs；繁體中文沿用既有文字與畫面，英文介面改由原生來源字串輸出。
+* 新增外掛自有且頁面限定的後台表格樣式，統一語意表頭、欄寬、長字串換行與窄螢幕水平捲動，不全域覆寫 WordPress、WooCommerce 或第三方表格。
+* Site Manager、Feedback Reporter、Two Factor、網域到期與主要資料庫頁面完成桌面及窄螢幕實際介面驗證。
+* 全部 85 個 Snippets `MDT_*` 常數預設值、`wp-config.php` 覆寫優先序、既有前後端協議與功能流程維持不變；最低支援仍為 WordPress 5.5／PHP 7.4。
+
+= 3.6.43 =
+
+* `includes/config/snippets.php`、全部 85 個 `MDT_*` 常數、預設值及 `wp-config.php` 覆寫優先序維持 3.6.42 契約。
+* 將 jQuery UI、DataTables 等後台前端相依資產落地於外掛內，隔離 Feedback Reporter 瀏覽器全域與管理頁 CSS／JavaScript，避免污染其他外掛及 WooCommerce 列表欄位。
+* 強化外掛安裝 iframe 協議的來源與 frame 驗證、request ID、ACK／結果回覆、鎖定復原及重複事件抑制，同時保留既有訊息格式相容性。
+* 將已失效的 `search.wp-meetups.com` 搜尋服務遷移至 `search.hcchiang.com`，並更新服務頁快取版本；外掛搜尋與安裝流程維持由 `live.mxp.tw/wp-plugins/` 提供的獨立服務邊界。
+* Search Replace、IP 判斷與 mysqldump 的自有依賴介面完成邊界整理，既有序列化、SQL、錯誤及輸出契約不變；最低支援維持 WordPress 5.5／PHP 7.4。
+
+= 3.6.42 =
+
+* `includes/config/snippets.php`、Snippets 組合根、全部 `MDT_*` 名稱、預設值及使用行為維持 3.6.41 契約；`wp-config.php` 預先定義常數仍優先於外掛預設值。
+* 集中 Feedback Reporter 與 Site Manager 的協議常數，拆分 Feedback REST transport／request 邊界，並鎖定五個子外掛的獨立載入圖；既有路由、AJAX、權限、選項、資料表與預設請求結果不變。
+* `mysqldump-php` v2.13 與 Search Replace DB 4.1.4 改由 Composer 管理；搜尋取代仍沿用 WordPress `wpdb` 連線、跨資料庫與既有回報格式，並採用上游序列化資料修正。
+* Feedback Reporter 更新 SnapDOM 至 3.8.3、確認 Painterro 1.2.92 仍為最新，並將 PoW Worker 快取版本統一為 4.3.1；上游 Search Replace DB 的獨立 Web UI、CLI 與開發檔案不會進入發佈包。
+* Two Factor 最低整合版本維持 0.9.1 以保留 WordPress 5.5 支援，另驗證目前 0.17.0 契約；完整回歸及 WordPress 5.5／PHP 7.4、WordPress 7.1／PHP 8.4 相容性矩陣通過。
+
+= 3.6.41 =
+
+* 集中後台權限、遠端請求、Feedback REST/MIME、序列化判斷與檔案讀取邊界；所有預設值及既有成功／失敗結果維持不變。
+* 將 Two Factor runtime、challenge、設定、管理介面，以及使用者工作階段的並行控制與後台管理拆成獨立組合 trait；抽離前後的方法集合與方法內容逐一比對一致。
+* 將主要工具箱的資料庫最佳化、搜尋取代及檢視匯出頁面自 diagnostics 邊界分離，保留原有 HTML、操作控制、AJAX 契約與載入順序。
+* 針對各重構邊界分別執行回歸，並通過五個子外掛契約、依賴 checksum、WordPress 5.5／PHP 7.4 與 WordPress 7.1／PHP 8.4 相容性驗證。
+
+= 3.6.40 =
+
+* 將 Feedback Reporter、Snippets、Site Manager、Security Monitor 與主要後台工具拆分為明確的 bootstrap、設定及 bounded-context traits；保留五個子外掛獨立啟用與既有載入順序。
+* 新增第三方依賴來源、授權、checksum、Composer PHP 7.4 platform 與載入邊界的機器驗證。
+* 以 3.6.39 tag 對 trunk 執行 WordPress 5.5／PHP 7.4、WordPress 7.1／PHP 8.4 及 en_US／zh_TW 差異驗證，並通過完整回歸；除既有 i18n 產出外未變更功能行為。
+
+= 3.6.39 =
+
+* 統一 `index.php`、Snippets、Site Manager、Hide Login Page 與 Feedback Reporter 的外掛 header 為 3.6.39，並同步主外掛、Site Manager 與 Feedback Reporter 的執行期版本常數。
+* 新增版本與最低需求一致性回歸，完整列舉五個子外掛入口，並確認 WordPress 5.5／PHP 7.4 最低支援環境可同時啟用。
+
+= 3.6.38 =
+
+* Two Factor 整合建構子改用 PHP 7.4 已支援的明確 nullable 型別，消除 PHP 8.4 的 implicit nullable deprecation；依賴注入與未傳入 Honeypot 時的既有 fallback 行為不變。
+
+= 3.6.37 =
+
+* Snippets 新增獨立 Two Factor 政策模組，最低相容 Two Factor 0.9.1，對齊本專案 WordPress 5.5／PHP 7.4 基線，並依官方版本分流 Email TTL 與 OTP 長度 filter。
+* 模組預設載入，但只在 Two Factor 已安裝或需復原既有政策時顯示「設定 → MXP Two Factor」；系統政策維持預設關閉並須手動啟用。
+* 受政策管理的使用者會在執行期強制加入 Email provider；其他 provider 保持可用。依賴或 Email provider 遺失時 fail closed，並由後台通知與 Site Health critical 揭露。
+* Two Factor 第二階段的 Email、TOTP、Recovery Codes、provider 切換、失敗重顯及 redirect 共用抗快取 payload-bound PoW；不複製或放寬官方 OTP、nonce、節流及驗證流程。
+* 移除對個別登入外掛的偵測與例外；非標準登入端點或 JSON 登入替代方案不在 Two Factor 標準頁面契約內，應由站點擇一啟用。
+
+= 3.6.36 =
+
+* Honeypot 保留 document capture 的前置 proof gate，並新增 document bubble 的送出前複核；未取消送出的 form handler 若同步改變受綁定欄位，會重新求解後才允許原生提交。
+* WordPress resetpass 不再排除 `pass2`，新流程會在 Core 同步確認欄位後重新綁定完整最終 payload；同型修正同時涵蓋自訂 shortcode 表單及其他支援整合的非取消型同步 handler。
+* 真實 Chrome 回歸由測試伺服器驗證最終 proof，並確認 WordPress resetpass 經過兩次 payload preparation 後只產生一次有效 HTTP 提交；WordPress、WooCommerce 與 Contact Form 7 呼叫端回歸同步通過。
+* 前端 Honeypot 資源版本更新為 `4.3.1`。
+
+= 3.6.35 =
+
+* 修正 WordPress Core 重設密碼表單在 form-level submit handler 同步 `pass2` 後，PoW payload 與實際 POST 不一致而回傳 403 的問題；`resetpass` proof 不再綁定重複確認欄位，仍完整綁定 `pass1`、`rp_key` 與其餘提交內容，密碼一致性繼續由 Core 驗證。
+* 瀏覽器回歸新增 WordPress `pass2` 同步情境，並由測試伺服器重新計算提交 payload hash、counter 與前導零位元，確認最終 POST 的 proof 真實有效。
+* Honeypot 的登入、註冊、密碼與留言驗證失敗頁改用中性雙語處理指引及 `Request blocked` 標題，HTTP 狀態仍維持 403；相關保護開關與公開訊息改用語意明確的新常數名稱。
+
+= 3.6.34 =
+
+* 「查看最近變更檔案」改用可逐目錄容錯的巡覽流程；目錄建立、迭代、檔案狀態與修改時間讀取失敗都會記錄為掃描問題，不中斷其他可讀路徑。
+* 後台新增「掃描未完整」警告與無法讀取路徑表格，顯示完整路徑、實際原因及略過狀態；權限問題不再觸發 Recovery Mode fatal。
+* 新增真實 chmod 000 目錄回歸，確認拒絕目錄只回報一次，且可讀 sibling 檔案仍正常分類。
+
+= 3.6.33 =
+
+* Snippets 新增預設為 `false` 的 `MDT_DISALLOW_CONCURRENT_USER_SESSIONS`；開啟後在帳密驗證完成與 Cookie Session 寫入間以帳號級資料庫鎖序列化登入，第二個裝置不會繞過檢查建立並行 Session。
+* 同一個有效 Session 可重新驗證並安全輪替 token；功能開啟前已存在的多 Session 會由第一個再次活動的 Session 收斂，其餘撤銷。錯誤密碼仍保留 WordPress 原生錯誤，不暴露帳號目前是否已有 Session。
+* 使用者列表新增單人「登出網站」與批次「登出所選使用者」，另新增高權限「使用者工作階段」頁執行全員登出；全部操作使用 Core Session Token API、nonce 與逐目標權限檢查，Multisite 明確採 Network 全域語意。
+
+= 3.6.32 =
+
+* Honeypot PoW 的 submit 攔截從個別 form capture listener 移至單一 document capture listener，先完成 proof，再讓 WP Cloud Bot Protection 等 form-level 非同步 gate 執行；proof-ready 重送仍會正常傳遞，業務 payload 被 gate 改寫時仍重新求解。
+* 新增模擬 WP Cloud 單次 resumed-submit 契約的真實 Chrome 回歸；修正舊流程取消 gate 重送後觸發第二輪風險判定、最終停在登入頁且沒有送出 POST 的問題。
+* 前端 Honeypot 資源版本更新為 `4.3.0`；部署後須清除頁面與 CDN 快取。
+
+= 3.6.31 =
+
+* Feedback Reporter 新增獨立的無狀態 PoW challenge endpoint：簽章 token 會區隔登入／匿名 scope，分別綁定登入 user ID 或經可信代理規則解析的來源 IP；預設難度為登入 18 bits、匿名 20 bits，challenge 回應明確禁止快取。
+* proof canonical payload 綁定描述、頁面與裝置 scalar 欄位、client context，以及截圖／選用錄影的 SHA-256 與實際大小；伺服器在圖片壓縮、錄影解析、寫檔與 webhook 前重建並驗證，內容或附件遭修改即拒絕。
+* 前端只在確認送出後平行取得 challenge 與雜湊附件，再沿用 Snippets 的背景 Worker 求解；Worker、Web Crypto 或 challenge 失敗時不送出無效 multipart，保留標註、錄影與描述供使用者重試。新增登入／匿名缺 proof、簽章竄改、內容與附件綁定、匿名來源綁定及成功儲存的行為回歸。
+* Security Monitor HTML 信件改以隱藏 preheader、通知原因、最多五項關鍵證據與「先做什麼」開場；進一步證據保留在兩欄詳細表格，網站來源與事件代碼移到信末，並避免上方與詳細區重複同一欄位。桌機與手機版皆使用 inline style 與郵件相容表格。
+* 網域到期純文字信先列需要處理的已過期／即將到期數量與第一步，再逐項呈現狀態、建議處理及到期證據；網站、網址、檢查時間與監控範圍移到信末。
+
+= 3.6.30 =
+
+* Honeypot PoW 改用可重入的 proof-ready 狀態判斷：相同 payload 的後續 submit 重送直接傳遞，程式化欄位變更則重新求解，避免與其他會非同步攔截並 `requestSubmit()` 的安全 gate 形成循環。
+* 新增 `mxp_honeypot_excluded_payload_fields` filter，將可信短效驗證欄位的排除清單由 PHP 同步發布給前端；預設相容 reCAPTCHA、hCaptcha、Turnstile、Contact Form 7 reCAPTCHA 與 WP Cloud Bot Protection。
+* 新增真實 Chrome submit-gate 瀏覽器回歸，涵蓋 gate 先註冊、gate 後註冊且改寫 payload，以及持續輪替但明確排除的短效 session 欄位。
+
+= 3.6.29 =
+
+* Snippets 預設在 Trackback 寫入前回傳協定錯誤，並以 comment insertion 防線阻止程式化繞過；不修改 WordPress 的 `default_ping_status`、單篇 `ping_status` 或既有引用資料。
+* 新增預設為 `true` 的 `MDT_ALLOW_EXTERNAL_PINGBACKS` 與 `mxp_dev_allow_external_pingbacks` filter：既有外部 Pingback 維持 WordPress Core 驗證；關閉後只接受相同 origin 且來源、目標皆為不同已發布文章的站內 Pingback。
+
+= 3.6.28 =
+
+* 資安通知改為 HTML 分區與三欄表格，將欄位、欄位值、判讀說明及建議處理分開呈現；Core checksum、登入來源、IP 情報與異常檔案不再堆疊為難讀的 `Key: value` 純文字。
+* 預設 `local_with_remote_enrichment` 保留本機 country／ASN／network organization，並在 WP-Cron 單次背景工作以最多 1 秒的遠端查詢補充網路出口推估城市；登入請求不等待 Whois API、本機 MMDB 或 SMTP。通知佇列持久保存事件與收件人快照，寄信部分成功時只退避重試失敗地址，排程失敗或停用再啟用後都可重建工作；只有佇列無法持久化時才立即降級寄送不含遠端情報的通知。成功情報按完整 IP 快取 30 天，既有 `local_with_remote_fallback`、`local_only` 與 `disabled` 隱私模式維持可用。
+* 新增預設啟用的 `MDT_SECURITY_NOTIFY_LOGIN_USER` 與 `MDT_SECURITY_ADMIN_LOGIN_DEDUP_WINDOW`：登入事件會把具 `manage_options` 或 Super Admin 權限的目標管理帳號 email 合併至資安收件名單並使用獨立信封，普通會員不收自身事件副本；同一管理員、解析後來源 IP 與 User-Agent 在自最近一次通知起算、預設一小時的滾動視窗內只通知一次，不同 IP／UA 或多次失敗後成功仍立即通知。
+
+= 3.6.27 =
+
+* 資安通知的公開 IP 情報改為 local-first：優先查詢 `sapics/ip-location-db` 的 country／ASN MMDB，只有本機資料不存在、損壞或查無該 IP 時才呼叫 IPWhois.io；通知會明確標示本機資料或遠端備援。
+* 啟用後 5～15 分鐘排入首次背景下載；每日維護只檢查期限，預設每 7 天更新。失敗採 6～24 小時退避，不會在登入或一般網站請求中同步下載。
+* MMDB 下載採串流與大小限制，依 release SHA-256 及 MMDB metadata 驗證；country／ASN 全部通過後才原子切換，並以跨程序鎖、active／previous generations 與 checksum 重驗保留 last-known-good。
+* 新增 `local_with_remote_fallback`、`local_only`、`remote_only`、`disabled` 四種模式；私有／保留 IP 維持不查詢，`local_only` 不會把公開 IP 傳送給第三方。
+* 封裝 PHP 7.4 相容的 MaxMind DB Reader 1.14.0；多站共用主站 uploads 內的資料，停用時取消排程、移除外掛時才安全清除專用資料目錄。
+
+= 3.6.26 =
+
+* 登入與敏感操作通知針對解析後的公開來源 IP，自動透過 HTTPS 向 IPWhois.io 查詢國家、區域、城市、ASN、網路組織、ISP、網域與時區；結果明確標示為第三方推估，不依賴 Cloudflare，也不參與登入放行、PoW 或封鎖判斷。
+* 自動查詢只在實際寄送資安通知時執行，預設 timeout 1 秒、成功快取 7 天、一般失敗快取 1 小時、服務限流快取 6 小時；失敗時仍直接寄送原始事件，且不阻斷 WP-CLI。可用 `MDT_SECURITY_IP_INTELLIGENCE=false` 停止將公開 IP 傳送至 IPWhois.io。
+* 公開 IP 通知新增 IPWhois、AbuseIPDB、VirusTotal 人工調查連結；私有或保留 IP 不外送也不產生外部連結。
+* 登入與敏感操作通知新增清理並限制為 500 字元的 User-Agent，並提醒 IP 地理位置、ISP、ASN 與 User-Agent 都只能作為事件核對線索。
+
+= 3.6.25 =
+
+* 資安通知改為中文可讀的分區純文字：主旨直接顯示風險與事件，內容使用網站時區，列出事件摘要、關鍵欄位、異常檔案與具體處理建議，省略沒有意義的 `0` 使用者 ID 與內部 JSON。
+* 登入與敏感操作通知補充可信代理路徑、IP 類型、經驗證的 Cloudflare 國家代碼，以及帳號近 360 天內的新／曾見來源判斷；每個帳號只保存最多 5 個 HMAC 來源摘要，不把原始 IP 寫入 user meta，也不查詢外部 GeoIP。
+* Core checksum 通知將 `source` 改稱「事件觸發環境」，並明列自動掃描使用 MDT 內建分批驗證器、不依賴主機安裝 WP-CLI；`wp core verify-checksums` 僅作為主機可用時的人工複核建議。
+* Core checksum 保留 `xmlrpc.php`、`wp-admin/install.php` 的官方 checksum：MDT 設定允許檔案遺失，但存在且正確的檔案不再被誤判為額外 PHP；舊版掃描 state 會自動失效重建。
+* 網域通知將「即將到期」、「今天到期」與「已過期」分流；已過期改顯示逾期天數與緊急處理建議，不再輸出負數剩餘天數或錯誤套用到期前 1 天門檻，且保留既有未到期通知去重紀錄。
+
+= 3.6.24 =
+
+* Snippets 新增預設啟用的輕量 Security Monitor：管理員登入、登入暴力聚合、失敗後成功登入、高風險權限授予、Application Password、新上傳外掛啟用與 Core checksum 異常會建立去重事件並通知；一般使用者正常登入與日常內容操作維持安靜。
+* 資安通知以 `MDT_SECURITY_NOTIFICATION_EMAIL`（未設定時為 `admin_email`）為主要地址，並合併 `MDT_DISALLOW_FILE_MODS_ADMINS` 內有效使用者 email、忽略無效地址且不分大小寫去重。
+* 登入 PoW 依可信來源風險只對 login action 暫時提高至 20／22 bits，不使用同步延遲或永久封鎖；前端每次求解前透過不可快取 POST 取得新 challenge，避免 CDN 快取固定舊難度。
+* 新增 Cloudflare 官方 CIDR 快取更新與可信代理鏈解析；未經驗證的 `CF-Connecting-IP`／forwarded headers 不採信。
+* Core checksum 改為每日分批掃描與更新後延遲重查，排除 MDT 設定造成的 `xmlrpc.php`／`wp-admin/install.php` 預期刪除，只在異常 fingerprint 改變或恢復時通知。
+* 資安事件預設保留 360 天、登入聚合資料保留 24 小時並批次清理；未整合或複製 Aryo Activity Log 的一般操作紀錄。
+
 = 3.6.23 =
 
 * `MDT_ENABLE_CRON_AUTO_UPDATE` 改由 WordPress 原生 `WP_Automatic_Updater` 執行，只在 WP-Cron 的 `wp_maybe_auto_update` call stack 內放行 `automatic_updater` context；一般 HTTP、REST、AJAX、其他 Cron callback 與離開 action 後仍維持 `MDT_DISALLOW_FILE_MODS` 封鎖。

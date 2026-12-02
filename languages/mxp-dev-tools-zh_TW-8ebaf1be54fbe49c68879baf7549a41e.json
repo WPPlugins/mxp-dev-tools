@@ -1,0 +1,93 @@
+{
+    "translation-revision-date": "2026-12-02T14:43:35+08:00",
+    "generator": "WP-CLI\/2.12.0",
+    "source": "includes\/assets\/js\/plugin-replace\/app.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "zh_TW",
+                "plural-forms": "nplurals=1; plural=0;"
+            },
+            "Plugin": [
+                "\u5916\u639b"
+            ],
+            "Theme": [
+                "\u4e3b\u984c"
+            ],
+            "Upload and Check": [
+                "\u4e0a\u50b3\u4e26\u6aa2\u67e5"
+            ],
+            "<div class=\"notice notice-error\"><p>File exceeds the upload limit (": [
+                "<div class=\"notice notice-error\"><p>\u6a94\u6848\u8d85\u904e\u4e0a\u50b3\u9650\u5236\uff08"
+            ],
+            " MB)<\/p><\/div>": [
+                "MB\uff09<\/p><\/div>"
+            ],
+            "Checking Upload\u2026": [
+                "\u4e0a\u50b3\u6aa2\u67e5\u4e2d\u2026"
+            ],
+            "<div class=\"notice notice-error\"><p>Request failed. Please try again.<\/p><\/div>": [
+                "<div class=\"notice notice-error\"><p>\u8acb\u6c42\u5931\u6557\uff0c\u8acb\u91cd\u8a66<\/p><\/div>"
+            ],
+            "<tr><td>Target<\/td><td>": [
+                "<tr><td>\u76ee\u6a19<\/td><td>"
+            ],
+            "<tr><td>Installed Version<\/td><td>": [
+                "<tr><td>\u73fe\u6709\u7248\u672c<\/td><td>"
+            ],
+            "<tr><td>Uploaded Version<\/td><td>": [
+                "<tr><td>\u4e0a\u50b3\u7248\u672c<\/td><td>"
+            ],
+            "<tr><td>Current Status<\/td><td>": [
+                "<tr><td>\u7576\u524d\u72c0\u614b<\/td><td>"
+            ],
+            "<span style=\"color:green\">Active<\/span>": [
+                "<span style=\"color:green\">\u555f\u7528\u4e2d<\/span>"
+            ],
+            "Inactive": [
+                "\u505c\u7528"
+            ],
+            "<p style=\"margin-top:1em;\"><button type=\"button\" id=\"mxp_do_replace\" class=\"button button-primary\">Confirm Replacement<\/button> ": [
+                "<p style=\"margin-top:1em;\"><button type=\"button\" id=\"mxp_do_replace\" class=\"button button-primary\">\u78ba\u8a8d\u53d6\u4ee3<\/button> "
+            ],
+            "<button type=\"button\" id=\"mxp_cancel_replace\" class=\"button\">Cancel<\/button><\/p>": [
+                "<button type=\"button\" id=\"mxp_cancel_replace\" class=\"button\">\u53d6\u6d88<\/button><\/p>"
+            ],
+            "<p>\u26a0\ufe0f No matching <code>": [
+                "<p>\u26a0\ufe0f \u4f3a\u670d\u5668\u4e0a\u627e\u4e0d\u5230\u5c0d\u61c9\u7684 <code>"
+            ],
+            "<\/code> was found on the server, so it cannot be replaced. Use the standard installation method instead.<\/p>": [
+                "<\/code>\uff0c\u7121\u6cd5\u53d6\u4ee3\u3002\u8acb\u6539\u7528\u4e00\u822c\u5b89\u88dd\u65b9\u5f0f\u3002<\/p>"
+            ],
+            "<p>Canceled.<\/p>": [
+                "<p>\u5df2\u53d6\u6d88\u3002<\/p>"
+            ],
+            "Replacing\u2026": [
+                "\u53d6\u4ee3\u4e2d\u2026"
+            ],
+            "<div class=\"notice notice-error\"><p>Replacement request failed.<\/p><\/div>": [
+                "<div class=\"notice notice-error\"><p>\u53d6\u4ee3\u8acb\u6c42\u5931\u6557<\/p><\/div>"
+            ],
+            " Replacement complete!<\/p>": [
+                " \u53d6\u4ee3\u5b8c\u6210\uff01<\/p>"
+            ],
+            "This ": [
+                "\u6b64"
+            ],
+            " was <strong>active<\/strong> before replacement.": [
+                "\u53d6\u4ee3\u524d\u70ba<strong>\u555f\u7528<\/strong>\u72c0\u614b\u3002"
+            ],
+            "<button type=\"button\" class=\"button button-primary mxp_set_status\" data-action=\"activate\">Activate<\/button> ": [
+                "<button type=\"button\" class=\"button button-primary mxp_set_status\" data-action=\"activate\">\u555f\u7528<\/button> "
+            ],
+            "<button type=\"button\" class=\"button mxp_set_status\" data-action=\"keep\">Keep Inactive<\/button> ": [
+                "<button type=\"button\" class=\"button mxp_set_status\" data-action=\"keep\">\u4fdd\u6301\u505c\u7528<\/button> "
+            ],
+            "<button type=\"button\" class=\"button mxp_rollback\">Roll Back to Previous Version<\/button>": [
+                "<button type=\"button\" class=\"button mxp_rollback\">\u56de\u6efe\u5230\u4e0a\u4e00\u7248<\/button>"
+            ]
+        }
+    }
+}

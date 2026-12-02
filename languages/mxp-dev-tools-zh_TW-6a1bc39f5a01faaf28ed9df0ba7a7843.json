@@ -1,0 +1,93 @@
+{
+    "translation-revision-date": "2026-12-02T14:43:35+08:00",
+    "generator": "WP-CLI\/2.12.0",
+    "source": "includes\/assets\/js\/feedback-reporter\/app.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "zh_TW",
+                "plural-forms": "nplurals=1; plural=0;"
+            },
+            "Recording": [
+                "\u9304\u5f71\u4e2d"
+            ],
+            "Stop Recording": [
+                "\u505c\u6b62\u9304\u5f71"
+            ],
+            "Stopping...": [
+                "\u505c\u6b62\u4e2d..."
+            ],
+            "Recording Controls": [
+                "\u9304\u5f71\u63a7\u5236\u5668"
+            ],
+            "Choose Recording Source": [
+                "\u9078\u64c7\u9304\u5f71\u4f86\u6e90"
+            ],
+            "This browser does not support screen recording.": [
+                "\u6b64\u700f\u89bd\u5668\u4e0d\u652f\u63f4\u756b\u9762\u9304\u5f71\u3002"
+            ],
+            "Screen recording failed or was canceled.": [
+                "\u756b\u9762\u9304\u5f71\u5931\u6557\u6216\u5df2\u53d6\u6d88\u3002"
+            ],
+            "Submit Report": [
+                "\u9001\u51fa\u56de\u5831"
+            ],
+            "Submitting...": [
+                "\u6b63\u5728\u9001\u51fa..."
+            ],
+            "Submitted. Tracking code:": [
+                "\u5df2\u9001\u51fa\uff0c\u8ffd\u8e64\u4ee3\u78bc\uff1a"
+            ],
+            "Report Submitted": [
+                "\u56de\u5831\u5df2\u9001\u51fa"
+            ],
+            "Submission failed. Please try again later.": [
+                "\u9001\u51fa\u5931\u6557\uff0c\u8acb\u7a0d\u5f8c\u518d\u8a66\u3002"
+            ],
+            "Issue Description": [
+                "\u554f\u984c\u63cf\u8ff0"
+            ],
+            "Required": [
+                "\u5fc5\u586b"
+            ],
+            "Cancel": [
+                "\u53d6\u6d88"
+            ],
+            "Done": [
+                "\u5b8c\u6210"
+            ],
+            "Please describe the issue.": [
+                "\u8acb\u586b\u5beb\u554f\u984c\u63cf\u8ff0\u3002"
+            ],
+            "Recording controls stay in this separate window. Navigating away from or refreshing the original page will not interrupt recording.": [
+                "\u9304\u5f71\u63a7\u5236\u5668\u6703\u7559\u5728\u9019\u500b\u7368\u7acb\u8996\u7a97\u4e2d\uff1b\u539f\u9801\u8df3\u8f49\u6216\u91cd\u65b0\u6574\u7406\u4e0d\u6703\u4e2d\u65b7\u9304\u5f71\u3002"
+            ],
+            "Recording, time remaining: ": [
+                "\u9304\u5f71\u4e2d\uff0c\u5269\u9918\u6642\u9593\uff1a"
+            ],
+            "Preparing recording...": [
+                "\u6b63\u5728\u6e96\u5099\u9304\u5f71\u6a94..."
+            ],
+            "Review and Submit Recording": [
+                "\u78ba\u8a8d\u4e26\u9001\u51fa\u9304\u5f71\u56de\u5831"
+            ],
+            "Please describe the issue. The cover screenshot and recording will be submitted with your report.": [
+                "\u8acb\u586b\u5beb\u554f\u984c\u63cf\u8ff0\u3002\u5c01\u9762\u622a\u5716\u8207\u9304\u5f71\u6a94\u6703\u4e00\u8d77\u9001\u51fa\u3002"
+            ],
+            "Recording Preview": [
+                "\u9304\u5f71\u9810\u89bd"
+            ],
+            "Cover Screenshot Preview": [
+                "\u5c01\u9762\u622a\u5716\u9810\u89bd"
+            ],
+            "Describe the issue you just recorded": [
+                "\u8acb\u63cf\u8ff0\u4f60\u525b\u525b\u9304\u5230\u7684\u554f\u984c"
+            ],
+            "The recording is too large. Shorten the recording and try again.": [
+                "\u9304\u5f71\u6a94\u6848\u904e\u5927\uff0c\u8acb\u7e2e\u77ed\u9304\u88fd\u6642\u9593\u5f8c\u91cd\u8a66\u3002"
+            ]
+        }
+    }
+}

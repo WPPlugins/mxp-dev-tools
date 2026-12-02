@@ -2,12 +2,14 @@
 /**
  * Plugin Name: Dev Tools: Hide Login Page - Mxp.TW
  * Plugin URI: https://www.mxp.tw/plugins/mxp-dev-tools/
- * Description: 隱藏後台登入位置工具。啟用即停用預設登入網址，改由 MDT_LOGIN_PATH 指定入口。
+ * Description: Hide the default login URL and use the path configured by MDT_LOGIN_PATH.
  * Requires at least: 5.5
  * Requires PHP: 7.4
  * Tested up to: 7.1
- * Stable tag: 3.6.23
- * Version: 3.6.23
+ * Version: 3.6.46
+ * Stable tag: 3.6.46
+ * Text Domain: mxp-dev-tools
+ * Domain Path: /languages
  * Author: Chun
  * Author URI: https://www.mxp.tw/contact/
  * License: GPL v3
@@ -18,6 +20,8 @@ namespace MxpDevTools;
 if (!defined('ABSPATH')) {
 	exit;
 }
+require_once __DIR__ . '/includes/class-package.php';
+register_mxp_dev_tools_textdomain(__FILE__);
 
 if (!defined('MDT_LOGIN_PATH')) {
 	define('MDT_LOGIN_PATH', 'admin-staff');

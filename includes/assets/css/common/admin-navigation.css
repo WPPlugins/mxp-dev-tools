@@ -1,0 +1,21 @@
+/* Developer Toolbox navigation. Scope every rule to the package-owned directory. */
+.mxp-toolbox-directory{margin:18px 0 24px}
+.mxp-toolbox-directory__intro{max-width:760px;margin:4px 0 16px;color:#50575e;font-size:14px}
+.mxp-toolbox-directory__groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.mxp-toolbox-directory__group{margin:0;border:1px solid #c3c4c7;border-radius:8px;background:#fff;overflow:hidden}
+.mxp-toolbox-directory__group>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;cursor:pointer;font-size:14px;font-weight:600}
+.mxp-toolbox-directory__group>summary:hover,.mxp-toolbox-directory__group>summary:focus{background:#f6f7f7}
+.mxp-toolbox-directory__count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#f0f0f1;color:#50575e;font-size:12px;box-sizing:border-box}
+.mxp-toolbox-directory__items{display:grid;gap:1px;padding:1px;background:#dcdcde;border-top:1px solid #dcdcde}
+.mxp-toolbox-directory__item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 12px;background:#fff;color:#1d2327;text-decoration:none}
+.mxp-toolbox-directory__item:hover,.mxp-toolbox-directory__item:focus{position:relative;background:#f0f6fc;color:#135e96;box-shadow:inset 3px 0 #2271b1}
+.mxp-toolbox-directory__title{font-weight:500;line-height:1.35}
+.mxp-toolbox-directory__risk{flex:0 0 auto;padding:2px 7px;border-radius:999px;background:#f0f0f1;color:#50575e;font-size:11px;font-weight:600;line-height:1.6}
+.mxp-toolbox-directory__item--change .mxp-toolbox-directory__risk{background:#fff3cd;color:#664d03}
+.mxp-toolbox-directory__item--destructive .mxp-toolbox-directory__risk{background:#f8d7da;color:#842029}
+.mxp-toolbox-plugins{margin-top:24px}
+.mxp-toolbox-plugins>h2{margin-bottom:12px}
+@media screen and (max-width:782px){
+	.mxp-toolbox-directory__groups{grid-template-columns:1fr}
+	.mxp-toolbox-directory__item{align-items:flex-start}
+}

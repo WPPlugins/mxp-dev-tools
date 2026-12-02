@@ -1,0 +1,30 @@
+{
+    "translation-revision-date": "2026-12-02T14:43:35+08:00",
+    "generator": "WP-CLI\/2.12.0",
+    "source": "includes\/assets\/js\/common\/mxp-ajax-helpers.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "zh_TW",
+                "plural-forms": "nplurals=1; plural=0;"
+            },
+            "Unknown error": [
+                "\u672a\u77e5\u932f\u8aa4"
+            ],
+            "[MXP Dev Tools] Operation failed - messages:": [
+                "[MXP Dev Tools] \u64cd\u4f5c\u5931\u6557 - messages:"
+            ],
+            " - warnings:": [
+                " - \u8b66\u544a:"
+            ],
+            "[MXP Dev Tools] Completed with warnings:": [
+                "[MXP Dev Tools] \u6210\u529f\u4f46\u6709\u8b66\u544a:"
+            ],
+            "[MXP Dev Tools] Full messages:": [
+                "[MXP Dev Tools] \u5b8c\u6574 messages:"
+            ]
+        }
+    }
+}

@@ -38,9 +38,9 @@ trait Utility {
                     }
 
                     if ($constant_default_value != $constant_current_value) {
-                        $output[] = array('分類' => $category_name, '常數命名' => $constant_name, '說明' => $constant_description, '預設值' => $constant_default_value, '當前值' => '<font color="red">' . $constant_current_output_value . '</font>');
+                        $output[] = array(__('Category', 'mxp-dev-tools') => $category_name, __('Constant Name', 'mxp-dev-tools') => $constant_name, __('Description', 'mxp-dev-tools') => $constant_description, __('Default Value', 'mxp-dev-tools') => $constant_default_value, __('Current Value', 'mxp-dev-tools') => '<font color="red">' . $constant_current_output_value . '</font>');
                     } else {
-                        $output[] = array('分類' => $category_name, '常數命名' => $constant_name, '說明' => $constant_description, '預設值' => $constant_default_value, '當前值' => $constant_current_output_value);
+                        $output[] = array(__('Category', 'mxp-dev-tools') => $category_name, __('Constant Name', 'mxp-dev-tools') => $constant_name, __('Description', 'mxp-dev-tools') => $constant_description, __('Default Value', 'mxp-dev-tools') => $constant_default_value, __('Current Value', 'mxp-dev-tools') => $constant_current_output_value);
                     }
 
                 }
@@ -52,10 +52,10 @@ trait Utility {
         $user_constants = $all_constants['user'];
         foreach ($user_constants as $constant_name => $value) {
             if (!in_array($constant_name, $pre_set, true)) {
-                $category_name                 = '主題/外掛';
+                $category_name                 = __('Theme/Plugin', 'mxp-dev-tools');
                 $constant_current_value        = constant($constant_name);
                 $constant_current_output_value = '';
-                $constant_description          = '自定義常數';
+                $constant_description          = __('Custom Constant', 'mxp-dev-tools');
                 $constant_default_value        = '';
                 switch (gettype($constant_current_value)) {
                 case 'array':
@@ -72,7 +72,7 @@ trait Utility {
                     $constant_current_output_value = $constant_current_value . '';
                     break;
                 }
-                $output[] = array('分類' => $category_name, '常數命名' => $constant_name, '說明' => $constant_description, '預設值' => $constant_default_value, '當前值' => $constant_current_output_value);
+                $output[] = array(__('Category', 'mxp-dev-tools') => $category_name, __('Constant Name', 'mxp-dev-tools') => $constant_name, __('Description', 'mxp-dev-tools') => $constant_description, __('Default Value', 'mxp-dev-tools') => $constant_default_value, __('Current Value', 'mxp-dev-tools') => $constant_current_output_value);
             }
         }
         return $output;
@@ -97,7 +97,7 @@ trait Utility {
     public function phpinfo_print_r($my_array) {
         if (is_array($my_array)) {
             echo "<table border=1 cellspacing=0 cellpadding=3 width=100%>";
-            echo '<tr><td colspan=2 style="background-color:#333333;"><strong><font color=white>設定值</font></strong></td></tr>';
+            echo __('<tr><td colspan=2 style="background-color:#333333;"><strong><font color=white>Settings</font></strong></td></tr>', 'mxp-dev-tools');
             foreach ($my_array as $k => $v) {
                 echo '<tr><td valign="top" style="width:40px;background-color:#F0F0F0;">';
                 echo '<strong>' . $k . "</strong></td><td>";
@@ -112,6 +112,7 @@ trait Utility {
 
     public function get_recently_mod_files($day_from = '', $day_to = '') {
         $recently_mod_files = array(
+            'scan_errors'        => array(),
             'dot_files'           => array(),
             'core_files'          => array(),
             'uploads_files'       => array(),
@@ -140,17 +141,15 @@ trait Utility {
         $plugin_root     = str_replace('/', DIRECTORY_SEPARATOR, WP_PLUGIN_DIR);
         $uploads_root    = str_replace('/', DIRECTORY_SEPARATOR, wp_get_upload_dir()['basedir']);
         $abspath         = str_replace('/', DIRECTORY_SEPARATOR, ABSPATH);
-        $all_files_in_WP = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($abspath, \RecursiveDirectoryIterator::SKIP_DOTS));
-        foreach ($all_files_in_WP as $key => $file) {
+        $wp_content_dir  = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR);
+        $scan_errors     = array();
+        foreach ($this->walk_recently_mod_files($abspath, $scan_errors) as $file) {
             $entry = $file->getPathname();
-            if ($file->isDir()) {
-                continue;
-            }
-            $mtime = 0;
             try {
                 $mtime = $file->getMTime();
-            } catch (\Exception $e) {
-                $mtime = 0;
+            } catch (\Throwable $exception) {
+                $this->add_recently_mod_scan_error($scan_errors, $entry, $exception->getMessage(), $abspath);
+                continue;
             }
             $path_parts = pathinfo($entry);
             //先記錄所有隱藏檔案
@@ -163,7 +162,6 @@ trait Utility {
                 continue;
             }
             // 判斷是否是核心檔案， WP_CONTENT_DIR 之外的都算
-            $wp_content_dir = str_replace('/', DIRECTORY_SEPARATOR, WP_CONTENT_DIR);
             if (strpos($entry, $wp_content_dir) === 0) {
                 // 一天內修改的檔案
                 if ($mtime >= $day_from && $mtime <= $day_to) {
@@ -194,39 +192,75 @@ trait Utility {
                 }
             }
         }
+        $recently_mod_files['scan_errors'] = array_values($scan_errors);
         return $recently_mod_files;
     }
 
+    private function walk_recently_mod_files($root, &$scan_errors) {
+        $directories = array($root);
+        while (!empty($directories)) {
+            $directory = array_pop($directories);
+            if (!is_dir($directory)) {
+                $this->add_recently_mod_scan_error($scan_errors, $directory, __('The path does not exist or is not a directory.', 'mxp-dev-tools'), $root);
+                continue;
+            }
+            if (!is_readable($directory)) {
+                $this->add_recently_mod_scan_error($scan_errors, $directory, __('The PHP user does not have permission to read this directory.', 'mxp-dev-tools'), $root);
+                continue;
+            }
+            try {
+                $iterator = new \FilesystemIterator($directory, \FilesystemIterator::SKIP_DOTS);
+                foreach ($iterator as $file) {
+                    $entry = $file->getPathname();
+                    try {
+                        if ($file->isDir()) {
+                            if (!$file->isLink()) {
+                                if (is_readable($entry)) {
+                                    $directories[] = $entry;
+                                } else {
+                                    $this->add_recently_mod_scan_error($scan_errors, $entry, __('The PHP user does not have permission to read this directory.', 'mxp-dev-tools'), $root);
+                                }
+                            }
+                            continue;
+                        }
+                        if (!is_readable($entry)) {
+                            $this->add_recently_mod_scan_error($scan_errors, $entry, __('The PHP user does not have permission to read this file.', 'mxp-dev-tools'), $root);
+                            continue;
+                        }
+                        yield $file;
+                    } catch (\Throwable $exception) {
+                        $this->add_recently_mod_scan_error($scan_errors, $entry, $exception->getMessage(), $root);
+                    }
+                }
+            } catch (\Throwable $exception) {
+                $this->add_recently_mod_scan_error($scan_errors, $directory, $exception->getMessage(), $root);
+            }
+        }
+    }
+
+    private function add_recently_mod_scan_error(&$scan_errors, $path, $reason, $root) {
+        $path = str_replace('/', DIRECTORY_SEPARATOR, (string) $path);
+        if ($path === '') {
+            return;
+        }
+        $relative_path = strpos($path, $root) === 0 ? ltrim(substr($path, strlen($root)), DIRECTORY_SEPARATOR) : $path;
+        $scan_errors[$path] = array(
+            'full_path' => $path,
+            'relative_path' => $relative_path === '' ? '.' : $relative_path,
+            'name' => basename($path),
+            'reason' => is_string($reason) && $reason !== '' ? $reason : __('Unable to read this path.', 'mxp-dev-tools'),
+        );
+    }
+
     public function page_wraper($title, $cb) {
-        echo '<div class="wrap" id="mxp"><h1>' . $title . '</h1>';
-        call_user_func($cb);
-        echo '</div>';
+        MDTAdminView::page($title, $cb, array(
+            'id' => 'mxp',
+            'title_html' => true,
+        ));
     }
 
     public function build_table($array) {
-        if (empty($array)) {
-            return '<p>無資料</p>';
-        }
-        // start table
-        $html = '<table>';
-        // header row
-        $html .= '<tr>';
-        foreach ($array[0] as $key => $value) {
-            $html .= '<th>' . esc_html($key) . '</th>';
-        }
-        $html .= '</tr>';
-
-        // data rows
-        foreach ($array as $key => $value) {
-            $html .= '<tr>';
-            foreach ($value as $key2 => $value2) {
-                $html .= '<td align="center">' . $value2 . '</td>';
-            }
-            $html .= '</tr>';
-        }
-        $html .= '</table>';
-        $html .= '<style>table, th, td {border: 1px solid black;}</style>';
-        return $html;
+        return MDTAdminView::table($array);
     }
 
         /**

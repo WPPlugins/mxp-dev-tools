@@ -1,5 +1,7 @@
 (function ($) {
 	'use strict';
+	var __ = window.wp.i18n.__;
+	var setControlDisabled = window.MxpAjaxHelpers.setControlDisabled;
 
 	var $file = $('#mxp_replace_file');
 	var $btn = $('#mxp_replace_upload');
@@ -13,7 +15,7 @@
 		var file = $file[0].files[0];
 		if (!file) return;
 		if (file.size > MxpReplace.max_upload) {
-			$result.html('<div class="notice notice-error"><p>檔案超過上傳限制（' + Math.round(MxpReplace.max_upload / 1024 / 1024) + 'MB）</p></div>');
+			$result.html(__('<div class="notice notice-error"><p>File exceeds the upload limit (', 'mxp-dev-tools') + Math.round(MxpReplace.max_upload / 1024 / 1024) + __(' MB)</p></div>', 'mxp-dev-tools'));
 			return;
 		}
 
@@ -24,7 +26,7 @@
 		fd.append('type', type);
 		fd.append('package', file);
 
-		$btn.prop('disabled', true).text('上傳檢查中…');
+		setControlDisabled($btn, true).text(__('Checking Upload…', 'mxp-dev-tools'));
 		$result.html('');
 
 		$.ajax({
@@ -34,7 +36,7 @@
 			processData: false,
 			contentType: false,
 			success: function (resp) {
-				$btn.prop('disabled', false).text('上傳並檢查');
+				setControlDisabled($btn, false).text(__('Upload and Check', 'mxp-dev-tools'));
 				if (!resp.success) {
 					$result.html('<div class="notice notice-error"><p>' + resp.data.msg + '</p></div>');
 					return;
@@ -42,8 +44,8 @@
 				renderConfirm(resp.data, type);
 			},
 			error: function () {
-				$btn.prop('disabled', false).text('上傳並檢查');
-				$result.html('<div class="notice notice-error"><p>請求失敗，請重試</p></div>');
+				setControlDisabled($btn, false).text(__('Upload and Check', 'mxp-dev-tools'));
+				$result.html(__('<div class="notice notice-error"><p>Request failed. Please try again.</p></div>', 'mxp-dev-tools'));
 			}
 		});
 	});
@@ -56,25 +58,25 @@
 
 		if (match.slug) {
 			html += '<table class="widefat striped"><tbody>';
-			html += '<tr><td>目標</td><td>' + esc(match.name) + '</td></tr>';
-			html += '<tr><td>現有版本</td><td>' + esc(match.version) + '</td></tr>';
-			html += '<tr><td>上傳版本</td><td>' + esc(info.version) + '</td></tr>';
-			html += '<tr><td>當前狀態</td><td>' + (match.is_active ? '<span style="color:green">啟用中</span>' : '停用') + '</td></tr>';
+			html += __('<tr><td>Target</td><td>', 'mxp-dev-tools') + esc(match.name) + '</td></tr>';
+			html += __('<tr><td>Installed Version</td><td>', 'mxp-dev-tools') + esc(match.version) + '</td></tr>';
+			html += __('<tr><td>Uploaded Version</td><td>', 'mxp-dev-tools') + esc(info.version) + '</td></tr>';
+			html += __('<tr><td>Current Status</td><td>', 'mxp-dev-tools') + (match.is_active ? __('<span style="color:green">Active</span>', 'mxp-dev-tools') : __('Inactive', 'mxp-dev-tools')) + '</td></tr>';
 			html += '</tbody></table>';
-			html += '<p style="margin-top:1em;"><button type="button" id="mxp_do_replace" class="button button-primary">確認取代</button> ';
-			html += '<button type="button" id="mxp_cancel_replace" class="button">取消</button></p>';
+			html += __('<p style="margin-top:1em;"><button type="button" id="mxp_do_replace" class="button button-primary">Confirm Replacement</button> ', 'mxp-dev-tools');
+			html += __('<button type="button" id="mxp_cancel_replace" class="button">Cancel</button></p>', 'mxp-dev-tools');
 		} else {
-			html += '<p>⚠️ 伺服器上找不到對應的 <code>' + esc(info.slug) + '</code>，無法取代。請改用一般安裝方式。</p>';
+			html += __('<p>⚠️ No matching <code>', 'mxp-dev-tools') + esc(info.slug) + __('</code> was found on the server, so it cannot be replaced. Use the standard installation method instead.</p>', 'mxp-dev-tools');
 		}
 		html += '</div>';
 		$result.html(html);
 
 		$('#mxp_cancel_replace').on('click', function () {
-			$result.html('<p>已取消。</p>');
+			$result.html(__('<p>Canceled.</p>', 'mxp-dev-tools'));
 		});
 
 		$('#mxp_do_replace').on('click', function () {
-			$(this).prop('disabled', true).text('取代中…');
+			setControlDisabled($(this), true).text(__('Replacing…', 'mxp-dev-tools'));
 			$.post(MxpReplace.ajaxurl, {
 				action: 'mxp_confirm_replace',
 				nonce: MxpReplace.nonce
@@ -85,29 +87,29 @@
 				}
 				renderStatus(resp.data);
 			}).fail(function () {
-				$result.html('<div class="notice notice-error"><p>取代請求失敗</p></div>');
+				$result.html(__('<div class="notice notice-error"><p>Replacement request failed.</p></div>', 'mxp-dev-tools'));
 			});
 		});
 	}
 
 	function renderStatus(data) {
 		var html = '<div class="notice notice-success" style="padding:12px;margin-top:1em;">';
-		html += '<p>✅ <strong>' + esc(data.name) + '</strong> v' + esc(data.version) + ' 取代完成！</p>';
+		html += '<p>✅ <strong>' + esc(data.name) + '</strong> v' + esc(data.version) + __(' Replacement complete!</p>', 'mxp-dev-tools');
 		html += '<p style="margin-top:8px;">';
 
 		if (data.was_active) {
-			html += '此' + (data.type === 'plugin' ? '外掛' : '主題') + '取代前為<strong>啟用</strong>狀態。';
+			html += __('This ', 'mxp-dev-tools') + (data.type === 'plugin' ? __('Plugin', 'mxp-dev-tools') : __('Theme', 'mxp-dev-tools')) + __(' was <strong>active</strong> before replacement.', 'mxp-dev-tools');
 		}
 		html += '</p><p>';
-		html += '<button type="button" class="button button-primary mxp_set_status" data-action="activate">啟用</button> ';
-		html += '<button type="button" class="button mxp_set_status" data-action="keep">保持停用</button> ';
-		html += '<button type="button" class="button mxp_rollback">回滾到上一版</button>';
+		html += __('<button type="button" class="button button-primary mxp_set_status" data-action="activate">Activate</button> ', 'mxp-dev-tools');
+		html += __('<button type="button" class="button mxp_set_status" data-action="keep">Keep Inactive</button> ', 'mxp-dev-tools');
+		html += __('<button type="button" class="button mxp_rollback">Roll Back to Previous Version</button>', 'mxp-dev-tools');
 		html += '</p></div>';
 		$result.html(html);
 
 		$('.mxp_set_status').on('click', function () {
 			var actionType = $(this).data('action');
-			$('.mxp_set_status, .mxp_rollback').prop('disabled', true);
+			setControlDisabled($('.mxp_set_status, .mxp_rollback'), true);
 			$.post(MxpReplace.ajaxurl, {
 				action: 'mxp_replace_set_status',
 				nonce: MxpReplace.nonce,
@@ -125,7 +127,7 @@
 		});
 
 		$('.mxp_rollback').on('click', function () {
-			$('.mxp_set_status, .mxp_rollback').prop('disabled', true);
+			setControlDisabled($('.mxp_set_status, .mxp_rollback'), true);
 			var slug = data.file.split('/')[0] || data.file.replace('.php', '');
 			$.post(MxpReplace.ajaxurl, {
 				action: 'mxp_replace_rollback',

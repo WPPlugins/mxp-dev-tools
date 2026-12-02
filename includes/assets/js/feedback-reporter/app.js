@@ -1,8 +1,15 @@
 (function () {
   'use strict';
+  const __ = window.wp.i18n.__;
 
   const config = window.MxpFeedbackReporter || null;
-  if (!config || !config.restUrl || (!config.nonce && !config.anonymousChallenge)) {
+  const runtime = window.MxpFeedbackReporterRuntime || {};
+  try {
+    delete window.MxpFeedbackReporterRuntime;
+  } catch (runtimeCleanupError) {
+    window.MxpFeedbackReporterRuntime = undefined;
+  }
+  if (!config || !config.restUrl || !config.powChallengeUrl || !config.powWorkerUrl || (!config.nonce && !config.isAnonymous)) {
     return;
   }
 
@@ -28,20 +35,29 @@
 
 
   const originalConsoleError = window.console && window.console.error;
+  let wrappedConsoleError = null;
   if (originalConsoleError) {
-    window.console.error = function () {
+    wrappedConsoleError = function () {
       try {
         state.consoleErrors.push(Array.prototype.slice.call(arguments).map(String).join(' '));
         state.consoleErrors = state.consoleErrors.slice(-10);
       } catch (err) {}
       return originalConsoleError.apply(this, arguments);
     };
+    window.console.error = wrappedConsoleError;
   }
 
-  window.addEventListener('error', function (event) {
+  const recordWindowError = function (event) {
     state.consoleErrors.push([event.message, event.filename, event.lineno].filter(Boolean).join(' '));
     state.consoleErrors = state.consoleErrors.slice(-10);
-  });
+  };
+  window.addEventListener('error', recordWindowError);
+  window.addEventListener('pagehide', function () {
+    window.removeEventListener('error', recordWindowError);
+    if (wrappedConsoleError && window.console && window.console.error === wrappedConsoleError) {
+      window.console.error = originalConsoleError;
+    }
+  }, { once: true });
 
   function onReady(callback) {
     if (document.readyState === 'loading') {
@@ -185,35 +201,37 @@
       return false;
     }
     const labels = config.labels || {};
+    const privacy = installRecordingPrivacyBridge();
+    window.MxpFeedbackRecordingPrivacy = privacy.bridge;
     const payload = Object.assign(currentReportPayload(), {
-      privacyToken: installRecordingPrivacyBridge(),
+      privacyToken: privacy.token,
       labels: {
-        title: labels.recorderTitle || '錄影控制器',
-        intro: labels.recorderIntro || '錄影控制器會留在這個獨立視窗中；原頁跳轉或重新整理不會中斷錄影。',
-        start: labels.recorderStart || '選擇錄影來源',
-        recordingActive: labels.recordingActive || '錄影中',
-        recordingRemaining: labels.recordingRemaining || '錄影中，剩餘時間：',
-        stopRecording: labels.stopRecording || '停止錄影',
-        stoppingRecording: labels.stoppingRecording || '停止中...',
-        preparing: labels.recorderPreparing || '正在準備錄影檔...',
-        reviewTitle: labels.recorderReviewTitle || '確認並送出錄影回報',
-        reviewHelp: labels.recorderReviewHelp || '請填寫問題描述。封面截圖與錄影檔會一起送出。',
-        videoPreview: labels.videoPreview || '錄影預覽',
-        screenshotPreview: labels.screenshotPreview || '封面截圖預覽',
-        messageLabel: labels.messageLabel || '問題描述',
-        required: labels.required || '必填',
-        placeholder: labels.placeholder || '請描述你剛剛錄到的問題',
-        submit: labels.submit || '送出回報',
-        sending: labels.sending || '正在送出...',
-        successTitle: labels.successTitle || '回報已送出',
-        success: labels.success || '已送出，追蹤代碼：',
-        done: labels.done || '完成',
-        cancel: labels.cancel || '取消',
-        unsupported: labels.recordingUnsupported || '此瀏覽器不支援畫面錄影。',
-        failed: labels.recordingFailed || '畫面錄影失敗或已取消。',
-        tooLarge: labels.videoTooLarge || '錄影檔案過大，請縮短錄製時間後重試。',
-        emptyMessage: labels.emptyMessage || '請填寫問題描述。',
-        submitFailed: labels.error || '送出失敗，請稍後再試。'
+        title: labels.recorderTitle || __('Recording Controls', 'mxp-dev-tools'),
+        intro: labels.recorderIntro || __('Recording controls stay in this separate window. Navigating away from or refreshing the original page will not interrupt recording.', 'mxp-dev-tools'),
+        start: labels.recorderStart || __('Choose Recording Source', 'mxp-dev-tools'),
+        recordingActive: labels.recordingActive || __('Recording', 'mxp-dev-tools'),
+        recordingRemaining: labels.recordingRemaining || __('Recording, time remaining: ', 'mxp-dev-tools'),
+        stopRecording: labels.stopRecording || __('Stop Recording', 'mxp-dev-tools'),
+        stoppingRecording: labels.stoppingRecording || __('Stopping...', 'mxp-dev-tools'),
+        preparing: labels.recorderPreparing || __('Preparing recording...', 'mxp-dev-tools'),
+        reviewTitle: labels.recorderReviewTitle || __('Review and Submit Recording', 'mxp-dev-tools'),
+        reviewHelp: labels.recorderReviewHelp || __('Please describe the issue. The cover screenshot and recording will be submitted with your report.', 'mxp-dev-tools'),
+        videoPreview: labels.videoPreview || __('Recording Preview', 'mxp-dev-tools'),
+        screenshotPreview: labels.screenshotPreview || __('Cover Screenshot Preview', 'mxp-dev-tools'),
+        messageLabel: labels.messageLabel || __('Issue Description', 'mxp-dev-tools'),
+        required: labels.required || __('Required', 'mxp-dev-tools'),
+        placeholder: labels.placeholder || __('Describe the issue you just recorded', 'mxp-dev-tools'),
+        submit: labels.submit || __('Submit Report', 'mxp-dev-tools'),
+        sending: labels.sending || __('Submitting...', 'mxp-dev-tools'),
+        successTitle: labels.successTitle || __('Report Submitted', 'mxp-dev-tools'),
+        success: labels.success || __('Submitted. Tracking code:', 'mxp-dev-tools'),
+        done: labels.done || __('Done', 'mxp-dev-tools'),
+        cancel: labels.cancel || __('Cancel', 'mxp-dev-tools'),
+        unsupported: labels.recordingUnsupported || __('This browser does not support screen recording.', 'mxp-dev-tools'),
+        failed: labels.recordingFailed || __('Screen recording failed or was canceled.', 'mxp-dev-tools'),
+        tooLarge: labels.videoTooLarge || __('The recording is too large. Shorten the recording and try again.', 'mxp-dev-tools'),
+        emptyMessage: labels.emptyMessage || __('Please describe the issue.', 'mxp-dev-tools'),
+        submitFailed: labels.error || __('Submission failed. Please try again later.', 'mxp-dev-tools')
       }
     });
     try {
@@ -222,6 +240,7 @@
       popup.document.close();
       window.setTimeout(function () {
         try {
+          delete window.MxpFeedbackRecordingPrivacy;
           if (!popup.closed && (!popup.document.body || popup.document.body.getAttribute('data-mxp-recorder-ready') !== '1')) {
             popup.close();
             startInlineVideoReport();
@@ -234,6 +253,9 @@
       return true;
     } catch (err) {
       try {
+        delete window.MxpFeedbackRecordingPrivacy;
+      } catch (privacyCleanupError) {}
+      try {
         popup.close();
       } catch (closeErr) {}
       return false;
@@ -242,14 +264,12 @@
 
   function installRecordingPrivacyBridge() {
     const token = 'mxp-feedback-privacy-' + Date.now() + '-' + Math.random().toString(36).slice(2);
-    const bridge = window.__mxpFeedbackRecordingPrivacy || {
+    const bridge = {
       tokens: {},
       restores: {},
       start: null,
       stop: null
     };
-    bridge.tokens = bridge.tokens || {};
-    bridge.restores = bridge.restores || {};
     bridge.tokens[token] = true;
     bridge.start = function (requestedToken) {
       if (!requestedToken || !bridge.tokens[requestedToken]) {
@@ -275,8 +295,10 @@
       restore();
       return true;
     };
-    window.__mxpFeedbackRecordingPrivacy = bridge;
-    return token;
+    return {
+      token: token,
+      bridge: bridge
+    };
   }
 
   function recordingControllerHtml(payload) {
@@ -292,6 +314,8 @@
   function currentReportPayload() {
     return {
       restUrl: config.restUrl,
+      powChallengeUrl: config.powChallengeUrl,
+      powWorkerUrl: config.powWorkerUrl,
       nonce: config.nonce || '',
       maxVideoBytes: Number(config.maxVideoBytes || 52428800),
       maxVideoSeconds: Number(config.maxVideoSeconds || 60),
@@ -306,7 +330,6 @@
       devicePixelRatio: window.devicePixelRatio || 1,
       clientContext: clientContext(),
       isAnonymous: !!config.isAnonymous,
-      anonymousChallenge: config.anonymousChallenge || '',
       honeypotField: config.honeypotField || ''
     };
   }
@@ -315,45 +338,205 @@
     const appendText = function (form, key, value) {
       form.append(key, value === null || typeof value === 'undefined' ? '' : String(value));
     };
-    const buildFormData = function (payload, message, screenshotBlob, videoBlob, screenshotFilename, videoFilename) {
-      const form = new FormData();
-      if (payload.nonce) {
-        form.append('nonce', payload.nonce);
-      }
-      appendText(form, 'message', message);
-      appendText(form, 'page_url', payload.pageUrl);
-      appendText(form, 'page_title', payload.pageTitle);
-      appendText(form, 'viewport_width', payload.viewportWidth || 0);
-      appendText(form, 'viewport_height', payload.viewportHeight || 0);
-      appendText(form, 'screen_width', payload.screenWidth || 0);
-      appendText(form, 'screen_height', payload.screenHeight || 0);
-      appendText(form, 'device_pixel_ratio', payload.devicePixelRatio || 1);
-      appendText(form, 'client_context_json', JSON.stringify(payload.clientContext || {}));
-      form.append('screenshot', screenshotBlob, screenshotFilename || 'mxp-feedback.png');
-      if (videoBlob) {
-        form.append('screen_recording', videoBlob, videoFilename || 'mxp-feedback.webm');
-      }
-      if (payload.isAnonymous) {
-        appendText(form, 'anonymous_challenge', payload.anonymousChallenge || '');
-        if (payload.honeypotField) {
-          form.append(payload.honeypotField, '');
-        }
-      }
-      return form;
+    const normalizeScalar = function (value) {
+      return String(value === null || typeof value === 'undefined' ? '' : value).replace(/\r\n|\r/g, '\n');
     };
     const requestHeaders = function (payload) {
-      const headers = {};
+      const headers = {
+        'Cache-Control': 'no-cache',
+        'Pragma': 'no-cache'
+      };
       if (payload.nonce) {
         headers['X-WP-Nonce'] = payload.nonce;
       }
       return headers;
     };
+    const submissionFields = function (payload, message) {
+      return {
+        message: String(message),
+        page_url: String(payload.pageUrl || ''),
+        page_title: String(payload.pageTitle || ''),
+        viewport_width: String(payload.viewportWidth || 0),
+        viewport_height: String(payload.viewportHeight || 0),
+        screen_width: String(payload.screenWidth || 0),
+        screen_height: String(payload.screenHeight || 0),
+        device_pixel_ratio: String(payload.devicePixelRatio || 1),
+        client_context_json: JSON.stringify(payload.clientContext || {})
+      };
+    };
+    const digestHex = async function (bytes) {
+      if (!globalThis.crypto || !globalThis.crypto.subtle) {
+        throw new Error('This browser cannot complete proof-of-work verification.');
+      }
+      const digest = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes));
+      return Array.prototype.map.call(digest, function (byte) {
+        return byte.toString(16).padStart(2, '0');
+      }).join('');
+    };
+    const blobBinding = async function (blob, required) {
+      if (!blob || typeof blob.arrayBuffer !== 'function' || !blob.size) {
+        if (required) {
+          throw new Error('The screenshot is unavailable for proof-of-work verification.');
+        }
+        return { sha256: '', size: '0' };
+      }
+      return {
+        sha256: await digestHex(await blob.arrayBuffer()),
+        size: String(blob.size)
+      };
+    };
+    const payloadHash = async function (fields, screenshotBlob, videoBlob) {
+      if (typeof TextEncoder !== 'function') {
+        throw new Error('This browser cannot encode proof-of-work payloads.');
+      }
+      const screenshot = await blobBinding(screenshotBlob, true);
+      const video = await blobBinding(videoBlob, false);
+      const entries = Object.keys(fields).map(function (name) {
+        return [name, normalizeScalar(fields[name])];
+      });
+      entries.push(['screenshot_sha256', screenshot.sha256]);
+      entries.push(['screenshot_size', screenshot.size]);
+      entries.push(['video_sha256', video.sha256]);
+      entries.push(['video_size', video.size]);
+      entries.sort(function (left, right) {
+        return left[0] < right[0] ? -1 : (left[0] > right[0] ? 1 : 0);
+      });
+
+      const encoder = new TextEncoder();
+      const chunks = [];
+      let length = 0;
+      entries.forEach(function (entry) {
+        const nameBytes = encoder.encode(entry[0]);
+        const valueBytes = encoder.encode(entry[1]);
+        const prefix = encoder.encode(nameBytes.length + ':' + entry[0] + ':' + valueBytes.length + ':');
+        chunks.push(prefix, valueBytes);
+        length += prefix.length + valueBytes.length;
+      });
+      const canonical = new Uint8Array(length);
+      let offset = 0;
+      chunks.forEach(function (chunk) {
+        canonical.set(chunk, offset);
+        offset += chunk.length;
+      });
+      return digestHex(canonical);
+    };
+    const issueChallenge = async function (payload, pageUrl) {
+      const body = new URLSearchParams();
+      body.set('page_url', pageUrl);
+      body.set('request_nonce', Date.now() + '-' + Math.random().toString(36).slice(2));
+      if (payload.nonce) {
+        body.set('nonce', payload.nonce);
+      }
+      if (payload.isAnonymous && payload.honeypotField) {
+        body.set(payload.honeypotField, '');
+      }
+      const response = await fetch(payload.powChallengeUrl, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: Object.assign({
+          'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+        }, requestHeaders(payload)),
+        body: body.toString()
+      });
+      const challenge = await response.json().catch(function () { return {}; });
+      if (!response.ok || challenge.code || challenge.pow_required !== true) {
+        throw new Error(challenge.message || 'Proof-of-work challenge request failed.');
+      }
+      const expectedScope = payload.isAnonymous ? 'anonymous' : 'authenticated';
+      if (
+        typeof challenge.token !== 'string' ||
+        challenge.token.indexOf('feedback-v1|' + expectedScope + '|') !== 0 ||
+        challenge.scope !== expectedScope ||
+        !Number.isInteger(Number(challenge.server_time)) ||
+        !Number.isInteger(Number(challenge.min_submit_at)) ||
+        !Number.isInteger(Number(challenge.expires_at)) ||
+        Number(challenge.expires_at) <= Number(challenge.min_submit_at) ||
+        !Number.isInteger(Number(challenge.pow_difficulty)) ||
+        Number(challenge.pow_difficulty) < 8 ||
+        Number(challenge.pow_difficulty) > 24
+      ) {
+        throw new Error('Proof-of-work challenge response is invalid.');
+      }
+      return challenge;
+    };
+    const solveProof = function (payload, challenge, hash) {
+      return new Promise(function (resolve, reject) {
+        let worker;
+        let settled = false;
+        const finish = function (error, counter) {
+          if (settled) return;
+          settled = true;
+          if (worker) worker.terminate();
+          if (error) reject(error);
+          else resolve(counter);
+        };
+        try {
+          worker = new Worker(payload.powWorkerUrl);
+          worker.addEventListener('message', function (event) {
+            const counter = event.data && event.data.counter;
+            if (!Number.isInteger(counter) || counter < 0 || counter > 2147483647) {
+              finish(new Error('Proof-of-work worker returned an invalid result.'));
+              return;
+            }
+            finish(null, counter);
+          });
+          worker.addEventListener('error', function (event) {
+            event.preventDefault();
+            finish(new Error('Proof-of-work worker failed.'));
+          });
+          worker.postMessage({
+            token: challenge.token,
+            difficulty: Number(challenge.pow_difficulty),
+            payloadHash: hash
+          });
+        } catch (error) {
+          finish(error);
+        }
+      });
+    };
+    const waitUntilUsable = async function (challenge) {
+      const serverOffset = Number(challenge.server_time) - Math.floor(Date.now() / 1000);
+      const remainingMs = Math.max(0, (Number(challenge.min_submit_at) - (Math.floor(Date.now() / 1000) + serverOffset)) * 1000);
+      if (remainingMs > 0) {
+        await new Promise(function (resolve) { setTimeout(resolve, remainingMs); });
+      }
+      if (Math.floor(Date.now() / 1000) + serverOffset >= Number(challenge.expires_at)) {
+        throw new Error('Proof-of-work challenge expired before submission.');
+      }
+    };
+    const buildFormData = function (payload, fields, screenshotBlob, videoBlob, screenshotFilename, videoFilename, challenge, counter) {
+      const form = new FormData();
+      if (payload.nonce) {
+        form.append('nonce', payload.nonce);
+      }
+      Object.keys(fields).forEach(function (name) {
+        appendText(form, name, fields[name]);
+      });
+      form.append('screenshot', screenshotBlob, screenshotFilename || 'mxp-feedback.png');
+      if (videoBlob) {
+        form.append('screen_recording', videoBlob, videoFilename || 'mxp-feedback.webm');
+      }
+      appendText(form, 'feedback_pow_token', challenge.token);
+      appendText(form, 'feedback_pow_counter', counter);
+      if (payload.isAnonymous && payload.honeypotField) {
+        form.append(payload.honeypotField, '');
+      }
+      return form;
+    };
     const sendReport = async function (payload, message, screenshotBlob, videoBlob, screenshotFilename, videoFilename) {
+      const fields = submissionFields(payload, message);
+      const work = await Promise.all([
+        issueChallenge(payload, fields.page_url),
+        payloadHash(fields, screenshotBlob, videoBlob)
+      ]);
+      const challenge = work[0];
+      const counter = await solveProof(payload, challenge, work[1]);
+      await waitUntilUsable(challenge);
       const response = await fetch(payload.restUrl, {
         method: 'POST',
         credentials: 'same-origin',
         headers: requestHeaders(payload),
-        body: buildFormData(payload, message, screenshotBlob, videoBlob, screenshotFilename, videoFilename)
+        body: buildFormData(payload, fields, screenshotBlob, videoBlob, screenshotFilename, videoFilename, challenge, counter)
       });
       const json = await response.json().catch(function () { return {}; });
       if (!response.ok || json.success === false || json.code) {
@@ -362,12 +545,18 @@
       return json;
     };
     return {
-      buildFormData: buildFormData,
       sendReport: sendReport
     };
   }
 
   function popupRecorderMain(payload) {
+    let privacyBridge = null;
+    try {
+      privacyBridge = window.opener && !window.opener.closed && window.opener.MxpFeedbackRecordingPrivacy;
+      if (window.opener && !window.opener.closed) {
+        delete window.opener.MxpFeedbackRecordingPrivacy;
+      }
+    } catch (privacyBridgeError) {}
     const app = document.getElementById('app');
     const labels = payload.labels || {};
     let stream = null;
@@ -427,18 +616,16 @@
     };
     const startOpenerPrivacy = function () {
       try {
-        const openerBridge = window.opener && !window.opener.closed && window.opener.__mxpFeedbackRecordingPrivacy;
-        if (openerBridge && typeof openerBridge.start === 'function') {
-          return openerBridge.start(payload.privacyToken) === true;
+        if (privacyBridge && typeof privacyBridge.start === 'function') {
+          return privacyBridge.start(payload.privacyToken) === true;
         }
       } catch (err) {}
       return false;
     };
     const stopOpenerPrivacy = function () {
       try {
-        const openerBridge = window.opener && !window.opener.closed && window.opener.__mxpFeedbackRecordingPrivacy;
-        if (openerBridge && typeof openerBridge.stop === 'function') {
-          openerBridge.stop(payload.privacyToken);
+        if (privacyBridge && typeof privacyBridge.stop === 'function') {
+          privacyBridge.stop(payload.privacyToken);
         }
       } catch (err) {}
     };
@@ -1324,8 +1511,8 @@
   }
 
   async function loadSnapdom() {
-    if (typeof window.snapdom === 'function') {
-      return window.snapdom;
+    if (typeof runtime.snapdom === 'function') {
+      return runtime.snapdom;
     }
     if (!config.snapdomModuleUrl) {
       return null;
@@ -1334,7 +1521,7 @@
       state.snapdomPromise = import(config.snapdomModuleUrl).then(function (module) {
         const snapdom = module && (module.snapdom || module.default);
         if (typeof snapdom === 'function') {
-          window.snapdom = snapdom;
+          runtime.snapdom = snapdom;
           return snapdom;
         }
         return null;
@@ -1647,7 +1834,7 @@
     if (config.responsiveEditor !== false) {
       return openCanvasEditor(blob);
     }
-    const Painter = window.Painterro || window.painterro;
+    const Painter = runtime.painterro;
     if (!Painter) {
       return openCanvasEditor(blob);
     }

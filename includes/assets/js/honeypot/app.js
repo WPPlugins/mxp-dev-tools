@@ -5,13 +5,10 @@
   const INTERNAL_FIELD_NAMES = new Set([
     'mxp_hp_action',
     'mxp_hp_token',
-    'mxp_hp_pow',
-    'g-recaptcha-response',
-    'h-captcha-response',
-    'cf-turnstile-response',
-    '_wpcf7_recaptcha_response'
+    'mxp_hp_pow'
   ]);
   const states = new WeakMap();
+  const formStates = new WeakMap();
 
   class StaleProofError extends Error {}
 
@@ -28,12 +25,35 @@
     return nowSeconds() + state.serverOffset;
   }
 
-  function normalizeFieldName(name) {
+  function parseExcludedFieldNames(value) {
+    if (!value) {
+      return new Set();
+    }
+    try {
+      const names = JSON.parse(value);
+      if (!Array.isArray(names)) {
+        return new Set();
+      }
+      return new Set(names.filter((name) => typeof name === 'string' && name !== ''));
+    } catch (error) {
+      return new Set();
+    }
+  }
+
+  function normalizeFieldRoot(name) {
     if (typeof name !== 'string' || !name) {
       return '';
     }
     const bracket = name.indexOf('[');
-    const root = (bracket === -1 ? name : name.slice(0, bracket)).replace(/[ .]/g, '_');
+    return (bracket === -1 ? name : name.slice(0, bracket)).replace(/[ .]/g, '_');
+  }
+
+  function normalizeFieldName(name) {
+    const root = normalizeFieldRoot(name);
+    if (!root) {
+      return '';
+    }
+    const bracket = name.indexOf('[');
     const suffix = bracket === -1 ? '' : name.slice(bracket);
     return root + suffix.replace(/\[(?:0|-?[1-9][0-9]*)?\]/g, '[]');
   }
@@ -95,10 +115,24 @@
     return nameComparison || compareBytes(left.valueBytes, right.valueBytes);
   }
 
+  // This fingerprint only avoids stale client-side replays. The server still
+  // verifies the SHA-256 payload hash, so a fingerprint collision fails closed.
+  function payloadFingerprint(canonicalPayload) {
+    let first = 0x811c9dc5;
+    let second = 0x9e3779b9;
+    for (let index = 0; index < canonicalPayload.length; index += 1) {
+      const codeUnit = canonicalPayload.charCodeAt(index);
+      first = Math.imul(first ^ codeUnit, 0x01000193);
+      second = Math.imul(second ^ codeUnit, 0x85ebca6b);
+    }
+    return `${canonicalPayload.length}:${first >>> 0}:${second >>> 0}`;
+  }
+
   function shouldIncludeField(name, state) {
     return typeof name === 'string' &&
       name !== '' &&
       !INTERNAL_FIELD_NAMES.has(name) &&
+      !state.excludedFieldNames.has(normalizeFieldRoot(name)) &&
       name !== state.decoyName;
   }
 
@@ -151,9 +185,11 @@
       ).join(''));
   }
 
-  function currentPayloadHash(state, submitter) {
+  function currentPayload(state, submitter) {
     try {
-      return payloadHash(collectCanonicalPayload(state, submitter));
+      const canonicalPayload = collectCanonicalPayload(state, submitter);
+      const fingerprint = payloadFingerprint(canonicalPayload);
+      return payloadHash(canonicalPayload).then((hash) => ({ fingerprint, hash }));
     } catch (error) {
       return Promise.reject(error);
     }
@@ -171,13 +207,16 @@
     body.set('action', 'mxp_honeypot_token');
     body.set('form_action', formAction);
     body.set('form_context', formContext);
+    body.set('request_nonce', `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
     return fetch(endpoint, {
       method: 'POST',
       credentials: 'same-origin',
       cache: 'no-store',
       headers: {
-        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        'Pragma': 'no-cache',
+        'X-MXP-Honeypot': '1'
       },
       body: body.toString()
     })
@@ -240,6 +279,7 @@
     state.minSubmitAt = minSubmitAt;
     state.expiresAt = expiresAt;
     state.preparedPayloadHash = '';
+    state.preparedPayloadFingerprint = '';
     state.ready = false;
     wrapper.dataset.serverTime = String(serverTime);
     wrapper.dataset.issuedAt = String(issuedAt);
@@ -325,14 +365,14 @@
     }
 
     const revision = state.revision;
-    const operation = currentPayloadHash(state, submitter)
-      .then((hash) => {
+    const operation = currentPayload(state, submitter)
+      .then((payload) => {
         if (revision !== state.revision) {
           throw new StaleProofError('Form values changed before proof preparation.');
         }
         if (
           state.ready &&
-          state.preparedPayloadHash === hash &&
+          state.preparedPayloadHash === payload.hash &&
           state.expiresAt > serverNowSeconds(state) + 5
         ) {
           return null;
@@ -350,16 +390,16 @@
           if (!tokenInput) {
             throw new Error('Proof-of-work token field is unavailable.');
           }
-          return solvePow(wrapper, state, tokenInput.value, state.difficulty, hash)
-            .then((counter) => currentPayloadHash(state, submitter)
-              .then((currentHash) => ({ counter, currentHash, hash })));
+          return solvePow(wrapper, state, tokenInput.value, state.difficulty, payload.hash)
+            .then((counter) => currentPayload(state, submitter)
+              .then((current) => ({ counter, current, prepared: payload })));
         });
       })
       .then((result) => {
         if (null === result) {
           return;
         }
-        if (revision !== state.revision || result.currentHash !== result.hash) {
+        if (revision !== state.revision || result.current.hash !== result.prepared.hash) {
           throw new StaleProofError('Form values changed during proof-of-work.');
         }
         if (state.expiresAt <= serverNowSeconds(state)) {
@@ -371,7 +411,8 @@
           throw new Error('Proof-of-work result field is unavailable.');
         }
         powInput.value = String(result.counter);
-        state.preparedPayloadHash = result.hash;
+        state.preparedPayloadFingerprint = result.prepared.fingerprint;
+        state.preparedPayloadHash = result.prepared.hash;
         state.ready = true;
       })
       .finally(() => {
@@ -399,6 +440,7 @@
     state.revision += 1;
     state.ready = false;
     state.preparedPayloadHash = '';
+    state.preparedPayloadFingerprint = '';
     const powInput = wrapper.querySelector('input[name="mxp_hp_pow"]');
     if (powInput) {
       powInput.value = '';
@@ -485,9 +527,7 @@
       // Older browsers expose no submitter property; integrations can still
       // handle the bubbling submit event before native fallback.
     }
-    state.allowNextSubmit = true;
     const shouldSubmitNatively = state.form.dispatchEvent(submitEvent);
-    state.allowNextSubmit = false;
     if (shouldSubmitNatively) {
       submitDirectly(state.form, submitter);
     }
@@ -500,31 +540,44 @@
       setBusy(wrapper, state, false);
       if (typeof state.form.requestSubmit === 'function') {
         try {
-          state.allowNextSubmit = true;
           if (submitter && submitter.form === state.form) {
             state.form.requestSubmit(submitter);
           } else {
             state.form.requestSubmit();
           }
-          if (state.allowNextSubmit) {
-            state.allowNextSubmit = false;
-          }
           return;
         } catch (error) {
-          state.allowNextSubmit = false;
+          // Fall through to the event-based compatibility path.
         }
       }
       dispatchSubmitFallback(state, submitter);
     }, delay);
   }
 
-  function getSubmitter(event) {
-    return event.submitter || getDefaultSubmitter(event.currentTarget);
+  function getSubmitter(event, form) {
+    return event.submitter || getDefaultSubmitter(form);
+  }
+
+  function hasUsableProof(state, submitter) {
+    const serverNow = serverNowSeconds(state);
+    if (
+      !state.ready ||
+      state.expiresAt <= serverNow + 5 ||
+      serverNow < state.minSubmitAt
+    ) {
+      return false;
+    }
+    try {
+      const canonicalPayload = collectCanonicalPayload(state, submitter);
+      return state.preparedPayloadFingerprint === payloadFingerprint(canonicalPayload);
+    } catch (error) {
+      return false;
+    }
   }
 
   function handleSubmit(event, wrapper, state) {
-    if (state.allowNextSubmit) {
-      state.allowNextSubmit = false;
+    const submitter = getSubmitter(event, state.form);
+    if (hasUsableProof(state, submitter)) {
       return;
     }
 
@@ -534,7 +587,6 @@
       return;
     }
 
-    const submitter = getSubmitter(event);
     state.submissionQueued = true;
     setBusy(wrapper, state, true, submitter);
     preparePow(wrapper, state, submitter)
@@ -566,13 +618,16 @@
     const status = wrapper.querySelector('[data-mxp-pow-status="1"]');
     const serverTime = asTimestamp(wrapper.dataset.serverTime);
     const state = {
-      allowNextSubmit: false,
       busySubmitter: null,
       decoyName: decoyInput ? decoyInput.name : '',
       difficulty: Number(wrapper.dataset.powDifficulty),
-      expiresAt: asTimestamp(wrapper.dataset.expiresAt),
+      excludedFieldNames: parseExcludedFieldNames(wrapper.dataset.excludedPayloadFields),
+      // Always replace the HTML-embedded token. Cached login pages must not pin
+      // a stale risk level or replay one challenge across visitors.
+      expiresAt: 0,
       form,
       minSubmitAt: asTimestamp(wrapper.dataset.minSubmitAt),
+      preparedPayloadFingerprint: '',
       preparedPayloadHash: '',
       preparePromise: null,
       prepareTimer: null,
@@ -586,8 +641,8 @@
       workerReject: null
     };
     states.set(wrapper, state);
+    formStates.set(form, { wrapper, state });
     form.dataset.mxpHoneypotBound = '1';
-    form.addEventListener('submit', (event) => handleSubmit(event, wrapper, state), true);
     form.addEventListener('focusin', (event) => {
       if (isPayloadControl(event.target, state) && !state.ready) {
         invalidatePow(wrapper, state, 300);
@@ -614,6 +669,22 @@
   }
 
   function initialize() {
+    // Run before form-level async gates. Once the proof is ready, the same
+    // event passes through so those gates can perform their normal resubmit.
+    document.addEventListener('submit', (event) => {
+      const entry = formStates.get(event.target);
+      if (entry) {
+        handleSubmit(event, entry.wrapper, entry.state);
+      }
+    }, true);
+    // Re-check after non-canceling form handlers. They can synchronously
+    // change successful controls after the capture listener prepared proof.
+    document.addEventListener('submit', (event) => {
+      const entry = formStates.get(event.target);
+      if (entry && !event.defaultPrevented) {
+        handleSubmit(event, entry.wrapper, entry.state);
+      }
+    });
     setupAll();
     const observer = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {

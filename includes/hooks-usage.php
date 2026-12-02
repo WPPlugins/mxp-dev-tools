@@ -20,7 +20,7 @@ class MxpDevHooksUsage {
 		global $wp_admin_bar;
 		$wp_admin_bar->add_menu(array(
 			'id' => 'mxp_dev_hooks_usage',
-			'title' => 'Hooks 執行時間',
+			'title' => __('Hook Execution Time', 'mxp-dev-tools'),
 			'href' => false,
 		));
 		$wp_admin_bar->add_menu(array(
@@ -78,13 +78,13 @@ class MxpDevHooksUsage {
 				$new_res[$hook_name] = $time;
 			}
 		}
-		$insert = array('總計' => round($total, 3));
+		$insert = array(__('Total', 'mxp-dev-tools') => round($total, 3));
 		$resultArray = $insert + $new_res;
 		if ((defined('DOING_AJAX') && DOING_AJAX) || wp_doing_cron()) {
 			return;
 		}
-		echo '<script>var mxp_hooks_usage=' . json_encode($resultArray) . ';var ulElement = document.getElementById("wp-admin-bar-mxp_dev_hooks_usage-default");ulElement.innerHTML = "";for (var hook in mxp_hooks_usage) { if (mxp_hooks_usage.hasOwnProperty(hook)) { console.log(hook,mxp_hooks_usage[hook]+" 秒");var liElement = document.createElement("li"); liElement.innerHTML = "<div class=\'ab-item ab-empty-item\'>"+hook + " : " + mxp_hooks_usage[hook]+" 秒</div>"; ulElement.appendChild(liElement); } }
-</script>';
+		echo '<script>var mxp_hooks_usage=' . json_encode($resultArray) . __(';var ulElement = document.getElementById("wp-admin-bar-mxp_dev_hooks_usage-default");ulElement.innerHTML = "";for (var hook in mxp_hooks_usage) { if (mxp_hooks_usage.hasOwnProperty(hook)) { console.log(hook,mxp_hooks_usage[hook]+" sec");var liElement = document.createElement("li"); liElement.innerHTML = "<div class=\'ab-item ab-empty-item\'>"+hook + " : " + mxp_hooks_usage[hook]+" sec</div>"; ulElement.appendChild(liElement); } }
+</script>', 'mxp-dev-tools');
 	}
 }
 

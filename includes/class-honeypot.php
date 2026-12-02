@@ -14,11 +14,19 @@ if (!defined('ABSPATH')) {
 final class MDTHoneypot {
 	const AJAX_ACTION = 'mxp_honeypot_token';
 	const SCRIPT_HANDLE = 'mxp-dev-tools-honeypot';
-	const SCRIPT_VERSION = '4.0.0';
+	const SCRIPT_VERSION = MDTAssetVersions::HONEYPOT;
 	const POW_TOKEN_VERSION = 'v4';
 	const ACTION_FIELD = 'mxp_hp_action';
 	const TOKEN_FIELD = 'mxp_hp_token';
 	const POW_FIELD = 'mxp_hp_pow';
+
+	private const DEFAULT_EXCLUDED_PAYLOAD_FIELDS = array(
+		'g-recaptcha-response',
+		'h-captcha-response',
+		'cf-turnstile-response',
+		'_wpcf7_recaptcha_response',
+		'wpcloud_bb_session',
+	);
 
 	private $actions = array();
 
@@ -53,9 +61,10 @@ final class MDTHoneypot {
 		$this->enqueue_script();
 		$endpoint = admin_url('admin-ajax.php');
 		$worker_url = add_query_arg('ver', self::SCRIPT_VERSION, plugins_url('assets/js/honeypot/pow-worker.js', __FILE__));
+		$excluded_fields_json = wp_json_encode($this->excluded_payload_fields($action, $context));
 		$hidden_style = 'position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;';
 
-		$html = '<span data-mxp-honeypot="1" data-endpoint="' . esc_url($endpoint) . '" data-form-action="' . esc_attr($action) . '" data-form-context="' . esc_attr($context) . '" data-server-time="' . esc_attr($token['server_time']) . '" data-issued-at="' . esc_attr($token['issued_at']) . '" data-min-submit-at="' . esc_attr($token['min_submit_at']) . '" data-expires-at="' . esc_attr($token['expires_at']) . '" data-pow-required="1" data-pow-difficulty="' . esc_attr($token['pow_difficulty']) . '" data-pow-worker="' . esc_url($worker_url) . '" data-pow-pending-text="' . esc_attr__('Completing security verification. Please wait...', 'mxp-dev-tools') . '" data-pow-error-text="' . esc_attr__('Security verification could not be completed. Please try again.', 'mxp-dev-tools') . '">';
+		$html = '<span data-mxp-honeypot="1" data-endpoint="' . esc_url($endpoint) . '" data-form-action="' . esc_attr($action) . '" data-form-context="' . esc_attr($context) . '" data-server-time="' . esc_attr($token['server_time']) . '" data-issued-at="' . esc_attr($token['issued_at']) . '" data-min-submit-at="' . esc_attr($token['min_submit_at']) . '" data-expires-at="' . esc_attr($token['expires_at']) . '" data-pow-required="1" data-pow-difficulty="' . esc_attr($token['pow_difficulty']) . '" data-pow-worker="' . esc_url($worker_url) . '" data-excluded-payload-fields="' . esc_attr($excluded_fields_json) . '" data-pow-pending-text="' . esc_attr__('Completing security verification. Please wait...', 'mxp-dev-tools') . '" data-pow-error-text="' . esc_attr__('Security verification could not be completed. Please try again.', 'mxp-dev-tools') . '">';
 		$html .= '<input type="hidden" name="' . esc_attr(self::ACTION_FIELD) . '" value="' . esc_attr($action) . '" />';
 		$html .= '<input type="hidden" name="' . esc_attr(self::TOKEN_FIELD) . '" value="' . esc_attr($token['token']) . '" />';
 		$html .= '<input type="hidden" name="' . esc_attr(self::POW_FIELD) . '" value="" />';
@@ -151,7 +160,7 @@ final class MDTHoneypot {
 			return $this->validation_error('mxp_honeypot_field_filled');
 		}
 
-		$payload_hash = $this->submission_payload_hash($submission, $honeypot_field);
+		$payload_hash = $this->submission_payload_hash($submission, $honeypot_field, $expected_action, $expected_context);
 		if (is_wp_error($payload_hash)) {
 			return $payload_hash;
 		}
@@ -194,7 +203,7 @@ final class MDTHoneypot {
 	private function issue_token($action, $context) {
 		$issued_at = time();
 		$expires_at = $issued_at + $this->pow_maximum_seconds();
-		$difficulty = $this->pow_difficulty();
+		$difficulty = $this->pow_difficulty($action);
 		$nonce = wp_generate_password(32, false, false);
 		$payload = self::POW_TOKEN_VERSION . '|' . $action . '|' . $context . '|' . $issued_at . '|' . $expires_at . '|' . $difficulty . '|' . $nonce;
 		$signature = wp_hash($payload, 'nonce');
@@ -252,16 +261,18 @@ final class MDTHoneypot {
 	}
 
 	/**
-	 * Hashes every successful scalar control except the proof's own fields and
-	 * the dynamic decoy. File controls are intentionally outside this scalar
-	 * payload contract; their accompanying form fields remain bound.
+	 * Hashes every successful scalar control except the proof's own fields, the
+	 * dynamic decoy, and trusted short-lived fields excluded for this action.
+	 * File controls are intentionally outside this scalar payload contract;
+	 * their accompanying form fields remain bound.
 	 */
-	private function submission_payload_hash($submission, $honeypot_field) {
+	private function submission_payload_hash($submission, $honeypot_field, $action, $context) {
 		$entries = array();
+		$excluded_fields = $this->excluded_payload_fields($action, $context);
 		$submission = wp_unslash($submission);
 		foreach ($submission as $name => $value) {
 			$name = (string) $name;
-			if ($this->is_internal_payload_field($name, $honeypot_field)) {
+			if ($this->is_internal_payload_field($name, $honeypot_field, $excluded_fields)) {
 				continue;
 			}
 			if (!$this->flatten_payload_value($name, $value, $entries)) {
@@ -280,17 +291,58 @@ final class MDTHoneypot {
 		return hash_final($hash);
 	}
 
-	private function is_internal_payload_field($name, $honeypot_field) {
+	private function is_internal_payload_field($name, $honeypot_field, $excluded_fields) {
 		return self::ACTION_FIELD === $name
 			|| self::TOKEN_FIELD === $name
 			|| self::POW_FIELD === $name
 			|| $honeypot_field === $name
-			|| in_array($name, array(
-				'g-recaptcha-response',
-				'h-captcha-response',
-				'cf-turnstile-response',
-				'_wpcf7_recaptcha_response',
-			), true);
+			|| in_array($name, $excluded_fields, true);
+	}
+
+	/**
+	 * Returns trusted top-level fields excluded from payload binding.
+	 *
+	 * @param string $action  Registered honeypot action.
+	 * @param string $context Validated action context.
+	 * @return string[]
+	 */
+	private function excluded_payload_fields($action, $context) {
+		/**
+		 * Filters trusted top-level fields excluded from payload binding.
+		 *
+		 * @param string[] $fields  Default excluded fields.
+		 * @param string   $action  Registered honeypot action.
+		 * @param string   $context Validated action context.
+		 */
+		$fields = apply_filters(
+			'mxp_honeypot_excluded_payload_fields',
+			self::DEFAULT_EXCLUDED_PAYLOAD_FIELDS,
+			$action,
+			$context
+		);
+		if (!is_array($fields)) {
+			$fields = self::DEFAULT_EXCLUDED_PAYLOAD_FIELDS;
+		}
+
+		$normalized = array();
+		foreach ($fields as $field) {
+			if (!is_string($field) || '' === $field || 256 < strlen($field) || false !== strpos($field, "\0")) {
+				continue;
+			}
+			if ($field !== wp_check_invalid_utf8($field)) {
+				continue;
+			}
+			$bracket = strpos($field, '[');
+			if (false !== $bracket) {
+				$field = substr($field, 0, $bracket);
+			}
+			$field = str_replace(array(' ', '.'), '_', $field);
+			if ('' === $field) {
+				continue;
+			}
+			$normalized[$field] = true;
+		}
+		return array_keys($normalized);
 	}
 
 	private function flatten_payload_value($name, $value, &$entries) {
@@ -319,8 +371,9 @@ final class MDTHoneypot {
 		return 0 !== $name_comparison ? $name_comparison : strcmp($left[1], $right[1]);
 	}
 
-	private function pow_difficulty() {
-		return min(24, max(8, (int) MDT_HONEYPOT_POW_DIFFICULTY));
+	private function pow_difficulty($action) {
+		$base = min(24, max(8, (int) MDT_HONEYPOT_POW_DIFFICULTY));
+		return min(24, max(8, (int) apply_filters('mxp_honeypot_pow_difficulty', $base, $action)));
 	}
 
 	private function pow_maximum_seconds() {

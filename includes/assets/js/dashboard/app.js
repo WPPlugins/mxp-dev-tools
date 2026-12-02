@@ -1,4 +1,5 @@
 (function($) {
+    var __ = window.wp.i18n.__;
     $(document).ready(function() {
         $('#search_day_from').datepicker({
             showMonthAfterYear: true,
@@ -21,7 +22,7 @@
                 searchParams.set("day_to", $('#search_day_to').val());
                 window.location.search = searchParams.toString();
             } else {
-                alert('你瀏覽器也太舊了！請手動補上 day_from= & day_to= 選擇的參數吧！');
+                alert(__('Your browser is too old! Please manually add the selected day_from= and day_to= parameters.', 'mxp-dev-tools'));
             }
         });
         // $('.mxp-dissmis-btn').click(function() {

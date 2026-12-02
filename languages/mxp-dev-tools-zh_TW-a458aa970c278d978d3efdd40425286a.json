@@ -1,0 +1,849 @@
+{
+    "translation-revision-date": "2026-12-02T14:43:35+08:00",
+    "generator": "WP-CLI\/2.12.0",
+    "source": "includes\/assets\/js\/site-manager\/app.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "zh_TW",
+                "plural-forms": "nplurals=1; plural=0;"
+            },
+            "Error": [
+                "\u932f\u8aa4"
+            ],
+            "Failed": [
+                "\u5931\u6557"
+            ],
+            "Name": [
+                "\u540d\u7a31"
+            ],
+            "Plugin": [
+                "\u5916\u639b"
+            ],
+            "Yes": [
+                "\u662f"
+            ],
+            "No": [
+                "\u5426"
+            ],
+            "Disabled": [
+                "\u5df2\u505c\u7528"
+            ],
+            "Description": [
+                "\u8aaa\u660e"
+            ],
+            "Update connection status and basic health data.": [
+                "\u66f4\u65b0\u9023\u7dda\u72c0\u614b\u8207\u57fa\u672c\u5065\u5eb7\u8cc7\u6599\u3002"
+            ],
+            "Refresh the list of operations supported by the Agent.": [
+                "\u91cd\u65b0\u78ba\u8a8d Agent \u652f\u63f4\u7684\u64cd\u4f5c\u6e05\u55ae\u3002"
+            ],
+            "Retrieve WordPress, PHP, plugin, theme, and update information.": [
+                "\u6293\u53d6 WordPress\u3001PHP\u3001\u5916\u639b\u3001\u4f48\u666f\u8207\u66f4\u65b0\u8cc7\u8a0a\u3002"
+            ],
+            "Request a full snapshot refresh from the remote site.": [
+                "\u8981\u6c42\u9060\u7aef\u7ad9\u91cd\u65b0\u6574\u7406\u5b8c\u6574\u5feb\u7167\u3002"
+            ],
+            "Clear the target site's object cache.": [
+                "\u6e05\u9664\u76ee\u6a19\u7ad9\u7269\u4ef6\u5feb\u53d6\u3002"
+            ],
+            "Regenerate permalink rewrite rules.": [
+                "\u91cd\u5efa permalink rewrite rules\u3002"
+            ],
+            "Trigger WP-Cron once to process scheduled tasks immediately.": [
+                "\u89f8\u767c\u4e00\u6b21 WP-Cron\uff0c\u8b93\u6392\u7a0b\u53ef\u7acb\u5373\u88ab\u8655\u7406\u3002"
+            ],
+            "Rotate the Hub and Agent control credential.": [
+                "\u8f2a\u66ff Hub \u8207 Agent \u7684\u63a7\u5236\u5bc6\u9470\u3002"
+            ],
+            "Generate a one-time login ticket and open the target site.": [
+                "\u7522\u751f\u4e00\u6b21\u6027\u767b\u5165\u7968\u5238\u4e26\u958b\u555f\u76ee\u6a19\u7ad9\u3002"
+            ],
+            "Install a plugin from a WordPress.org slug or external ZIP URL, with the option to activate it immediately.": [
+                "\u5f9e WordPress.org slug \u6216\u5916\u90e8 ZIP URL \u5b89\u88dd\u5916\u639b\uff1b\u53ef\u9078\u64c7\u5b89\u88dd\u5f8c\u7acb\u5373\u555f\u7528\u3002"
+            ],
+            "Preview and update the specified plugin.": [
+                "\u9810\u89bd\u4e26\u66f4\u65b0\u6307\u5b9a\u5916\u639b\u3002"
+            ],
+            "Preview and update the specified theme.": [
+                "\u9810\u89bd\u4e26\u66f4\u65b0\u6307\u5b9a\u4f48\u666f\u3002"
+            ],
+            "Preview and update WordPress to the latest minor release.": [
+                "\u9810\u89bd\u4e26\u66f4\u65b0 WordPress \u5c0f\u7248\u672c\u3002"
+            ],
+            "Preview and activate the specified plugin.": [
+                "\u9810\u89bd\u4e26\u555f\u7528\u6307\u5b9a\u5916\u639b\u3002"
+            ],
+            "Preview and deactivate the specified plugin.": [
+                "\u9810\u89bd\u4e26\u505c\u7528\u6307\u5b9a\u5916\u639b\u3002"
+            ],
+            "Connection Check": [
+                "\u9023\u7dda\u6aa2\u67e5"
+            ],
+            "Capability Check": [
+                "\u80fd\u529b\u6aa2\u67e5"
+            ],
+            "Retrieve Inventory": [
+                "\u8b80\u53d6\u8cc7\u7522\u8cc7\u8a0a"
+            ],
+            "Refresh Full Snapshot": [
+                "\u66f4\u65b0\u5b8c\u6574\u5feb\u7167"
+            ],
+            "Clear Object Cache": [
+                "\u6e05\u9664\u7269\u4ef6\u5feb\u53d6"
+            ],
+            "Regenerate Permalink Rules": [
+                "\u91cd\u5efa\u56fa\u5b9a\u7db2\u5740\u898f\u5247"
+            ],
+            "Trigger WP-Cron": [
+                "\u89f8\u767c WP-Cron"
+            ],
+            "Rotate Control Credential": [
+                "\u8f2a\u66ff\u63a7\u5236\u5bc6\u9470"
+            ],
+            "Generate Login Ticket": [
+                "\u7522\u751f\u767b\u5165\u7968\u5238"
+            ],
+            "Install Plugin": [
+                "\u65b0\u589e\u5916\u639b"
+            ],
+            "Update Plugin": [
+                "\u66f4\u65b0\u5916\u639b"
+            ],
+            "Update Theme": [
+                "\u66f4\u65b0\u4f48\u666f"
+            ],
+            "Update WordPress": [
+                "\u66f4\u65b0 WordPress"
+            ],
+            "Activate Plugin": [
+                "\u555f\u7528\u5916\u639b"
+            ],
+            "Deactivate Plugin": [
+                "\u505c\u7528\u5916\u639b"
+            ],
+            "Pair Agent": [
+                "\u914d\u5c0d Agent"
+            ],
+            "Action": [
+                "\u64cd\u4f5c"
+            ],
+            "Job ID": [
+                "\u5de5\u4f5c\u7de8\u865f"
+            ],
+            "Site ID": [
+                "\u7ad9\u53f0\u8b58\u5225"
+            ],
+            "Time": [
+                "\u6642\u9593"
+            ],
+            "Flush Result": [
+                "\u6e05\u9664\u7d50\u679c"
+            ],
+            "Cron Triggered": [
+                "\u6392\u7a0b\u89f8\u767c"
+            ],
+            "Ticket Issued": [
+                "\u7968\u5238\u7522\u751f"
+            ],
+            "Target URL": [
+                "\u76ee\u6a19\u7db2\u5740"
+            ],
+            "Unsupported": [
+                "\u4e0d\u652f\u63f4"
+            ],
+            "HTTP Status": [
+                "HTTP \u72c0\u614b"
+            ],
+            "Response": [
+                "\u56de\u61c9\u5167\u5bb9"
+            ],
+            "Dry Run": [
+                "\u9810\u6aa2"
+            ],
+            "Execution Plan": [
+                "\u57f7\u884c\u8a08\u756b"
+            ],
+            "Target": [
+                "\u76ee\u6a19"
+            ],
+            "Version": [
+                "\u7248\u672c"
+            ],
+            "Plugin Slug": [
+                "\u5916\u639b slug"
+            ],
+            "Plugin File": [
+                "\u5916\u639b\u6a94\u6848"
+            ],
+            "Installed File": [
+                "\u5df2\u5b89\u88dd\u6a94\u6848"
+            ],
+            "Installation Source": [
+                "\u5b89\u88dd\u4f86\u6e90"
+            ],
+            "Installed": [
+                "\u5df2\u5b89\u88dd"
+            ],
+            "Activate After Installation": [
+                "\u5b89\u88dd\u5f8c\u555f\u7528"
+            ],
+            "File Operations Allowed": [
+                "\u5141\u8a31\u6a94\u6848\u64cd\u4f5c"
+            ],
+            "Installation Completed": [
+                "\u5df2\u5b8c\u6210\u5b89\u88dd"
+            ],
+            "Activation Completed": [
+                "\u5df2\u5b8c\u6210\u555f\u7528"
+            ],
+            "Current Activation Status": [
+                "\u76ee\u524d\u555f\u7528\u72c0\u614b"
+            ],
+            "Requested activation status": [
+                "\u8981\u6c42\u555f\u7528\u72c0\u614b"
+            ],
+            "Activation status after action": [
+                "\u57f7\u884c\u5f8c\u555f\u7528\u72c0\u614b"
+            ],
+            "Changed": [
+                "\u5df2\u8b8a\u66f4"
+            ],
+            "Before action": [
+                "\u57f7\u884c\u524d"
+            ],
+            "Version after action": [
+                "\u57f7\u884c\u5f8c\u7248\u672c"
+            ],
+            "Source type": [
+                "\u4f86\u6e90\u985e\u578b"
+            ],
+            "ZIP download URL": [
+                "ZIP \u4e0b\u8f09\u7db2\u5740"
+            ],
+            "Download host": [
+                "\u4e0b\u8f09\u4e3b\u6a5f"
+            ],
+            "Expected slug": [
+                "\u9810\u671f slug"
+            ],
+            "Detected plugin files": [
+                "\u5075\u6e2c\u5230\u7684\u5916\u639b\u6a94\u6848"
+            ],
+            "Status Sync": [
+                "\u72c0\u614b\u540c\u6b65"
+            ],
+            "Read or refresh remote status without changing site settings.": [
+                "\u8b80\u53d6\u6216\u66f4\u65b0\u9060\u7aef\u72c0\u614b\uff0c\u4e0d\u6539\u8b8a\u7ad9\u53f0\u8a2d\u5b9a\u3002"
+            ],
+            "Maintenance Tools": [
+                "\u7dad\u8b77\u5de5\u5177"
+            ],
+            "Run routine maintenance tasks immediately.": [
+                "\u53ef\u7acb\u5373\u57f7\u884c\u7684\u65e5\u5e38\u7dad\u8b77\u64cd\u4f5c\u3002"
+            ],
+            "Plugins: ": [
+                "\u5916\u639b "
+            ],
+            " items": [
+                " \u500b"
+            ],
+            "Plugin updates: ": [
+                "\u5916\u639b\u9700\u66f4\u65b0 "
+            ],
+            "Theme updates: ": [
+                "\u4f48\u666f\u9700\u66f4\u65b0 "
+            ],
+            "Captured ": [
+                "\u64f7\u53d6 "
+            ],
+            "Core": [
+                "\u6838\u5fc3\u7a0b\u5f0f"
+            ],
+            "Update available": [
+                "\u6709\u53ef\u7528\u66f4\u65b0"
+            ],
+            "Installed Theme": [
+                "\u4f48\u666f"
+            ],
+            "<p class=\"mxp-sm-output-lead\">Completed \"": [
+                "<p class=\"mxp-sm-output-lead\">\u5df2\u5b8c\u6210\u300c"
+            ],
+            "\". Below is a readable summary of this snapshot.<\/p>": [
+                "\u300d\uff0c\u4e0b\u65b9\u662f\u9019\u6b21\u5feb\u7167\u6574\u7406\u5f8c\u7684\u53ef\u8b80\u6458\u8981\u3002<\/p>"
+            ],
+            "Core update available": [
+                "\u6709\u6838\u5fc3\u66f4\u65b0"
+            ],
+            "Core is up to date": [
+                "\u7121\u6838\u5fc3\u66f4\u65b0"
+            ],
+            "Database": [
+                "\u8cc7\u6599\u5eab"
+            ],
+            "Active theme": [
+                "\u555f\u7528\u4f48\u666f"
+            ],
+            "Version ": [
+                "\u7248\u672c "
+            ],
+            "Captured at": [
+                "\u64f7\u53d6\u6642\u9593"
+            ],
+            "Reported by Agent": [
+                "Agent \u56de\u5831"
+            ],
+            "Total plugins": [
+                "\u5916\u639b\u7e3d\u6578"
+            ],
+            "Active ": [
+                "\u555f\u7528 "
+            ],
+            " \/ inactive ": [
+                " \/ \u505c\u7528 "
+            ],
+            "Plugin updates": [
+                "\u5916\u639b\u66f4\u65b0"
+            ],
+            "Action required": [
+                "\u9700\u8981\u8655\u7406"
+            ],
+            "Total themes": [
+                "\u4f48\u666f\u7e3d\u6578"
+            ],
+            "Theme updates": [
+                "\u4f48\u666f\u66f4\u65b0"
+            ],
+            "Enabled": [
+                "\u555f\u7528"
+            ],
+            "Verify the alternate scheduler": [
+                "\u9700\u78ba\u8a8d\u6392\u7a0b\u66ff\u4ee3\u65b9\u6848"
+            ],
+            "Can be triggered by WordPress": [
+                "\u53ef\u7531 WordPress \u89f8\u767c"
+            ],
+            "File modifications": [
+                "\u6a94\u6848\u4fee\u6539"
+            ],
+            "Allowed": [
+                "\u5141\u8a31"
+            ],
+            "Cannot install or update from the admin": [
+                "\u5f8c\u53f0\u4e0d\u53ef\u76f4\u63a5\u5b89\u88dd\/\u66f4\u65b0"
+            ],
+            "Changes allowed from the admin": [
+                "\u53ef\u900f\u904e\u5f8c\u53f0\u8b8a\u66f4"
+            ],
+            "Time zone": [
+                "\u6642\u5340"
+            ],
+            "Site setting": [
+                "\u7ad9\u53f0\u8a2d\u5b9a"
+            ],
+            "Locale": [
+                "\u8a9e\u7cfb"
+            ],
+            "<h4>Available Updates<\/h4><table class=\"widefat striped mxp-sm-result-table\"><thead><tr><th>Type<\/th><th>Item<\/th><th>Current Version<\/th><th>Update To<\/th><\/tr><\/thead><tbody>": [
+                "<h4>\u53ef\u7528\u66f4\u65b0<\/h4><table class=\"widefat striped mxp-sm-result-table\"><thead><tr><th>\u985e\u578b<\/th><th>\u9805\u76ee<\/th><th>\u76ee\u524d\u7248\u672c<\/th><th>\u53ef\u66f4\u65b0\u81f3<\/th><\/tr><\/thead><tbody>"
+            ],
+            "<p class=\"mxp-sm-empty-result\">This snapshot reports no available updates for WordPress, plugins, or themes.<\/p>": [
+                "<p class=\"mxp-sm-empty-result\">\u672c\u6b21\u5feb\u7167\u6c92\u6709\u56de\u5831 WordPress\u3001\u5916\u639b\u6216\u4f48\u666f\u53ef\u7528\u66f4\u65b0\u3002<\/p>"
+            ],
+            "<li><span>Job ID<\/span><strong>#": [
+                "<li><span>\u5de5\u4f5c\u7de8\u865f<\/span><strong>#"
+            ],
+            "<li><span>Action<\/span><strong>": [
+                "<li><span>\u64cd\u4f5c<\/span><strong>"
+            ],
+            " records": [
+                " \u7b46\u8cc7\u6599"
+            ],
+            "Processing\u2026": [
+                "\u8655\u7406\u4e2d\u2026"
+            ],
+            "Please wait. Do not click again.": [
+                "\u8acb\u7a0d\u5019\uff0c\u4e0d\u8981\u91cd\u8907\u9ede\u64ca\u3002"
+            ],
+            "Completed.": [
+                "\u5df2\u5b8c\u6210\u3002"
+            ],
+            "Request failed.": [
+                "\u8acb\u6c42\u5931\u6557\u3002"
+            ],
+            "Request failed. Please try again later.": [
+                "\u8acb\u6c42\u5931\u6557\uff0c\u8acb\u7a0d\u5f8c\u91cd\u8a66\u3002"
+            ],
+            "Total sites": [
+                "\u7e3d\u7ad9\u6578"
+            ],
+            "Imported": [
+                "\u5df2\u532f\u5165"
+            ],
+            "Healthy": [
+                "\u5065\u5eb7"
+            ],
+            "Needs attention": [
+                "\u9700\u6ce8\u610f"
+            ],
+            "Updates needed": [
+                "\u9700\u66f4\u65b0"
+            ],
+            "Plugins\/themes": [
+                "\u5916\u639b\/\u4f48\u666f"
+            ],
+            "Paired": [
+                "\u5df2\u914d\u5c0d"
+            ],
+            "Remote control available": [
+                "\u53ef\u9060\u7aef\u63a7\u5236"
+            ],
+            "Failed Jobs": [
+                "\u5931\u6557\u5de5\u4f5c"
+            ],
+            "Needs Review": [
+                "\u9700\u6aa2\u67e5"
+            ],
+            "<p class=\"description\">No site configurations have been imported yet.<\/p>": [
+                "<p class=\"description\">\u5c1a\u672a\u532f\u5165\u4efb\u4f55\u7db2\u7ad9\u8a2d\u5b9a\u3002<\/p>"
+            ],
+            "<th>Site<\/th><th>Status<\/th><th>Environment<\/th><th>Updates<\/th><th>Pairing<\/th><th>Last Sync<\/th><th>Actions<\/th>": [
+                "<th>\u7ad9\u53f0<\/th><th>\u72c0\u614b<\/th><th>\u74b0\u5883<\/th><th>\u66f4\u65b0<\/th><th>\u914d\u5c0d<\/th><th>\u6700\u5f8c\u540c\u6b65<\/th><th>\u64cd\u4f5c<\/th>"
+            ],
+            "\">View<\/button> ": [
+                "\">\u67e5\u770b<\/button> "
+            ],
+            "\">Log In<\/button> ": [
+                "\">\u767b\u5165<\/button> "
+            ],
+            "\">Remove<\/button><\/td>": [
+                "\">\u79fb\u9664<\/button><\/td>"
+            ],
+            "Remote job completed": [
+                "\u9060\u7aef\u5de5\u4f5c\u5b8c\u6210"
+            ],
+            "Remote job failed": [
+                "\u9060\u7aef\u5de5\u4f5c\u5931\u6557"
+            ],
+            "Remote job created": [
+                "\u5efa\u7acb\u9060\u7aef\u5de5\u4f5c"
+            ],
+            "Pairing completed": [
+                "\u914d\u5c0d\u5b8c\u6210"
+            ],
+            "Pairing failed": [
+                "\u914d\u5c0d\u5931\u6557"
+            ],
+            "Site imported": [
+                "\u7ad9\u53f0\u532f\u5165"
+            ],
+            "Metadata updated": [
+                "\u8cc7\u6599\u66f4\u65b0"
+            ],
+            "Pairing revoked": [
+                "\u914d\u5c0d\u64a4\u92b7"
+            ],
+            "Success": [
+                "\u6210\u529f"
+            ],
+            "<p class=\"description\">No events yet.<\/p>": [
+                "<p class=\"description\">\u5c1a\u7121\u4e8b\u4ef6\u3002<\/p>"
+            ],
+            "<p class=\"description\">No job history yet.<\/p>": [
+                "<p class=\"description\">\u5c1a\u7121\u5de5\u4f5c\u7d00\u9304\u3002<\/p>"
+            ],
+            "<table class=\"widefat striped mxp-sm-jobs\"><thead><tr><th>ID<\/th><th>Action<\/th><th>Status<\/th><th>Created<\/th><\/tr><\/thead><tbody>": [
+                "<table class=\"widefat striped mxp-sm-jobs\"><thead><tr><th>ID<\/th><th>\u64cd\u4f5c<\/th><th>\u72c0\u614b<\/th><th>\u5efa\u7acb\u6642\u9593<\/th><\/tr><\/thead><tbody>"
+            ],
+            "Updates: ": [
+                "\u9700\u66f4\u65b0 "
+            ],
+            "Last Sync": [
+                "\u6700\u5f8c\u540c\u6b65"
+            ],
+            "<label>Environment<select class=\"mxp-sm-env\"><option value=\"unknown\">Uncategorized<\/option><option value=\"production\">production<\/option><option value=\"staging\">staging<\/option><option value=\"development\">development<\/option><\/select><\/label>": [
+                "<label>\u74b0\u5883<select class=\"mxp-sm-env\"><option value=\"unknown\">\u672a\u5206\u985e<\/option><option value=\"production\">production<\/option><option value=\"staging\">staging<\/option><option value=\"development\">development<\/option><\/select><\/label>"
+            ],
+            "<label>Tags<input type=\"text\" class=\"mxp-sm-tags\" value=\"": [
+                "<label>\u6a19\u7c64<input type=\"text\" class=\"mxp-sm-tags\" value=\""
+            ],
+            "<label>Client<input type=\"text\" class=\"mxp-sm-client\" value=\"": [
+                "<label>\u5ba2\u6236<input type=\"text\" class=\"mxp-sm-client\" value=\""
+            ],
+            "\" placeholder=\"Client name\"><\/label>": [
+                "\" placeholder=\"\u5ba2\u6236\u540d\u7a31\"><\/label>"
+            ],
+            "<label class=\"mxp-sm-wide\">Notes<textarea class=\"mxp-sm-note\" placeholder=\"Maintenance notes\">": [
+                "<label class=\"mxp-sm-wide\">\u5099\u8a3b<textarea class=\"mxp-sm-note\" placeholder=\"\u7dad\u904b\u6ce8\u610f\u4e8b\u9805\">"
+            ],
+            "\">Save Site Details<\/button>": [
+                "\">\u5132\u5b58\u7ad9\u53f0\u8cc7\u6599<\/button>"
+            ],
+            "<div class=\"mxp-sm-action-group\"><h4>Connection<\/h4><p>Importing a site configuration pairs it automatically. Retry here only if the target site is temporarily unreachable or fails a security check.<\/p><div class=\"mxp-sm-action-list\"><button type=\"button\" class=\"button button-primary mxp-sm-pair\" data-site=\"": [
+                "<div class=\"mxp-sm-action-group\"><h4>\u9023\u7dda<\/h4><p>\u532f\u5165\u7db2\u7ad9\u8a2d\u5b9a\u6703\u81ea\u52d5\u914d\u5c0d\uff1b\u82e5\u76ee\u6a19\u7ad9\u66ab\u6642\u9023\u4e0d\u4e0a\u6216\u5b89\u5168\u6aa2\u67e5\u672a\u901a\u904e\uff0c\u624d\u9700\u8981\u5728\u9019\u88e1\u91cd\u65b0\u5617\u8a66\u3002<\/p><div class=\"mxp-sm-action-list\"><button type=\"button\" class=\"button button-primary mxp-sm-pair\" data-site=\""
+            ],
+            "\">Re-pair Agent<\/button><\/div><\/div>": [
+                "\">\u91cd\u65b0\u914d\u5c0d Agent<\/button><\/div><\/div>"
+            ],
+            "\">Revoke Pairing<\/button><\/div>": [
+                "\">\u64a4\u92b7\u914d\u5c0d<\/button><\/div>"
+            ],
+            "<p class=\"description\">This site is paired, but the Agent has not reported any available actions. Run Capabilities or Inventory first.<\/p>": [
+                "<p class=\"description\">\u6b64\u7ad9\u5df2\u914d\u5c0d\uff0c\u4f46 Agent \u5c1a\u672a\u56de\u5831\u53ef\u64cd\u4f5c\u529f\u80fd\u3002\u8acb\u5148\u57f7\u884c Capabilities \u6216 Inventory\u3002<\/p>"
+            ],
+            "<option value=\"\">No options available<\/option>": [
+                "<option value=\"\">\u6c92\u6709\u53ef\u9078\u9805\u76ee<\/option>"
+            ],
+            "<option value=\"\">Choose an action<\/option>": [
+                "<option value=\"\">\u9078\u64c7\u64cd\u4f5c<\/option>"
+            ],
+            ">Update to ": [
+                ">\u66f4\u65b0\u81f3 "
+            ],
+            ">Activate<\/option>": [
+                ">\u555f\u7528<\/option>"
+            ],
+            ">Deactivate<\/option>": [
+                ">\u505c\u7528<\/option>"
+            ],
+            "<div class=\"mxp-sm-batch-toolbar\"><div><p class=\"description\">Feature matrix: Each plugin row shows only actions available for its current status, available updates, and Agent capabilities. Click \u201cAdd to Batch\u201d at the end of a row or select items, then click \u201cPreflight and Prepare,\u201d confirm once, and run them in sequence.<\/p><strong class=\"mxp-sm-selected-count\">0 actions selected<\/strong><\/div><button type=\"button\" class=\"button button-primary mxp-sm-batch-plan\" data-site=\"": [
+                "<div class=\"mxp-sm-batch-toolbar\"><div><p class=\"description\">\u529f\u80fd\u77e9\u9663\uff1a\u6bcf\u5217\u5916\u639b\u6703\u4f9d\u300c\u76ee\u524d\u72c0\u614b \/ \u662f\u5426\u6709\u66f4\u65b0 \/ Agent \u80fd\u529b\u300d\u53ea\u986f\u793a\u53ef\u57f7\u884c\u52d5\u4f5c\u3002\u5148\u6309\u5217\u5c3e\u300c\u52a0\u5165\u6279\u6b21\u300d\u6216\u52fe\u9078\u9805\u76ee\uff0c\u518d\u6309\u300c\u9810\u6aa2\u4e26\u6e96\u5099\u57f7\u884c\u300d\uff0c\u78ba\u8a8d\u4e00\u6b21\u5f8c\u4f9d\u5e8f\u57f7\u884c\u3002<\/p><strong class=\"mxp-sm-selected-count\">\u5df2\u9078 0 \u500b\u64cd\u4f5c<\/strong><\/div><button type=\"button\" class=\"button button-primary mxp-sm-batch-plan\" data-site=\""
+            ],
+            "\" disabled>Select Items to Run First<\/button><\/div>": [
+                "\" disabled>\u5148\u9078\u53d6\u8981\u57f7\u884c\u7684\u9805\u76ee<\/button><\/div>"
+            ],
+            "<table class=\"widefat striped mxp-sm-change-table\"><thead><tr><th>Select<\/th><th>Plugin<\/th><th>Current Status<\/th><th>Current Version<\/th><th>Available Version<\/th><th>Action to Run<\/th><th>Run<\/th><\/tr><\/thead><tbody>": [
+                "<table class=\"widefat striped mxp-sm-change-table\"><thead><tr><th>\u9078\u53d6<\/th><th>\u5916\u639b<\/th><th>\u76ee\u524d\u72c0\u614b<\/th><th>\u76ee\u524d\u7248\u672c<\/th><th>\u66f4\u65b0\u7248<\/th><th>\u8981\u57f7\u884c\u7684\u52d5\u4f5c<\/th><th>\u57f7\u884c<\/th><\/tr><\/thead><tbody>"
+            ],
+            "<span class=\"mxp-sm-badge mxp-sm-badge-ok\">Active<\/span>": [
+                "<span class=\"mxp-sm-badge mxp-sm-badge-ok\">\u555f\u7528<\/span>"
+            ],
+            "<span class=\"mxp-sm-badge mxp-sm-badge-unknown\">Inactive<\/span>": [
+                "<span class=\"mxp-sm-badge mxp-sm-badge-unknown\">\u505c\u7528<\/span>"
+            ],
+            "Add to Batch": [
+                "\u52a0\u5165\u6279\u6b21"
+            ],
+            "No Actions Available": [
+                "\u7121\u53ef\u7528\u52d5\u4f5c"
+            ],
+            "<div class=\"mxp-sm-change-card mxp-sm-install-card\"><h4>Add Plugin<\/h4><p>Supports a WordPress.org slug or external ZIP download URL, such as a GitHub release or private package URL. All sources are preflighted and require confirmation. External ZIP URLs must use <code>http\/https<\/code> and have a <code>.zip<\/code> path.<\/p><div class=\"mxp-sm-form-grid\"><label>Source Type<select class=\"mxp-sm-install-source\"><option value=\"wordpress_org\">WordPress.org slug<\/option><option value=\"zip_url\">External ZIP URL \/ GitHub release<\/option><\/select><\/label><label>Post-install Action<select class=\"mxp-sm-install-plugin-activate\"><option value=\"0\">Install only; do not activate<\/option><option value=\"1\">Install and activate<\/option><\/select><\/label><label class=\"mxp-sm-wide mxp-sm-install-source-fields mxp-sm-install-wordpress-org\">WordPress.org plugin slug<input type=\"text\" class=\"mxp-sm-install-plugin-slug\" placeholder=\"classic-editor\" autocomplete=\"off\"><small>Best for plugins in the official directory. Preflight retrieves the plugin name, version, and installation status.<\/small><\/label><label class=\"mxp-sm-wide mxp-sm-install-source-fields mxp-sm-install-zip-url\" hidden>ZIP Download URL<input type=\"url\" class=\"mxp-sm-install-plugin-url\" placeholder=\"https:\/\/example.com\/plugin.zip\" autocomplete=\"off\"><small>Best for plugins outside the WordPress repository, GitHub releases, or vendor ZIP files. Make sure the source is trusted and the ZIP contains a valid WordPress plugin.<\/small><\/label><label class=\"mxp-sm-wide mxp-sm-install-source-fields mxp-sm-install-zip-url\" hidden>Expected Plugin Slug (Optional)<input type=\"text\" class=\"mxp-sm-install-plugin-zip-slug\" placeholder=\"vendor-plugin\" autocomplete=\"off\"><small>If you know the plugin folder slug, enter it to help detect existing installations and improve result display.<\/small><\/label><\/div><button type=\"button\" class=\"button mxp-sm-change-preview\" data-action=\"install_plugin\" data-site=\"": [
+                "<div class=\"mxp-sm-change-card mxp-sm-install-card\"><h4>\u65b0\u589e\u5916\u639b<\/h4><p>\u652f\u63f4 WordPress.org slug \u6216\u5916\u90e8 ZIP \u4e0b\u8f09\u7db2\u5740\uff08\u4f8b\u5982 GitHub release \/ \u79c1\u6709\u5957\u4ef6\u4e0b\u8f09 URL\uff09\u3002\u6240\u6709\u4f86\u6e90\u90fd\u6703\u5148\u9810\u6aa2\u4e26\u8981\u6c42\u78ba\u8a8d\uff1b\u5916\u90e8 ZIP \u53ea\u63a5\u53d7 <code>http\/https<\/code> \u4e14\u8def\u5f91\u70ba <code>.zip<\/code>\u3002<\/p><div class=\"mxp-sm-form-grid\"><label>\u4f86\u6e90\u985e\u578b<select class=\"mxp-sm-install-source\"><option value=\"wordpress_org\">WordPress.org slug<\/option><option value=\"zip_url\">\u5916\u90e8 ZIP URL \/ GitHub release<\/option><\/select><\/label><label>\u5b89\u88dd\u5f8c\u52d5\u4f5c<select class=\"mxp-sm-install-plugin-activate\"><option value=\"0\">\u53ea\u5b89\u88dd\uff0c\u4e0d\u555f\u7528<\/option><option value=\"1\">\u5b89\u88dd\u5f8c\u7acb\u5373\u555f\u7528<\/option><\/select><\/label><label class=\"mxp-sm-wide mxp-sm-install-source-fields mxp-sm-install-wordpress-org\">WordPress.org \u5916\u639b slug<input type=\"text\" class=\"mxp-sm-install-plugin-slug\" placeholder=\"classic-editor\" autocomplete=\"off\"><small>\u9069\u5408\u5b98\u65b9\u76ee\u9304\u5916\u639b\uff1b\u9810\u6aa2\u6703\u6293\u53d6\u5916\u639b\u540d\u7a31\u3001\u7248\u672c\u8207\u5b89\u88dd\u72c0\u614b\u3002<\/small><\/label><label class=\"mxp-sm-wide mxp-sm-install-source-fields mxp-sm-install-zip-url\" hidden>ZIP \u4e0b\u8f09\u7db2\u5740<input type=\"url\" class=\"mxp-sm-install-plugin-url\" placeholder=\"https:\/\/example.com\/plugin.zip\" autocomplete=\"off\"><small>\u9069\u5408\u975e WordPress repo\u3001GitHub release \u6216\u4f9b\u61c9\u5546 ZIP\u3002\u8acb\u78ba\u8a8d\u4f86\u6e90\u53ef\u4fe1\uff0cZIP \u5167\u5fc5\u9808\u662f\u6709\u6548 WordPress \u5916\u639b\u3002<\/small><\/label><label class=\"mxp-sm-wide mxp-sm-install-source-fields mxp-sm-install-zip-url\" hidden>\u9810\u671f\u5916\u639b slug\uff08\u9078\u586b\uff09<input type=\"text\" class=\"mxp-sm-install-plugin-zip-slug\" placeholder=\"vendor-plugin\" autocomplete=\"off\"><small>\u82e5\u77e5\u9053\u5916\u639b\u8cc7\u6599\u593e slug\uff0c\u586b\u5165\u53ef\u8b93\u7cfb\u7d71\u5075\u6e2c\u65e2\u6709\u5b89\u88dd\u4e26\u6539\u5584\u7d50\u679c\u986f\u793a\u3002<\/small><\/label><\/div><button type=\"button\" class=\"button mxp-sm-change-preview\" data-action=\"install_plugin\" data-site=\""
+            ],
+            "\">Preflight and Confirm<\/button><\/div>": [
+                "\">\u9810\u6aa2\u4e26\u78ba\u8a8d<\/button><\/div>"
+            ],
+            "<div class=\"mxp-sm-change-card\"><h4>Theme Updates<\/h4><p>Theme updates are run safely one at a time.<\/p><select class=\"mxp-sm-change-target\" data-action=\"update_theme\">": [
+                "<div class=\"mxp-sm-change-card\"><h4>\u4f48\u666f\u66f4\u65b0<\/h4><p>\u4f48\u666f\u66f4\u65b0\u4ecd\u4ee5\u55ae\u9805\u5b89\u5168\u57f7\u884c\u3002<\/p><select class=\"mxp-sm-change-target\" data-action=\"update_theme\">"
+            ],
+            "<div class=\"mxp-sm-change-card\"><h4>WordPress Minor Update<\/h4><p>Only minor updates within the same major version are allowed.<\/p><button type=\"button\" class=\"button mxp-sm-change-preview\" data-action=\"update_core_minor\" data-site=\"": [
+                "<div class=\"mxp-sm-change-card\"><h4>WordPress \u5c0f\u7248\u672c\u66f4\u65b0<\/h4><p>\u53ea\u5141\u8a31\u540c\u4e3b\u7248\u672c\u7684\u5c0f\u7248\u672c\u66f4\u65b0\u3002<\/p><button type=\"button\" class=\"button mxp-sm-change-preview\" data-action=\"update_core_minor\" data-site=\""
+            ],
+            "<p class=\"description\">This Agent has not reported any change actions, or there are no items available for batch processing.<\/p>": [
+                "<p class=\"description\">\u6b64 Agent \u5c1a\u672a\u56de\u5831\u53ef\u8b8a\u66f4\u64cd\u4f5c\uff0c\u6216\u76ee\u524d\u6c92\u6709\u53ef\u6279\u6b21\u8655\u7406\u7684\u9805\u76ee\u3002<\/p>"
+            ],
+            "External ZIP": [
+                "\u5916\u90e8 ZIP"
+            ],
+            "<h4>Preflight Results<\/h4>": [
+                "<h4>\u9810\u6aa2\u7d50\u679c<\/h4>"
+            ],
+            "<li>Ready to run; no additional fields were returned.<\/li>": [
+                "<li>\u53ef\u57f7\u884c\uff0c\u672a\u56de\u50b3\u984d\u5916\u6b04\u4f4d\u3002<\/li>"
+            ],
+            "\">Confirm and Run<\/button>": [
+                "\">\u78ba\u8a8d\u57f7\u884c<\/button>"
+            ],
+            "Selected ": [
+                "\u5df2\u9078 "
+            ],
+            " actions": [
+                " \u500b\u64cd\u4f5c"
+            ],
+            "Preflight and prepare ": [
+                "\u9810\u6aa2\u4e26\u6e96\u5099\u57f7\u884c "
+            ],
+            " selected items": [
+                " \u500b\u9078\u53d6\u9805\u76ee"
+            ],
+            "Select Items to Run First": [
+                "\u5148\u9078\u53d6\u8981\u57f7\u884c\u7684\u9805\u76ee"
+            ],
+            "Added": [
+                "\u5df2\u52a0\u5165"
+            ],
+            "Ready to run": [
+                "\u53ef\u57f7\u884c"
+            ],
+            "<h4>Batch Preflight Results<\/h4><p>Will run ": [
+                "<h4>\u6279\u6b21\u9810\u6aa2\u7d50\u679c<\/h4><p>\u5c07\u4f9d\u5e8f\u57f7\u884c "
+            ],
+            " actions in sequence; each action has received its corresponding server confirmation token.<\/p>": [
+                " \u500b\u64cd\u4f5c\uff1b\u6bcf\u500b\u64cd\u4f5c\u90fd\u5df2\u53d6\u5f97\u5c0d\u61c9\u7684\u4f3a\u670d\u5668\u78ba\u8a8d token\u3002<\/p>"
+            ],
+            "<table class=\"widefat striped\"><thead><tr><th>#<\/th><th>Action<\/th><th>Target<\/th><th>Summary<\/th><\/tr><\/thead><tbody>": [
+                "<table class=\"widefat striped\"><thead><tr><th>#<\/th><th>\u64cd\u4f5c<\/th><th>\u76ee\u6a19<\/th><th>\u6458\u8981<\/th><\/tr><\/thead><tbody>"
+            ],
+            "\">Confirm and Run Selected Items<\/button>": [
+                "\">\u78ba\u8a8d\u57f7\u884c\u9078\u53d6\u9805\u76ee<\/button>"
+            ],
+            "<section class=\"mxp-sm-panel\"><h2>Site Details<\/h2><p class=\"description\">Select a site to view its details.<\/p><\/section>": [
+                "<section class=\"mxp-sm-panel\"><h2>\u7ad9\u53f0\u8a73\u7d30<\/h2><p class=\"description\">\u9078\u64c7\u7ad9\u53f0\u67e5\u770b\u7d30\u7bc0\u3002<\/p><\/section>"
+            ],
+            "<div class=\"mxp-sm-detail-hero\"><div><p class=\"mxp-sm-kicker\">Site Details<\/p><h2>": [
+                "<div class=\"mxp-sm-detail-hero\"><div><p class=\"mxp-sm-kicker\">\u7ad9\u53f0\u8a73\u7d30<\/p><h2>"
+            ],
+            "<div class=\"mxp-sm-section\"><h3>Health Summary<\/h3>": [
+                "<div class=\"mxp-sm-section\"><h3>\u5065\u5eb7\u6458\u8981<\/h3>"
+            ],
+            "<div class=\"mxp-sm-two-col\"><div class=\"mxp-sm-section\"><h3>Site Information<\/h3>": [
+                "<div class=\"mxp-sm-two-col\"><div class=\"mxp-sm-section\"><h3>\u7ad9\u53f0\u8cc7\u6599<\/h3>"
+            ],
+            "<\/div><div class=\"mxp-sm-section\"><h3>Recent Jobs<\/h3>": [
+                "<\/div><div class=\"mxp-sm-section\"><h3>\u6700\u8fd1\u5de5\u4f5c<\/h3>"
+            ],
+            "<div class=\"mxp-sm-section\"><h3>Remote Actions<\/h3>": [
+                "<div class=\"mxp-sm-section\"><h3>\u9060\u7aef\u64cd\u4f5c<\/h3>"
+            ],
+            "<div class=\"mxp-sm-section\"><h3>Change Actions<\/h3><p class=\"description\">The plugin supports table-based batch preflight checks and one-time confirmation; high-risk actions still require a server confirmation token first to prevent accidental execution.<\/p>": [
+                "<div class=\"mxp-sm-section\"><h3>\u8b8a\u66f4\u64cd\u4f5c<\/h3><p class=\"description\">\u5916\u639b\u53ef\u7528\u8868\u683c\u6279\u6b21\u9810\u6aa2\u8207\u4e00\u6b21\u78ba\u8a8d\uff1b\u9ad8\u98a8\u96aa\u64cd\u4f5c\u4ecd\u6703\u5148\u53d6\u5f97\u4f3a\u670d\u5668\u78ba\u8a8d token\uff0c\u907f\u514d\u8aa4\u9ede\u76f4\u63a5\u57f7\u884c\u3002<\/p>"
+            ],
+            "<div class=\"mxp-sm-section\"><h3>Recent Events<\/h3>": [
+                "<div class=\"mxp-sm-section\"><h3>\u8fd1\u671f\u4e8b\u4ef6<\/h3>"
+            ],
+            "<table class=\"widefat striped mxp-sm-result-table\"><thead><tr><th>Result<\/th><th>Action<\/th><th>Target<\/th><th>Job<\/th><th>Details<\/th><\/tr><\/thead><tbody>": [
+                "<table class=\"widefat striped mxp-sm-result-table\"><thead><tr><th>\u7d50\u679c<\/th><th>\u64cd\u4f5c<\/th><th>\u76ee\u6a19<\/th><th>\u5de5\u4f5c<\/th><th>\u8aaa\u660e<\/th><\/tr><\/thead><tbody>"
+            ],
+            "Succeeded ": [
+                "\u6210\u529f "
+            ],
+            " of ": [
+                " \/ \u5171 "
+            ],
+            " actions.": [
+                " \u500b\u64cd\u4f5c\u3002"
+            ],
+            "Import Complete, Pairing Incomplete": [
+                "\u532f\u5165\u5b8c\u6210\uff0c\u914d\u5c0d\u672a\u5b8c\u6210"
+            ],
+            "Site settings were saved, but pairing is incomplete.": [
+                "\u7ad9\u53f0\u8a2d\u5b9a\u5df2\u4fdd\u5b58\uff1b\u914d\u5c0d\u5c1a\u672a\u5b8c\u6210\u3002"
+            ],
+            "Target site": [
+                "\u76ee\u6a19\u7ad9\u53f0"
+            ],
+            "Pairing is incomplete.": [
+                "\u914d\u5c0d\u672a\u5b8c\u6210\u3002"
+            ],
+            "After fixing connection, HTTPS, Agent version, or permission issues, retry pairing in the site details.": [
+                "\u4fee\u6b63\u9023\u7dda\u3001HTTPS\u3001Agent \u7248\u672c\u6216\u6b0a\u9650\u5f8c\uff0c\u53ef\u5728\u7ad9\u53f0\u8a73\u7d30\u88e1\u91cd\u65b0\u914d\u5c0d\u3002"
+            ],
+            "<div class=\"mxp-sm-toolbar\"><button type=\"button\" id=\"import_site\" class=\"button import\">Import and Pair Site<\/button><button type=\"button\" id=\"export_site\" class=\"button export\">Export This Site's Settings<\/button><button type=\"button\" id=\"reset_site_passkey\" class=\"button reset\">Reset Site Key<\/button><button type=\"button\" id=\"mxp-sm-refresh\" class=\"button\">Refresh<\/button><\/div>": [
+                "<div class=\"mxp-sm-toolbar\"><button type=\"button\" id=\"import_site\" class=\"button import\">\u532f\u5165\u4e26\u914d\u5c0d\u7db2\u7ad9<\/button><button type=\"button\" id=\"export_site\" class=\"button export\">\u532f\u51fa\u672c\u7ad9\u8a2d\u5b9a<\/button><button type=\"button\" id=\"reset_site_passkey\" class=\"button reset\">\u91cd\u7f6e\u7db2\u7ad9\u5bc6\u9470<\/button><button type=\"button\" id=\"mxp-sm-refresh\" class=\"button\">\u91cd\u65b0\u6574\u7406<\/button><\/div>"
+            ],
+            "The target site URL is invalid.": [
+                "\u76ee\u6a19\u7db2\u7ad9\u7db2\u5740\u683c\u5f0f\u932f\u8aa4\u3002"
+            ],
+            "The target site URL protocol is not supported.": [
+                "\u76ee\u6a19\u7db2\u7ad9\u7db2\u5740\u5354\u5b9a\u4e0d\u652f\u63f4\u3002"
+            ],
+            "Export Data for This Site": [
+                "\u672c\u7ad9\u532f\u51fa\u8cc7\u6599"
+            ],
+            "Export string generated. Copy it and paste it into another Site Manager Hub to import.": [
+                "\u5df2\u7522\u751f\u532f\u51fa\u5b57\u4e32\u3002\u8acb\u8907\u88fd\u5f8c\u8cbc\u5230\u53e6\u4e00\u500b Site Manager Hub \u532f\u5165\u3002"
+            ],
+            "Export data copied to the clipboard.": [
+                "\u532f\u51fa\u8cc7\u6599\u5df2\u8907\u88fd\u5230\u526a\u8cbc\u7c3f\u3002"
+            ],
+            "The browser blocked automatic copying. Copy it manually from the text box below.": [
+                "\u700f\u89bd\u5668\u672a\u5141\u8a31\u81ea\u52d5\u8907\u88fd\uff0c\u8acb\u5f9e\u4e0b\u65b9\u6587\u5b57\u6846\u624b\u52d5\u8907\u88fd\u3002"
+            ],
+            "Manually copy the export data from the text box below.": [
+                "\u8acb\u5f9e\u4e0b\u65b9\u6587\u5b57\u6846\u624b\u52d5\u8907\u88fd\u532f\u51fa\u8cc7\u6599\u3002"
+            ],
+            "Refreshing dashboard\u2026": [
+                "\u6b63\u5728\u91cd\u65b0\u6574\u7406\u4e3b\u63a7\u53f0\u2026"
+            ],
+            "Dashboard updated.": [
+                "\u4e3b\u63a7\u53f0\u5df2\u66f4\u65b0\u3002"
+            ],
+            "Opened this site's admin.": [
+                "\u5df2\u958b\u555f\u672c\u7ad9\u5f8c\u53f0\u3002"
+            ],
+            "Generating login ticket\u2026": [
+                "\u6b63\u5728\u7522\u751f\u767b\u5165\u7968\u5238\u2026"
+            ],
+            "Login ticket generated. Opening the target site.": [
+                "\u767b\u5165\u7968\u5238\u5df2\u7522\u751f\uff0c\u6b63\u5728\u958b\u555f\u76ee\u6a19\u7ad9\u3002"
+            ],
+            "Remove site \u201c": [
+                "\u78ba\u8a8d\u79fb\u9664\u7ad9\u53f0\u300c"
+            ],
+            "\u201d? This will delete the site settings and pairing credentials saved on the Hub, but will not delete the target site.": [
+                "\u300d\uff1f\u9019\u6703\u522a\u9664 Hub \u7aef\u4fdd\u5b58\u7684\u7ad9\u53f0\u8a2d\u5b9a\u8207\u914d\u5c0d\u6191\u8b49\uff0c\u4e0d\u6703\u522a\u9664\u76ee\u6a19\u7db2\u7ad9\u3002"
+            ],
+            "Removing site\u2026": [
+                "\u6b63\u5728\u79fb\u9664\u7ad9\u53f0\u2026"
+            ],
+            "Site removed.": [
+                "\u7ad9\u53f0\u5df2\u79fb\u9664\u3002"
+            ],
+            "Generating export data\u2026": [
+                "\u6b63\u5728\u7522\u751f\u532f\u51fa\u8cc7\u6599\u2026"
+            ],
+            "Paste the site export data. Secure pairing will be attempted immediately after import:": [
+                "\u8acb\u8cbc\u4e0a\u7db2\u7ad9\u532f\u51fa\u8cc7\u6599\uff1b\u532f\u5165\u5f8c\u6703\u7acb\u5373\u5617\u8a66\u5b89\u5168\u914d\u5c0d\uff1a"
+            ],
+            "Site imported and paired.": [
+                "\u7db2\u7ad9\u5df2\u532f\u5165\u4e26\u5b8c\u6210\u914d\u5c0d\u3002"
+            ],
+            "Site imported, but pairing is incomplete. Review the reason below and try again.": [
+                "\u7db2\u7ad9\u5df2\u532f\u5165\uff0c\u4f46\u914d\u5c0d\u672a\u5b8c\u6210\u3002\u8acb\u67e5\u770b\u4e0b\u65b9\u539f\u56e0\u5f8c\u91cd\u8a66\u3002"
+            ],
+            "Importing and pairing site\u2026": [
+                "\u6b63\u5728\u532f\u5165\u4e26\u914d\u5c0d\u7ad9\u53f0\u2026"
+            ],
+            "Site imported.": [
+                "\u7db2\u7ad9\u5df2\u532f\u5165\u3002"
+            ],
+            "Reset the key for this site? Existing export strings will become invalid.": [
+                "\u78ba\u8a8d\u91cd\u7f6e\u672c\u7ad9\u5bc6\u9470\uff1f\u65e2\u6709\u532f\u51fa\u5b57\u4e32\u6703\u5931\u6548\u3002"
+            ],
+            "Resetting site key\u2026": [
+                "\u6b63\u5728\u91cd\u7f6e\u5bc6\u9470\u2026"
+            ],
+            "Site key reset.": [
+                "\u7db2\u7ad9\u5bc6\u9470\u5df2\u91cd\u7f6e\u3002"
+            ],
+            "Saving site data\u2026": [
+                "\u6b63\u5728\u5132\u5b58\u7ad9\u53f0\u8cc7\u6599\u2026"
+            ],
+            "Site data saved.": [
+                "\u7ad9\u53f0\u8cc7\u6599\u5df2\u5132\u5b58\u3002"
+            ],
+            "Pairing Agent\u2026": [
+                "\u6b63\u5728\u914d\u5c0d Agent\u2026"
+            ],
+            "Agent paired.": [
+                "Agent \u5df2\u914d\u5c0d\u3002"
+            ],
+            "Revoke remote control pairing?": [
+                "\u78ba\u8a8d\u64a4\u92b7\u9060\u7aef\u63a7\u5236\u914d\u5c0d\uff1f"
+            ],
+            "Revoking pairing\u2026": [
+                "\u6b63\u5728\u64a4\u92b7\u914d\u5c0d\u2026"
+            ],
+            "Pairing revoked.": [
+                "\u914d\u5c0d\u5df2\u64a4\u92b7\u3002"
+            ],
+            "The login ticket target URL is invalid.": [
+                "\u767b\u5165\u7968\u5238\u76ee\u6a19\u7db2\u5740\u683c\u5f0f\u932f\u8aa4\u3002"
+            ],
+            "Remote login tickets require an HTTPS target.": [
+                "\u9060\u7aef\u767b\u5165\u7968\u5238\u53ea\u5141\u8a31 HTTPS \u76ee\u6a19\u3002"
+            ],
+            "Running ": [
+                "\u6b63\u5728\u57f7\u884c "
+            ],
+            " completed.": [
+                " \u5df2\u5b8c\u6210\u3002"
+            ],
+            " failed: ": [
+                " \u5931\u6557\uff1a"
+            ],
+            "Request failed": [
+                "\u8acb\u6c42\u5931\u6557"
+            ],
+            "Select at least one plugin action.": [
+                "\u8acb\u5148\u52fe\u9078\u81f3\u5c11\u4e00\u500b\u5916\u639b\u64cd\u4f5c\u3002"
+            ],
+            "Running batch preflight for ": [
+                "\u6b63\u5728\u6279\u6b21\u9810\u6aa2 "
+            ],
+            " actions\u2026": [
+                " \u500b\u64cd\u4f5c\u2026"
+            ],
+            "Preflight confirmation data is missing.": [
+                "\u9810\u6aa2\u7f3a\u5c11\u78ba\u8a8d\u8cc7\u6599\u3002"
+            ],
+            "Batch preflight complete. Confirm to proceed.": [
+                "\u6279\u6b21\u9810\u6aa2\u5b8c\u6210\uff0c\u78ba\u8a8d\u5f8c\u57f7\u884c\u3002"
+            ],
+            "Batch preflight failed.": [
+                "\u6279\u6b21\u9810\u6aa2\u5931\u6557\u3002"
+            ],
+            "Batch preflight failed": [
+                "\u6279\u6b21\u9810\u6aa2\u5931\u6557"
+            ],
+            "Confirmation data has expired. Run the preflight again.": [
+                "\u78ba\u8a8d\u8cc7\u6599\u5df2\u5931\u6548\uff0c\u8acb\u91cd\u65b0\u9810\u6aa2\u3002"
+            ],
+            "Running batch actions\u2026": [
+                "\u6b63\u5728\u57f7\u884c\u6279\u6b21\u64cd\u4f5c\u2026"
+            ],
+            "Completed": [
+                "\u5df2\u5b8c\u6210"
+            ],
+            "Batch Actions Complete": [
+                "\u6279\u6b21\u64cd\u4f5c\u5b8c\u6210"
+            ],
+            "Selected actions were run in sequence. Resync Inventory for the latest status.": [
+                "\u5df2\u4f9d\u5e8f\u57f7\u884c\u9078\u53d6\u9805\u76ee\uff0c\u6700\u65b0\u72c0\u614b\u8acb\u4ee5 Inventory \u91cd\u65b0\u540c\u6b65\u3002"
+            ],
+            "Batch actions completed.": [
+                "\u6279\u6b21\u64cd\u4f5c\u5b8c\u6210\u3002"
+            ],
+            "Execution failed": [
+                "\u57f7\u884c\u5931\u6557"
+            ],
+            "Batch Actions Interrupted": [
+                "\u6279\u6b21\u64cd\u4f5c\u4e2d\u65b7"
+            ],
+            "Remaining actions were stopped. Review the error and run the preflight again.": [
+                "\u5df2\u505c\u6b62\u5f8c\u7e8c\u64cd\u4f5c\uff1b\u8acb\u67e5\u770b\u932f\u8aa4\u5f8c\u91cd\u65b0\u9810\u6aa2\u3002"
+            ],
+            "Batch actions failed.": [
+                "\u6279\u6b21\u64cd\u4f5c\u5931\u6557\u3002"
+            ],
+            "Enter the external ZIP download URL first.": [
+                "\u8acb\u5148\u8f38\u5165\u5916\u90e8 ZIP \u4e0b\u8f09\u7db2\u5740\u3002"
+            ],
+            "Enter an http\/https download URL with a path ending in .zip.": [
+                "\u8acb\u8f38\u5165 http\/https \u4e14\u8def\u5f91\u4ee5 .zip \u7d50\u5c3e\u7684\u4e0b\u8f09\u7db2\u5740\u3002"
+            ],
+            "Enter the WordPress.org plugin slug first.": [
+                "\u8acb\u5148\u8f38\u5165 WordPress.org \u5916\u639b slug\u3002"
+            ],
+            "Preflight completed, but no confirmation data was received. Refresh and try again.": [
+                "\u9810\u6aa2\u5b8c\u6210\u4f46\u672a\u6536\u5230\u78ba\u8a8d\u8cc7\u6599\uff0c\u8acb\u91cd\u65b0\u6574\u7406\u5f8c\u518d\u8a66\u3002"
+            ],
+            "Generating change preview\u2026": [
+                "\u6b63\u5728\u7522\u751f\u8b8a\u66f4\u9810\u89bd\u2026"
+            ],
+            "Preview complete. Changes will only be applied after confirmation.": [
+                "\u9810\u89bd\u5df2\u5b8c\u6210\uff0c\u78ba\u8a8d\u5f8c\u624d\u6703\u57f7\u884c\u3002"
+            ],
+            "Preview failed:": [
+                "\u9810\u89bd\u5931\u6557\uff1a"
+            ],
+            "Applying changes\u2026": [
+                "\u6b63\u5728\u57f7\u884c\u8b8a\u66f4\u2026"
+            ],
+            "Changes applied.": [
+                "\u8b8a\u66f4\u5df2\u5b8c\u6210\u3002"
+            ],
+            "Changes failed:": [
+                "\u57f7\u884c\u5931\u6557\uff1a"
+            ],
+            "Changes applied": [
+                "\u8b8a\u66f4\u5df2\u5b8c\u6210"
+            ],
+            "The latest status has been saved. To refresh the asset list, run \u201cLoad Asset Information\u201d again.": [
+                "\u6700\u65b0\u72c0\u614b\u5df2\u56de\u5beb\uff1b\u5982\u9700\u91cd\u65b0\u6574\u7406\u8cc7\u7522\u6e05\u55ae\uff0c\u8acb\u518d\u57f7\u884c\u300c\u8b80\u53d6\u8cc7\u7522\u8cc7\u8a0a\u300d\u3002"
+            ]
+        }
+    }
+}

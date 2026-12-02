@@ -1,0 +1,6297 @@
+# Copyright (C) 2026 Chun
+# This file is distributed under the GPL v3.
+msgid ""
+msgstr ""
+"Project-Id-Version: Mxp Dev Tools 3.6.46\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mxp-dev-tools\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-02T23:31:16+08:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: mxp-dev-tools\n"
+
+#. Plugin Name of the plugin
+#: index.php
+msgid "Dev Tools - Mxp.TW"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: index.php
+msgid "https://www.mxp.tw/plugins/mxp-dev-tools/"
+msgstr ""
+
+#. Description of the plugin
+#: index.php
+msgid ""
+"A collection of Mxp.TW development tools and frequently used WordPress "
+"features."
+msgstr ""
+
+#. Author of the plugin
+#: index.php
+msgid "Chun"
+msgstr ""
+
+#. Author URI of the plugin
+#: index.php
+msgid "https://www.mxp.tw/contact/"
+msgstr ""
+
+#: includes/admin/class-view.php:40
+msgid "<p>No data</p>"
+msgstr ""
+
+#: includes/admin/class-view.php:83
+msgid "Plugins and Themes"
+msgstr ""
+
+#: includes/admin/class-view.php:84
+msgid "Content"
+msgstr ""
+
+#: includes/admin/class-view.php:85
+msgid "Diagnostics"
+msgstr ""
+
+#: includes/admin/class-view.php:86 includes/assets/js/site-manager/app.js:219
+#: includes/assets/js/site-manager/app.js:548
+msgid "Database"
+msgstr ""
+
+#: includes/admin/class-view.php:89
+msgid "Read-only"
+msgstr ""
+
+#: includes/admin/class-view.php:90
+msgid "Changes site"
+msgstr ""
+
+#: includes/admin/class-view.php:91
+msgid "Destructive"
+msgstr ""
+
+#: includes/admin/class-view.php:115
+msgid "Tools by Task"
+msgstr ""
+
+#: includes/admin/class-view.php:116
+msgid ""
+"Choose a task below. Risk labels identify tools that only inspect data, "
+"change the site, or perform destructive operations."
+msgstr ""
+
+#: includes/cache/class-admin.php:29 includes/cache/class-admin.php:30
+#: includes/cache/class-admin.php:58 includes/cache/class-admin.php:167
+msgid "MXP Page Cache"
+msgstr ""
+
+#: includes/cache/class-admin.php:59
+msgid ""
+"Caches complete public HTML responses for anonymous visitors. Authenticated, "
+"personalized, unsafe, and explicitly private requests always bypass the "
+"cache."
+msgstr ""
+
+#: includes/cache/class-admin.php:63
+msgid "Runtime Status"
+msgstr ""
+
+#: includes/cache/class-admin.php:65
+msgid "Effective State"
+msgstr ""
+
+#: includes/cache/class-admin.php:66
+msgid "Requested State"
+msgstr ""
+
+#: includes/cache/class-admin.php:66 includes/cache/class-admin.php:67
+#: includes/cache/class-admin.php:81 includes/assets/js/site-manager/app.js:229
+msgid "Enabled"
+msgstr ""
+
+#: includes/cache/class-admin.php:66 includes/cache/class-admin.php:67
+#: includes/cache/class-admin.php:81 includes/cache/class-admin.php:283
+#: includes/snippets/trait-domain-expiry.php:91
+#: includes/snippets/trait-domain-expiry.php:98
+#: includes/assets/js/site-manager/app.js:229
+#: includes/assets/js/site-manager/app.js:230
+msgid "Disabled"
+msgstr ""
+
+#: includes/cache/class-admin.php:67
+msgid "WordPress Cache Bootstrap"
+msgstr ""
+
+#: includes/cache/class-admin.php:68
+msgid "Drop-in Ownership"
+msgstr ""
+
+#: includes/cache/class-admin.php:69
+msgid "Generated Configuration"
+msgstr ""
+
+#: includes/cache/class-admin.php:70
+msgid "Cache Storage"
+msgstr ""
+
+#: includes/cache/class-admin.php:70
+msgid "Writable"
+msgstr ""
+
+#: includes/cache/class-admin.php:70
+msgid "Not writable"
+msgstr ""
+
+#: includes/cache/class-admin.php:71
+msgid "Current Generation"
+msgstr ""
+
+#: includes/cache/class-admin.php:71
+msgid "Not initialized"
+msgstr ""
+
+#: includes/cache/class-admin.php:72
+msgid "Last Reconciliation"
+msgstr ""
+
+#: includes/cache/class-admin.php:76
+msgid "Effective Cache Policy"
+msgstr ""
+
+#: includes/cache/class-admin.php:77
+msgid ""
+"The public MDT_PAGE_CACHE_* constants remain the source of truth for cache "
+"policy. This screen does not replace or rewrite those deployment settings."
+msgstr ""
+
+#. translators: %s: cache lifetime in seconds.
+#: includes/cache/class-admin.php:80
+msgid "Lifetime"
+msgstr ""
+
+#. translators: %s: cache lifetime in seconds.
+#: includes/cache/class-admin.php:80
+#, php-format
+msgid "%s second"
+msgid_plural "%s seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/cache/class-admin.php:81
+msgid "Diagnostic Response Header"
+msgstr ""
+
+#: includes/cache/class-admin.php:82
+msgid "Excluded Path Prefixes"
+msgstr ""
+
+#: includes/cache/class-admin.php:83
+msgid "Allowed Query Arguments"
+msgstr ""
+
+#: includes/cache/class-admin.php:84
+msgid "Additional Rejected Cookies"
+msgstr ""
+
+#: includes/cache/class-admin.php:88
+msgid "Cache Management"
+msgstr ""
+
+#. translators: %s: current cache state.
+#: includes/cache/class-admin.php:139
+#, php-format
+msgid "Page Cache: %s"
+msgstr ""
+
+#: includes/cache/class-admin.php:145
+msgid "Manage Cache"
+msgstr ""
+
+#: includes/cache/class-admin.php:153
+msgid "Purge Current URL…"
+msgstr ""
+
+#: includes/cache/class-admin.php:176
+msgid "MXP Page Cache Is Disabled"
+msgstr ""
+
+#: includes/cache/class-admin.php:178
+msgid "Performance"
+msgstr ""
+
+#: includes/cache/class-admin.php:179
+msgid ""
+"The cache is intentionally disabled and this plugin does not request "
+"ownership of the WordPress cache drop-in."
+msgstr ""
+
+#: includes/cache/class-admin.php:180
+msgid "Manage Page Cache"
+msgstr ""
+
+#: includes/cache/class-admin.php:187
+msgid "MXP Page Cache Requires Attention"
+msgstr ""
+
+#: includes/cache/class-admin.php:189
+msgid ""
+"Caching is requested, but the owned drop-in, bootstrap constant, generated "
+"configuration, or storage is unavailable."
+msgstr ""
+
+#: includes/cache/class-admin.php:192
+msgid "MXP Page Cache Is Active"
+msgstr ""
+
+#: includes/cache/class-admin.php:193
+msgid ""
+"Anonymous public HTML can be cached while authenticated, personalized, "
+"unsafe, and private responses bypass storage."
+msgstr ""
+
+#: includes/cache/class-admin.php:210
+msgid "Enable or Disable"
+msgstr ""
+
+#: includes/cache/class-admin.php:211
+msgid ""
+"Disabling removes only the drop-in and configuration owned by this plugin. A "
+"foreign drop-in is never replaced or removed."
+msgstr ""
+
+#: includes/cache/class-admin.php:214
+msgid "Enable anonymous page caching"
+msgstr ""
+
+#: includes/cache/class-admin.php:216
+msgid ""
+"MDT_ENABLE_PAGE_CACHE is false. Change the deployment constant before "
+"enabling this feature."
+msgstr ""
+
+#: includes/cache/class-admin.php:218
+msgid "Save Cache State"
+msgstr ""
+
+#: includes/cache/class-admin.php:224
+msgid "Purge All Cached Pages"
+msgstr ""
+
+#: includes/cache/class-admin.php:225
+msgid ""
+"Rotates the active generation immediately. Old files are removed by bounded "
+"background cleanup."
+msgstr ""
+
+#: includes/cache/class-admin.php:228
+msgid "Purge All"
+msgstr ""
+
+#: includes/cache/class-admin.php:234
+msgid "Purge One URL"
+msgstr ""
+
+#: includes/cache/class-admin.php:235
+msgid ""
+"Removes only the canonical cache entry for a URL on this site. Query strings "
+"remain subject to the configured allowlist."
+msgstr ""
+
+#: includes/cache/class-admin.php:238
+msgid "URL to purge"
+msgstr ""
+
+#: includes/cache/class-admin.php:240
+msgid "Purge URL"
+msgstr ""
+
+#: includes/cache/class-admin.php:246
+msgid "Reconcile Installation"
+msgstr ""
+
+#: includes/cache/class-admin.php:247
+msgid ""
+"Rechecks the requested state and safely restores only plugin-owned bootstrap "
+"files. Existing foreign drop-ins remain untouched."
+msgstr ""
+
+#: includes/cache/class-admin.php:250
+msgid "Reconcile Cache"
+msgstr ""
+
+#: includes/cache/class-admin.php:257
+msgid "Page cache state saved."
+msgstr ""
+
+#: includes/cache/class-admin.php:258
+msgid "All cached pages were invalidated."
+msgstr ""
+
+#: includes/cache/class-admin.php:259
+msgid "The cached URL was removed."
+msgstr ""
+
+#: includes/cache/class-admin.php:260
+msgid ""
+"No matching cache entry was found. The URL may already be uncached or "
+"excluded by policy."
+msgstr ""
+
+#: includes/cache/class-admin.php:261
+msgid "Enter a valid URL from this site."
+msgstr ""
+
+#: includes/cache/class-admin.php:262
+msgid "The page cache installation was reconciled."
+msgstr ""
+
+#: includes/cache/class-admin.php:263
+msgid ""
+"The requested cache operation could not be completed. Review the runtime "
+"status below."
+msgstr ""
+
+#: includes/cache/class-admin.php:280
+msgid "Active"
+msgstr ""
+
+#: includes/cache/class-admin.php:285
+msgid "Attention required"
+msgstr ""
+
+#: includes/cache/class-admin.php:290
+msgid "Owned by MXP Page Cache"
+msgstr ""
+
+#: includes/cache/class-admin.php:291
+msgid "Owned by another component"
+msgstr ""
+
+#: includes/cache/class-admin.php:292 includes/class_plugins_list_table.php:78
+msgid "Not installed"
+msgstr ""
+
+#: includes/cache/class-admin.php:294
+msgid "Unknown"
+msgstr ""
+
+#: includes/cache/class-admin.php:299
+msgid "No status recorded"
+msgstr ""
+
+#: includes/cache/class-admin.php:311 includes/main/trait-content-tools.php:44
+msgid "None"
+msgstr ""
+
+#: includes/cache/class-admin.php:316
+msgid "You do not have permission to manage the page cache."
+msgstr ""
+
+#: includes/cache/class-admin.php:323
+msgid "Page cache changes require a POST request."
+msgstr ""
+
+#: includes/cache/class-dropin-manager.php:60
+msgid ""
+"Another component owns the WordPress page-cache drop-in. MXP left it "
+"unchanged."
+msgstr ""
+
+#: includes/cache/class-dropin-manager.php:68
+msgid "The page-cache configuration could not be written."
+msgstr ""
+
+#: includes/cache/class-dropin-manager.php:71
+msgid "The WordPress page-cache drop-in could not be written."
+msgstr ""
+
+#: includes/cache/class-dropin-manager.php:79
+msgid "The MXP page-cache drop-in could not be removed."
+msgstr ""
+
+#: includes/cache/class-dropin-manager.php:106
+msgid "wp-config.php is not writable. Define WP_CACHE as true manually."
+msgstr ""
+
+#: includes/cache/class-dropin-manager.php:110
+msgid "wp-config.php could not be read."
+msgstr ""
+
+#: includes/cache/class-dropin-manager.php:115
+msgid "WP_CACHE is explicitly disabled and was left unchanged."
+msgstr ""
+
+#: includes/cache/class-dropin-manager.php:119
+msgid "wp-config.php has an unsupported format."
+msgstr ""
+
+#: includes/cache/class-dropin-manager.php:126
+msgid "WP_CACHE could not be enabled in wp-config.php."
+msgstr ""
+
+#: includes/cache/class-page-cache.php:115
+msgid "MDT_ENABLE_PAGE_CACHE prevents the page cache from being enabled."
+msgstr ""
+
+#: includes/class-feedback-pow.php:56
+msgid "Feedback security verification is missing. Please try again."
+msgstr ""
+
+#: includes/class-feedback-pow.php:59 includes/class-feedback-pow.php:64
+#: includes/class-feedback-pow.php:80
+msgid "Feedback security verification has an invalid format. Please try again."
+msgstr ""
+
+#: includes/class-feedback-pow.php:73
+msgid ""
+"Feedback security verification does not match this submission. Please try "
+"again."
+msgstr ""
+
+#: includes/class-feedback-pow.php:86
+msgid ""
+"The feedback security verification signature is invalid. Please try again."
+msgstr ""
+
+#: includes/class-feedback-pow.php:100
+msgid "Feedback security verification has expired. Please try again."
+msgstr ""
+
+#: includes/class-feedback-pow.php:107
+msgid ""
+"The feedback security verification result has an invalid format. Please try "
+"again."
+msgstr ""
+
+#: includes/class-feedback-pow.php:116
+msgid ""
+"The feedback does not match the security verification. Please try again."
+msgstr ""
+
+#: includes/class-feedback-pow.php:129
+msgid "The feedback format cannot be security-verified."
+msgstr ""
+
+#: includes/class-feedback-pow.php:167
+msgid "Feedback security verification requires a screenshot file."
+msgstr ""
+
+#: includes/class-feedback-pow.php:177
+msgid "Feedback security verification could not read the "
+msgstr ""
+
+#: includes/class-feedback-pow.php:177 includes/class-feedback-pow.php:182
+msgid "recording"
+msgstr ""
+
+#: includes/class-feedback-pow.php:177 includes/class-feedback-pow.php:182
+msgid "screenshot"
+msgstr ""
+
+#: includes/class-feedback-pow.php:177 includes/class-feedback-pow.php:182
+msgid " file."
+msgstr ""
+
+#: includes/class-feedback-pow.php:182
+msgid "Feedback security verification could not hash the "
+msgstr ""
+
+#: includes/class-feedback-reporter.php:185
+msgid "Report"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:185
+msgid "Report an Issue"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:186
+msgid "Report an issue with this admin screen"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:186
+msgid "Report an issue with this page"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:187
+msgid ""
+"Capturing the current screen. If your browser asks what to share, select the "
+"current tab to preserve your scroll position."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:188
+msgid ""
+"In the browser prompt, select the tab, window, or screen to record. A "
+"countdown and stop button will appear; you can also stop early using the "
+"browser's Stop sharing control."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:189
+msgid "Choose a Report Method"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:190
+msgid ""
+"Use a screenshot for most issues, or record a short video to show a "
+"workflow, animation, or scrolling issue."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:191
+msgid "Capture Screenshot"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:192
+msgid "Capture the current screen, then annotate it."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:193
+msgid "Record Video"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:194
+msgid "Record up to "
+msgstr ""
+
+#: includes/class-feedback-reporter.php:194
+msgid " seconds; you can stop early."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:195
+msgid "Video attached."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:196
+#: includes/assets/js/feedback-reporter/app.js:212
+msgid "Recording"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:197
+msgid "Recording, time remaining:"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:198
+#: includes/assets/js/feedback-reporter/app.js:214
+msgid "Stop Recording"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:199
+#: includes/assets/js/feedback-reporter/app.js:215
+msgid "Stopping..."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:200
+msgid ""
+"The recording controls opened in a separate window. Start and stop the "
+"recording there."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:201
+#: includes/assets/js/feedback-reporter/app.js:209
+msgid "Recording Controls"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:202
+msgid ""
+"The recording controls remain in this separate window. Navigating away from "
+"or refreshing the original page will not interrupt the recording."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:203
+#: includes/assets/js/feedback-reporter/app.js:211
+msgid "Choose Recording Source"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:204
+msgid "Preparing video..."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:205
+msgid "Review and Submit Video Report"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:206
+msgid ""
+"Describe the issue. The cover screenshot and video will be submitted "
+"together."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:207
+msgid "Video Preview"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:208
+#: includes/assets/js/feedback-reporter/app.js:230
+msgid "This browser does not support screen recording."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:209
+#: includes/assets/js/feedback-reporter/app.js:231
+msgid "Screen recording failed or was canceled."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:210
+msgid "The video is too large. Record a shorter video and try again."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:211
+msgid "Processing..."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:212
+#: includes/assets/js/feedback-reporter/app.js:224
+msgid "Submit Report"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:213
+#: includes/assets/js/feedback-reporter/app.js:225
+msgid "Submitting..."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:214
+#: includes/assets/js/feedback-reporter/app.js:227
+msgid "Submitted. Tracking code:"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:215
+#: includes/assets/js/feedback-reporter/app.js:226
+msgid "Report Submitted"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:216
+#: includes/assets/js/feedback-reporter/app.js:234
+msgid "Submission failed. Please try again later."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:217
+msgid "Report an Admin Issue"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:217
+msgid "Report a Website Issue"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:218
+msgid ""
+"Briefly describe the issue on this admin screen. The screenshot and "
+"annotations will be submitted together."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:218
+msgid ""
+"Briefly describe the issue. The screenshot and annotations will be submitted "
+"together."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:219
+msgid "Annotated Screenshot Preview"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:220
+#: includes/assets/js/feedback-reporter/app.js:221
+msgid "Issue Description"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:221
+#: includes/assets/js/feedback-reporter/app.js:222
+msgid "Required"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:222
+msgid "Example: The Save button on the product editor does not respond"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:222
+msgid "Example: The checkout button on mobile is covered by the bottom toolbar"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:223
+msgid "Start Over"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:224
+#: includes/assets/js/feedback-reporter/app.js:229
+msgid "Cancel"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:225
+#: includes/assets/js/feedback-reporter/app.js:228
+msgid "Done"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:226
+msgid "Annotate Screenshot"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:227
+msgid ""
+"Choose a tool, then drag on the screenshot. If the automatic capture missed "
+"the current screen, upload an image or paste a screenshot from the clipboard "
+"instead."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:228
+msgid "Rectangle"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:229
+msgid "Arrow"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:230
+msgid "Brush"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:231
+msgid "Text"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:232
+msgid "Pixelate"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:233
+msgid "Undo"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:234
+msgid "Color"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:235
+msgid "Size"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:236
+msgid "Small"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:237
+msgid "Medium"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:238
+msgid "Large"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:239
+msgid "Reset"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:240
+msgid "Next"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:241
+msgid "Enter annotation text"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:242
+msgid "Issue location"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:243
+msgid "Are you sure you want to cancel this report?"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:244 includes/feedback/trait-rest.php:69
+#: includes/assets/js/feedback-reporter/app.js:233
+msgid "Please describe the issue."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:245
+msgid "Unable to create report"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:246
+msgid "Retry"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:247
+msgid "Replace screenshot"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:248
+msgid "Upload screenshot"
+msgstr ""
+
+#: includes/class-feedback-reporter.php:249
+msgid "You can also press Ctrl/⌘+V in this window to paste an image."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:250
+msgid "Your screenshot has been applied. You can continue annotating it."
+msgstr ""
+
+#: includes/class-feedback-reporter.php:251
+msgid "Only PNG, JPEG, or WebP images are supported."
+msgstr ""
+
+#: includes/class-honeypot.php:67
+msgid "Completing security verification. Please wait..."
+msgstr ""
+
+#: includes/class-honeypot.php:67
+msgid "Security verification could not be completed. Please try again."
+msgstr ""
+
+#: includes/class-ip-database.php:341 includes/class-ip-intelligence.php:39
+msgid " (local database)"
+msgstr ""
+
+#: includes/class-ip-intelligence.php:174
+msgid " (local database) + "
+msgstr ""
+
+#: includes/class_plugins_list_table.php:24
+msgid "ID"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:25
+#: includes/main/trait-content-tools.php:53
+#: includes/main/trait-database-pages.php:26
+#: includes/main/trait-database-pages.php:210
+#: includes/main/trait-database-pages.php:265
+#: includes/main/trait-database-pages.php:267
+#: includes/main/trait-diagnostics.php:114
+msgid "Actions"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:26
+msgid "Plugin Name"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:27
+msgid "Plugin Identifier"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:28
+msgid "Hosted Resources"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:29
+msgid "Download Link"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:30
+#: includes/feedback/trait-admin.php:111
+msgid "Status"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:31
+msgid "Local File"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:32
+msgid "Plugin Description"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:48
+msgid "Install"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:49 includes/plugins-list.php:435
+msgid "Activate"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/class_plugins_list_table.php:67
+#, php-format
+msgid "More about %s"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:81
+msgid "Latest version installed"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:84
+msgid "Update required"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:97
+msgid ""
+"<br/>Please report the following error details to im@mxp.tw:<br/>Invalid "
+"format:<br/><pre>"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:101
+msgid ""
+"<br/>Please report the following error details to im@mxp.tw:<br/>The file "
+"does not exist or the server encountered an error:<br/><pre>"
+msgstr ""
+
+#. translators: %s: internal plugin row ID.
+#: includes/class_plugins_list_table.php:181
+#, php-format
+msgid ""
+"<button type=\"button\" class=\"button button-default mxp-activate\" data-"
+"id=\"p_%s\" disabled>Activate</button>"
+msgstr ""
+
+#. translators: %s: internal plugin row ID.
+#: includes/class_plugins_list_table.php:183
+#, php-format
+msgid ""
+"<button type=\"button\" class=\"button button-default mxp-update\" data-"
+"id=\"p_%s\" disabled>Update</button>"
+msgstr ""
+
+#. translators: %s: internal plugin row ID.
+#: includes/class_plugins_list_table.php:185
+#, php-format
+msgid ""
+"<button type=\"button\" class=\"button button-default mxp-install\" data-"
+"id=\"p_%s\" disabled>Install</button>"
+msgstr ""
+
+#: includes/class_plugins_list_table.php:203
+msgid ""
+"<div id=\"mxp_info\">Please wait while the list loads. This may take a while "
+"because plugin versions are checked in real time.</div>"
+msgstr ""
+
+#: includes/db-optimize.php:14 includes/db-optimize.php:413
+#: includes/db-optimize.php:699 includes/plugins-list.php:251
+msgid ""
+"The PHP ZIP module is not installed or enabled, so ZipArchive cannot create "
+"the archive."
+msgstr ""
+
+#: includes/db-optimize.php:19
+msgid "No database was specified for export!"
+msgstr ""
+
+#: includes/db-optimize.php:22
+msgid "No tables were specified for export!"
+msgstr ""
+
+#: includes/db-optimize.php:25 includes/db-optimize.php:960
+#: includes/db-optimize.php:1083 includes/db-optimize.php:1128
+#: includes/db-optimize.php:1162 includes/db-optimize.php:1176
+#: includes/db-optimize.php:1254 includes/db-optimize.php:1267
+#: includes/db-optimize.php:1278 includes/search-replace.php:32
+msgid "Request verification failed!"
+msgstr ""
+
+#: includes/db-optimize.php:33
+msgid "The specified database does not exist!"
+msgstr ""
+
+#: includes/db-optimize.php:45
+msgid "-- Generated: "
+msgstr ""
+
+#: includes/db-optimize.php:46
+msgid "-- Server version: "
+msgstr ""
+
+#: includes/db-optimize.php:47
+msgid "-- PHP version: "
+msgstr ""
+
+#: includes/db-optimize.php:223
+msgid "The database export file does not exist!"
+msgstr ""
+
+#: includes/db-optimize.php:230 includes/db-optimize.php:420
+#: includes/db-optimize.php:706
+msgid "Missing parameter for the step stage"
+msgstr ""
+
+#: includes/db-optimize.php:233
+msgid "No export database was specified!"
+msgstr ""
+
+#: includes/db-optimize.php:236 includes/db-optimize.php:445
+#: includes/db-optimize.php:628 includes/db-optimize.php:670
+#: includes/db-optimize.php:714 includes/plugins-list.php:261
+msgid "Request verification failed. Please try again."
+msgstr ""
+
+#: includes/db-optimize.php:265 includes/db-optimize.php:485
+#: includes/db-optimize.php:772
+msgid "Failed to clear options from the database. Please try again."
+msgstr ""
+
+#: includes/db-optimize.php:298
+msgid "Creating the archive. Please wait."
+msgstr ""
+
+#: includes/db-optimize.php:355
+msgid "Missing archive file parameter for the step2 stage"
+msgstr ""
+
+#: includes/db-optimize.php:361
+msgid "Invalid stage. The export and archive process has not started."
+msgstr ""
+
+#: includes/db-optimize.php:364
+msgid "Invalid status data format"
+msgstr ""
+
+#: includes/db-optimize.php:368
+msgid "Initializing"
+msgstr ""
+
+#: includes/db-optimize.php:371
+msgid "Exporting"
+msgstr ""
+
+#: includes/db-optimize.php:375
+msgid "Request timed out. Checking again."
+msgstr ""
+
+#: includes/db-optimize.php:385 includes/db-optimize.php:680
+#: includes/db-optimize.php:926
+msgid "Downloading file"
+msgstr ""
+
+#: includes/db-optimize.php:387 includes/db-optimize.php:682
+#: includes/db-optimize.php:928
+msgid ""
+"Contact the server administrator to enable at least one of the symlink or "
+"rename functions."
+msgstr ""
+
+#: includes/db-optimize.php:391 includes/db-optimize.php:686
+#: includes/db-optimize.php:932
+msgid "File does not exist"
+msgstr ""
+
+#: includes/db-optimize.php:394 includes/db-optimize.php:689
+#: includes/db-optimize.php:935
+msgid "Failed to delete options!"
+msgstr ""
+
+#: includes/db-optimize.php:396 includes/db-optimize.php:691
+msgid "An unknown error occurred."
+msgstr ""
+
+#: includes/db-optimize.php:399
+msgid "An export error occurred. The operation was stopped."
+msgstr ""
+
+#: includes/db-optimize.php:402
+msgid "Unknown processing status"
+msgstr ""
+
+#: includes/db-optimize.php:407 includes/db-optimize.php:693
+msgid "This step does not exist!"
+msgstr ""
+
+#: includes/db-optimize.php:416 includes/db-optimize.php:702
+msgid "Only super admins can use this feature!"
+msgstr ""
+
+#: includes/db-optimize.php:449 includes/db-optimize.php:718
+#: includes/plugins-list.php:265
+msgid "Path validation request failed. Please try again."
+msgstr ""
+
+#: includes/db-optimize.php:454 includes/db-optimize.php:723
+#: includes/plugins-list.php:278
+msgid "Exclusion path validation request failed. Please try again."
+msgstr ""
+
+#: includes/db-optimize.php:460 includes/db-optimize.php:748
+msgid "Preparing the data package. Please wait."
+msgstr ""
+
+#: includes/db-optimize.php:508 includes/db-optimize.php:795
+msgid "ZIP compression failed"
+msgstr ""
+
+#: includes/db-optimize.php:604
+msgid "Stage 1 compression information retrieved successfully!"
+msgstr ""
+
+#: includes/db-optimize.php:612
+msgid "Waiting for an update. Please wait."
+msgstr ""
+
+#: includes/db-optimize.php:632
+msgid "Invalid input. Please check and try again!"
+msgstr ""
+
+#: includes/db-optimize.php:863
+msgid "Packaging"
+msgstr ""
+
+#: includes/db-optimize.php:881 includes/db-optimize.php:894
+msgid "Package complete. Preparing the download."
+msgstr ""
+
+#: includes/db-optimize.php:910
+msgid "Preparing the package..."
+msgstr ""
+
+#: includes/db-optimize.php:947 includes/db-optimize.php:1069
+#: includes/db-optimize.php:1075 includes/db-optimize.php:1114
+#: includes/db-optimize.php:1120 includes/db-optimize.php:1158
+#: includes/db-optimize.php:1263 includes/search-replace.php:22
+msgid "Invalid request parameters!"
+msgstr ""
+
+#: includes/db-optimize.php:1108 includes/db-optimize.php:1153
+msgid "Invalid request method!"
+msgstr ""
+
+#: includes/db-optimize.php:1245
+msgid "Database cleanup complete!"
+msgstr ""
+
+#: includes/db-optimize.php:1247
+msgid "Request error"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:23 includes/feedback/trait-admin.php:300
+#: includes/feedback/trait-storage.php:223
+msgid "The specified log file was not found."
+msgstr ""
+
+#: includes/feedback/trait-admin.php:27 includes/feedback/trait-storage.php:227
+msgid "The specified log is not valid JSON."
+msgstr ""
+
+#: includes/feedback/trait-admin.php:40
+msgid "<p>Reading the log directly from <code>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:40
+msgid "</code> without using the database.</p>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:48
+msgid "<h2>Report List</h2>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:51
+msgid ""
+"<thead><tr><th>Time</th><th>Trace ID</th><th>Page</th><th>Reporter</"
+"th><th>Webhook</th><th>File</th><th>Actions</th></tr></thead><tbody>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:53
+msgid "<tr><td colspan=\"7\">No report logs found.</td></tr>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:78
+msgid "#mxp-feedback-log-detail\">View</a>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:78
+msgid ""
+"\" onclick=\"return confirm('Delete this report log and its attachments?');"
+"\">Delete</a></div></td>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:100
+msgid ""
+"<div class=\"mxp-feedback-log-detail__head\"><div><h2>Log Details</"
+"h2><p><code>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:101
+msgid ""
+"\" onclick=\"return confirm('Delete this report log and its attachments?');"
+"\">Delete</a></div></div>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:103
+msgid "Summary"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:105
+msgid "Created"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:106
+#: includes/feedback/trait-webhook.php:311
+#: includes/feedback/trait-webhook.php:429
+msgid "Site"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:107
+msgid "Page Title"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:108
+msgid "Page URL"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:112 includes/plugin-replace.php:24
+msgid "Type"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:115
+#: includes/assets/js/site-manager/app.js:58
+msgid "Error"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:116
+msgid "Duration"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:117
+msgid "Resend Count"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:118
+msgid "Last Resent"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:120
+#: includes/feedback/trait-webhook.php:312
+#: includes/feedback/trait-webhook.php:430
+msgid "Reporter"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:122
+msgid "Username"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:124
+#: includes/feedback/trait-webhook.php:313
+#: includes/feedback/trait-webhook.php:431
+msgid "Roles"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:126
+msgid "Request / Device"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:148
+msgid "Files"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:156
+msgid ""
+"<h3>User Description</h3><div class=\"mxp-feedback-log-card mxp-feedback-log-"
+"message\">"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:172
+msgid ""
+"<div class=\"notice notice-warning inline\"><p><strong>Feedback Reporter is "
+"disabled by a constant.</strong>`MDT_FEEDBACK_REPORTER_ENABLE` is currently "
+"false. Reporting is enabled by default when the add-on is active; only this "
+"constant can override and disable it.</p></div>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:176
+msgid ""
+"<div class=\"notice notice-warning inline\"><p><strong>Webhook URL is not "
+"configured.</strong>Feedback Reporter is enabled and will save local logs, "
+"screenshots, and recordings, but it will not send external notifications. To "
+"enable notifications, define <code>MDT_FEEDBACK_REPORTER_WEBHOOK_URL</code> "
+"before WordPress loads.</p></div>"
+msgstr ""
+
+#. translators: 1: webhook format label, 2: webhook host name.
+#: includes/feedback/trait-admin.php:181
+#, php-format
+msgid "Webhook URL is configured. Current notification type: %1$s; Host: %2$s."
+msgstr ""
+
+#: includes/feedback/trait-admin.php:183
+msgid ""
+" Slack incoming webhooks use JSON + Block Kit. Screenshots and recordings "
+"remain in local logs and appear in notifications as text links and an admin "
+"Log link; they are not uploaded directly or embedded as previews."
+msgstr ""
+
+#: includes/feedback/trait-admin.php:190
+msgid ""
+" disabled\" aria-disabled=\"true\" title=\"MDT_FEEDBACK_REPORTER_WEBHOOK_URL "
+"is not configured, so the webhook cannot be resent.\">Resend webhook</span>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:192
+msgid "\">Resend webhook</a>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:203
+msgid "\" alt=\"Screenshot preview\" loading=\"lazy\"></a><code>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:205 includes/feedback/trait-admin.php:210
+msgid "</code><br><span aria-hidden=\"true\">File not found</span></div>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:208
+msgid ""
+"\" target=\"_blank\" rel=\"noopener noreferrer\">Open video</a><br><code>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:220
+msgid "<h3>Screenshot Preview</h3>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:222
+msgid ""
+"<div class=\"mxp-feedback-log-card\">The screenshot file for this report was "
+"not found.</div>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:227
+msgid "\" alt=\"Feedback Reporter screenshot preview\" loading=\"eager\">"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:240
+msgid "<h3>Recording Preview</h3>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:242
+msgid ""
+"<div class=\"mxp-feedback-log-card\">The recording file for this report was "
+"not found.</div>"
+msgstr ""
+
+#: includes/feedback/trait-admin.php:312 includes/feedback/trait-admin.php:317
+msgid "The specified screenshot file was not found."
+msgstr ""
+
+#: includes/feedback/trait-admin.php:335 includes/feedback/trait-admin.php:340
+msgid "The specified recording file was not found."
+msgstr ""
+
+#: includes/feedback/trait-media.php:15
+msgid "Screenshot file not found."
+msgstr ""
+
+#: includes/feedback/trait-media.php:29 includes/feedback/trait-media.php:46
+#: includes/feedback/trait-media.php:51
+msgid "Recording upload failed."
+msgstr ""
+
+#: includes/feedback/trait-media.php:54
+msgid "The recording file is too large."
+msgstr ""
+
+#: includes/feedback/trait-media.php:71
+msgid "Unsupported recording format."
+msgstr ""
+
+#: includes/feedback/trait-media.php:76
+msgid "The server could not determine the recording duration."
+msgstr ""
+
+#: includes/feedback/trait-media.php:79
+msgid "The recording is too long."
+msgstr ""
+
+#: includes/feedback/trait-media.php:352 includes/feedback/trait-media.php:357
+msgid "Screenshot upload failed."
+msgstr ""
+
+#: includes/feedback/trait-media.php:368
+msgid "Unsupported screenshot format."
+msgstr ""
+
+#: includes/feedback/trait-media.php:405
+msgid "The server cannot compress the screenshot."
+msgstr ""
+
+#: includes/feedback/trait-media.php:415
+msgid "The server cannot read the screenshot for compression."
+msgstr ""
+
+#: includes/feedback/trait-media.php:428
+msgid "Could not create a temporary screenshot file."
+msgstr ""
+
+#: includes/feedback/trait-media.php:455
+msgid "The screenshot is still too large after server compression."
+msgstr ""
+
+#: includes/feedback/trait-media.php:471
+msgid "Could not save the screenshot."
+msgstr ""
+
+#: includes/feedback/trait-media.php:487 includes/feedback/trait-media.php:495
+msgid "Could not save the attachment."
+msgstr ""
+
+#: includes/feedback/trait-rest.php:72
+msgid "The issue description is too long."
+msgstr ""
+
+#: includes/feedback/trait-rest.php:92
+msgid "Video uploads are not available for anonymous reports."
+msgstr ""
+
+#: includes/feedback/trait-rest.php:125
+msgid "Webhook URL is not configured."
+msgstr ""
+
+#: includes/feedback/trait-rest.php:130
+msgid "The report was saved, but webhook delivery failed."
+msgstr ""
+
+#: includes/feedback/trait-rest.php:144
+msgid "Issue reporting is disabled."
+msgstr ""
+
+#: includes/feedback/trait-rest.php:162
+msgid "Refresh the page and try again."
+msgstr ""
+
+#: includes/feedback/trait-rest.php:165
+msgid "This account does not have permission to submit reports."
+msgstr ""
+
+#: includes/feedback/trait-rest.php:172
+msgid "Anonymous reporting is disabled."
+msgstr ""
+
+#: includes/feedback/trait-rest.php:176
+msgid "Report validation failed."
+msgstr ""
+
+#: includes/feedback/trait-rest.php:179
+msgid "Report origin validation failed."
+msgstr ""
+
+#: includes/feedback/trait-rest.php:183
+msgid "Anonymous reports are not allowed on this page."
+msgstr ""
+
+#: includes/feedback/trait-rest.php:335 includes/feedback/trait-rest.php:359
+msgid "Too many reports. Try again later."
+msgstr ""
+
+#: includes/feedback/trait-storage.php:19
+#: includes/feedback/trait-storage.php:28
+msgid "Could not create the report log directory."
+msgstr ""
+
+#: includes/feedback/trait-storage.php:232
+msgid "The screenshot for this report could not be found."
+msgstr ""
+
+#: includes/feedback/trait-storage.php:236
+msgid "MDT_FEEDBACK_REPORTER_WEBHOOK_URL is not configured."
+msgstr ""
+
+#: includes/feedback/trait-storage.php:319
+#: includes/snippets/trait-domain-expiry.php:92
+#: includes/snippets/trait-domain-expiry.php:93
+msgid "Not configured"
+msgstr ""
+
+#: includes/feedback/trait-storage.php:325
+msgid "<span class=\"mxp-feedback-webhook-badge is-pending\">Not sent</span>"
+msgstr ""
+
+#: includes/feedback/trait-storage.php:328
+msgid ""
+"<span class=\"mxp-feedback-webhook-badge is-skipped\">Not configured</span>"
+msgstr ""
+
+#: includes/feedback/trait-storage.php:331
+msgid "<span class=\"mxp-feedback-webhook-badge is-success\">Successful</span>"
+msgstr ""
+
+#: includes/feedback/trait-storage.php:333
+msgid "<span class=\"mxp-feedback-webhook-badge is-failed\">Failed</span>"
+msgstr ""
+
+#: includes/feedback/trait-storage.php:338
+msgid "Not sent"
+msgstr ""
+
+#: includes/feedback/trait-storage.php:340
+msgid "Webhook not configured"
+msgstr ""
+
+#: includes/feedback/trait-storage.php:340
+msgid "Successful"
+msgstr ""
+
+#: includes/feedback/trait-storage.php:340
+#: includes/assets/js/site-manager/app.js:519
+msgid "Failed"
+msgstr ""
+
+#: includes/feedback/trait-storage.php:356
+msgid ""
+"<div class=\"notice notice-success is-dismissible\"><p>Report log and "
+"attachments deleted.</p></div>"
+msgstr ""
+
+#: includes/feedback/trait-storage.php:358
+msgid ""
+"<div class=\"notice notice-error is-dismissible\"><p>Deletion failed. The "
+"file could not be found or you do not have permission.</p></div>"
+msgstr ""
+
+#: includes/feedback/trait-storage.php:360
+msgid ""
+"<div class=\"notice notice-success is-dismissible\"><p>Webhook resent "
+"successfully. The log has been updated with the latest delivery status.</p></"
+"div>"
+msgstr ""
+
+#: includes/feedback/trait-storage.php:362
+msgid ""
+"<div class=\"notice notice-error is-dismissible\"><p>Could not resend the "
+"webhook. Check the webhook settings, screenshot file, and log contents.</p></"
+"div>"
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:164
+#: includes/feedback/trait-webhook.php:232
+msgid "Website Issue Report"
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:240
+msgid "*User Description*"
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:254
+msgid "Open Report Page"
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:257
+msgid "Open Log"
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:260
+msgid "Open Recording"
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:272
+msgid ""
+" · Files are stored in the local WordPress log. Slack incoming webhook "
+"provides file links as text and does not use an image block."
+msgstr ""
+
+#. translators: 1: trace ID, 2: user-submitted report message.
+#: includes/feedback/trait-webhook.php:277
+#, php-format
+msgid "Website Issue Report %1$s: %2$s"
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:310
+#: includes/feedback/trait-webhook.php:427
+msgid "Page"
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:314
+#: includes/feedback/trait-webhook.php:432
+msgid "Device/Screen"
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:315
+#: includes/feedback/trait-webhook.php:433
+msgid "Request Details"
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:394
+msgid "🧭 **Website Issue Report** `"
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:399
+msgid "**User Description**\n"
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:558
+msgid "Webhook URL must use https."
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:558
+msgid "Webhook URL must use http or https."
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:563
+msgid "Webhook host could not be resolved."
+msgstr ""
+
+#: includes/feedback/trait-webhook.php:567
+msgid "Webhook cannot point to a private/reserved IP."
+msgstr ""
+
+#: includes/hooks-usage.php:23
+msgid "Hook Execution Time"
+msgstr ""
+
+#: includes/hooks-usage.php:81
+msgid "Total"
+msgstr ""
+
+#: includes/hooks-usage.php:86
+msgid ""
+";var ulElement = document.getElementById(\"wp-admin-bar-mxp_dev_hooks_usage-"
+"default\");ulElement.innerHTML = \"\";for (var hook in mxp_hooks_usage) { if "
+"(mxp_hooks_usage.hasOwnProperty(hook)) "
+"{ console.log(hook,mxp_hooks_usage[hook]+\" sec\");var liElement = "
+"document.createElement(\"li\"); liElement.innerHTML = \"<div class='ab-item "
+"ab-empty-item'>\"+hook + \" : \" + mxp_hooks_usage[hook]+\" sec</div>\"; "
+"ulElement.appendChild(liElement); } }\n"
+"</script>"
+msgstr ""
+
+#: includes/main/trait-content-tools.php:16
+msgid "View Server PHP Settings"
+msgstr ""
+
+#: includes/main/trait-content-tools.php:36 index.php:148
+msgid "Theme Packaging Tool"
+msgstr ""
+
+#: includes/main/trait-content-tools.php:51
+msgid "\" class=\"mxp_plugin_download_link\">Package Theme</a>"
+msgstr ""
+
+#: includes/main/trait-content-tools.php:53
+#: includes/assets/js/site-manager/app.js:64
+msgid "Name"
+msgstr ""
+
+#: includes/main/trait-content-tools.php:53
+msgid "Parent Theme"
+msgstr ""
+
+#: includes/main/trait-content-tools.php:53
+msgid "Author"
+msgstr ""
+
+#: includes/main/trait-content-tools.php:98
+msgid "Change Sitewide Content Ownership"
+msgstr ""
+
+#: includes/main/trait-content-tools.php:100
+msgid ""
+"<p>Select a content type: <select name=\"mxp_dev_post_type\"><option "
+"value=\"\">All</option>"
+msgstr ""
+
+#: includes/main/trait-content-tools.php:105
+msgid "<p>Select a user:"
+msgstr ""
+
+#: includes/main/trait-content-tools.php:105
+msgid "'><input type='submit' value='Submit' class='button action'/></form>"
+msgstr ""
+
+#: includes/main/trait-content-tools.php:119
+msgid "<p>Updated successfully.</p>"
+msgstr ""
+
+#: includes/main/trait-content-tools.php:121
+msgid "<p>Invalid action.</p>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:16
+msgid "WordPress Database Optimization"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:26
+msgid "\">Disable Autoload</button>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:29
+msgid "<h3>Top 25 Resource-Intensive Database Records</h3>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:31
+msgid "<h3>Clean Up Unused Theme and Plugin Settings</h3>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:32
+msgid ""
+"<p>Many plugins and themes leave records in the options table after "
+"installation, activation, and testing. If they are not removed, they can "
+"accumulate and slow down the site.</p>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:33
+msgid ""
+"<button id=\"go_clean_options\" data-step=\"1\" type=\"button\" "
+"class=\"button button-primary\">Get Cleanup List</button></br>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:35
+msgid "<h3>Remove Duplicate Post Meta</h3>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:36
+msgid ""
+"<button id=\"go_clean_postmeta\" data-step=\"1\" type=\"button\" "
+"class=\"button button-primary\">Get Cleanup List</button></br>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:38
+msgid "<h3>Remove Duplicate User Meta</h3>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:39
+msgid ""
+"<button id=\"go_clean_usermeta\" data-step=\"1\" type=\"button\" "
+"class=\"button button-primary\">Get Cleanup List</button></br>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:41
+msgid "<h3>Remove Orphaned Post/Comment Meta</h3>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:42
+msgid ""
+"<p>When content is deleted manually or by a plugin, its related meta data "
+"may remain and accumulate as database clutter.</p>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:45
+msgid ""
+"<p><button id=\"go_clean_orphan_postmeta\" type=\"button\" class=\"button "
+"button-primary\">Delete "
+msgstr ""
+
+#: includes/main/trait-database-pages.php:45
+msgid " orphaned Post Meta records</button></p>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:46
+msgid ""
+"<p><button id=\"go_clean_orphan_commentmeta\" type=\"button\" class=\"button "
+"button-primary\">Delete "
+msgstr ""
+
+#: includes/main/trait-database-pages.php:46
+msgid " orphaned Comment Meta records</button></p>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:48
+msgid "<h3>Reset Metabox Positions for All Users</h3>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:50
+msgid ""
+"<p><button id=\"go_reset_user_metabox\" type=\"button\" class=\"button "
+"button-primary\">Delete "
+msgstr ""
+
+#: includes/main/trait-database-pages.php:50
+msgid " records</button></p>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:51
+msgid "<h3>Create Database Indexes</h3>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:52
+msgid ""
+"Install and use these plugins together: <a href=\"https://tw.wordpress.org/"
+"plugins/index-wp-mysql-for-speed/\" target=\"_blank\">Index WP MySQL For "
+"Speed</a> and <a href=\"https://tw.wordpress.org/plugins/index-wp-users-for-"
+"speed/\" target=\"_blank\">Index WP Users For Speed</a>."
+msgstr ""
+
+#: includes/main/trait-database-pages.php:53
+msgid "<h3>Optimize User Role Database Reads</h3>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:54
+msgid ""
+"Install this plugin: <a href=\"https://github.com/humanmade/roles-to-"
+"taxonomy\" target=\"_blank\">Roles to Taxonomy</a> — It improves performance "
+"by using the Taxonomy system to read and write default user roles."
+msgstr ""
+
+#: includes/main/trait-database-pages.php:55
+msgid "<h3>Fix Database Collation</h3>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:56
+msgid ""
+"Install this plugin: <a href=\"https://tw.wordpress.org/plugins/database-"
+"collation-fix/\" target=\"_blank\">Database Collation Fix</a> — It fixes "
+"compatibility issues during database conversion when plugins create tables "
+"with the default character set instead of specifying one."
+msgstr ""
+
+#: includes/main/trait-database-pages.php:57
+msgid "<h3>Reset User Roles and Capabilities</h3>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:58
+msgid ""
+"Install this plugin: <a href=\"https://tw.wordpress.org/plugins/reset-roles-"
+"and-capabilities/\" target=\"_blank\">Reset Roles and Capabilities</a> — It "
+"resets user roles and capabilities when installed and activated."
+msgstr ""
+
+#: includes/main/trait-database-pages.php:59
+msgid "<h3>Reinstall WordPress</h3>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:60
+msgid ""
+"<p>Sometimes starting over is the best optimization. <font "
+"color=\"red\">Warning: This action cannot be undone. Proceed with caution!</"
+"font></p>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:61
+msgid ""
+"<p><button id=\"go_reset_wp\" type=\"button\" class=\"button button-"
+"primary\">Reset Site</button></p>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:67 index.php:158
+msgid "Database Search and Replace"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:69
+msgid "Current database:"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:95
+msgid "1. Select the tables to search and replace:</br>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:97
+#: includes/main/trait-database-pages.php:107
+msgid "Select"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:97
+#: includes/main/trait-database-pages.php:107
+msgid "Table"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:97
+#: includes/main/trait-database-pages.php:205
+#: includes/main/trait-database-pages.php:218
+msgid "All Tables"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:97
+#: includes/main/trait-database-pages.php:107
+msgid "Result"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:111
+msgid ""
+"2. Enter the search strings (one matching pair per line; spaces before or "
+"after line breaks are treated as search or replacement characters):"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:116
+msgid ""
+"3. Enter the replacement strings (one matching pair per line; spaces before "
+"or after line breaks are treated as search or replacement characters):"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:123
+msgid "4. Preview the number of affected records"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:124
+msgid ""
+"</br><button type=\"button\" class=\"button button-secondary\" "
+"id=\"replace_preview\">Preview</button></br>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:128
+msgid "5. Confirm and run the replacement"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:129
+msgid ""
+"</br><button type=\"button\" class=\"button button-primary\" "
+"id=\"go_replace\">Replace</button></br>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:138 index.php:157
+msgid "Browse and Export Databases"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:209
+msgid "\" class=\"mxp_mysqldump_link button\">Export</a>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:220
+msgid "\">Back</a></br><hr></br>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:226
+msgid ""
+"<button type=\"button\" class=\"button\" id=\"mxp_dump_btn\">Export</"
+"button></br>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:265
+#: includes/main/trait-database-pages.php:267
+msgid "\">View Tables</a>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:265
+#: includes/main/trait-database-pages.php:267
+msgid "Export Database"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:265
+msgid "\">Download</button>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:267
+msgid "\" data-step=\"1\">Run</button>"
+msgstr ""
+
+#: includes/main/trait-database-pages.php:306
+msgid ""
+"\" data-exclude_path=\"\" >Package the wp-content Directory (Including "
+"uploads)</button></li><li>\n"
+"                <button type=\"button\" class=\"button "
+"pack_wp_content_batch_mode\" data-path=\""
+msgstr ""
+
+#: includes/main/trait-database-pages.php:307
+msgid ""
+"\" data-exclude_path=\"\" >Package the wp-content Directory in Batches "
+"(Including uploads)</button></li><li>\n"
+"                <button type=\"button\" class=\"button pack_wp_content\" "
+"data-path=\""
+msgstr ""
+
+#: includes/main/trait-database-pages.php:308
+msgid ""
+"\">Package the wp-content Directory (Excluding uploads)</button></li><li>\n"
+"                <button type=\"button\" class=\"button "
+"pack_wp_content_batch_mode\" data-path=\""
+msgstr ""
+
+#: includes/main/trait-database-pages.php:309
+msgid ""
+"\">Package the wp-content Directory in Batches (Excluding uploads)</button></"
+"li><li>\n"
+"                <button type=\"button\" class=\"button "
+"cleanup_mxpdev\">Clear Plugin Cache Directory and Settings</button></"
+"li><li>\n"
+"                <a target=\"_blank\" href=\""
+msgstr ""
+
+#: includes/main/trait-database-pages.php:311
+msgid ""
+" class=\"button \">Package the mu-plugins Directory</a></li><li>\n"
+"                <a target=\"_blank\" href=\""
+msgstr ""
+
+#: includes/main/trait-database-pages.php:312
+msgid "\" class=\"button \">Package the wp-config.php File</a></li></ul>"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:16
+msgid "Find Recently Modified Files"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:35
+msgid ""
+"\" placeholder=\"Start date\"/><input id=\"search_day_to\" type=\"text\" "
+"value=\""
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:35
+msgid ""
+"\" placeholder=\"End date\"/><button type=\"button\" class=\"button button-"
+"primary\" id=\"go_search_day\">Submit</button></br>"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:40
+msgid ""
+"<div class=\"notice notice-warning inline\"><p><strong>Scan incomplete:</"
+"strong> "
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:40
+msgid ""
+" unreadable paths were found. The tool skipped them and continued scanning "
+"other locations. Check the directory and file permissions for the PHP-FPM or "
+"site process account.</p></div>"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:47
+msgid "Unreadable Path"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:48
+msgid "Reason"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:49
+msgid "Scan Status"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:49
+msgid "This path was skipped; scanning continued in other readable locations."
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:59
+msgid "Operating System Hidden Files"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:62
+msgid "WordPress Core Files"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:65
+msgid "User Upload Files"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:68
+msgid "Uncategorized Files"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:71
+msgid "Theme Files"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:74
+msgid "Plugin Files"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:80
+msgid "<h3>All <font color=\"red\">"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:82
+msgid " with changes to <font color=\"red\">"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:109
+msgid "\" class=\"mxp_plugin_download_link\" class=\"button\">Download</a>"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:111
+msgid "Path"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:112
+msgid "File Name"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:113
+msgid "Modified"
+msgstr ""
+
+#. translators: 1: WordPress version, 2: current user ID.
+#: includes/main/trait-diagnostics.php:135
+#, php-format
+msgid "View Site Settings (WP: %1$s / User ID: %2$d)"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:136
+msgid "<h2>Network Information</h2></br>"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:142
+msgid ""
+"<p>Could not parse external IP information (invalid API response format)</p>"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:172
+#: includes/main/trait-diagnostics.php:188
+msgid "No IPv6 resource available!"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:203
+#: includes/main/trait-diagnostics.php:217
+msgid "No IPv4 resource available!"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:230
+msgid ""
+"<table><thead><tr><th colspan=\"2\">Current Host Resources</th></tr></"
+"thead><tbody>"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:243
+msgid "Query error: "
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:247
+msgid "Request error: "
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:260
+msgid "wp-config.php path: <strong>"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:263
+msgid ""
+"Page functionality inspired by: <a href=\"https://tw.wordpress.org/plugins/"
+"system-dashboard/\">System Dashboard</a></br>"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:266
+msgid "<h2>.htaccess File Contents</h2></br>"
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:270
+#: includes/main/trait-diagnostics.php:277
+msgid "File not found."
+msgstr ""
+
+#: includes/main/trait-diagnostics.php:273
+msgid "<h2>.user.ini File Contents</h2></br>"
+msgstr ""
+
+#: includes/plugin-replace.php:11
+msgid "Upload and Replace Plugin/Theme"
+msgstr ""
+
+#: includes/plugin-replace.php:20
+msgid "Upload a ZIP File to Replace an Existing Plugin or Theme"
+msgstr ""
+
+#: includes/plugin-replace.php:21
+msgid ""
+"Upload a modified plugin or theme ZIP file. The system will match it to the "
+"installed package and create a backup before replacing it."
+msgstr ""
+
+#: includes/plugin-replace.php:26 includes/security/trait-notifications.php:428
+#: includes/assets/js/plugin-replace/app.js:101
+#: includes/assets/js/site-manager/app.js:193
+#: includes/assets/js/site-manager/app.js:551
+#: includes/assets/js/site-manager/app.js:688
+msgid "Plugin"
+msgstr ""
+
+#: includes/plugin-replace.php:27 includes/assets/js/plugin-replace/app.js:101
+msgid "Theme"
+msgstr ""
+
+#: includes/plugin-replace.php:31
+msgid "ZIP File"
+msgstr ""
+
+#: includes/plugin-replace.php:35 includes/assets/js/plugin-replace/app.js:39
+#: includes/assets/js/plugin-replace/app.js:47
+msgid "Upload and Check"
+msgstr ""
+
+#: includes/plugin-replace.php:44 includes/plugin-replace.php:124
+#: includes/plugin-replace.php:256 includes/plugin-replace.php:290
+msgid "Insufficient permissions"
+msgstr ""
+
+#: includes/plugin-replace.php:47
+msgid "Verification failed. Refresh the page and try again."
+msgstr ""
+
+#: includes/plugin-replace.php:50
+msgid "File upload failed"
+msgstr ""
+
+#: includes/plugin-replace.php:55
+msgid "Invalid type"
+msgstr ""
+
+#: includes/plugin-replace.php:61
+msgid "Only .zip files are accepted"
+msgstr ""
+
+#: includes/plugin-replace.php:71
+msgid "Could not create temporary directory"
+msgstr ""
+
+#: includes/plugin-replace.php:77
+msgid "Extraction failed: "
+msgstr ""
+
+#: includes/plugin-replace.php:99
+msgid "No valid plugin header found (Plugin Name)"
+msgstr ""
+
+#: includes/plugin-replace.php:99
+msgid "No valid theme header found (Theme Name)"
+msgstr ""
+
+#: includes/plugin-replace.php:127 includes/plugin-replace.php:259
+#: includes/plugin-replace.php:293
+msgid "Verification failed"
+msgstr ""
+
+#: includes/plugin-replace.php:133
+msgid "Operation timed out. Upload the file again."
+msgstr ""
+
+#: includes/plugin-replace.php:149
+msgid "No matching installed item found"
+msgstr ""
+
+#: includes/plugin-replace.php:173
+msgid "Uploaded plugin main file not found"
+msgstr ""
+
+#: includes/plugin-replace.php:183
+msgid "Failed to back up the original file"
+msgstr ""
+
+#: includes/plugin-replace.php:194 includes/plugin-replace.php:228
+msgid "Replacement failed and was automatically rolled back"
+msgstr ""
+
+#: includes/plugin-replace.php:218
+msgid "Failed to back up the original directory"
+msgstr ""
+
+#: includes/plugin-replace.php:270
+msgid "Activation failed: "
+msgstr ""
+
+#: includes/plugin-replace.php:272
+msgid "Plugin activated"
+msgstr ""
+
+#: includes/plugin-replace.php:274
+msgid "Plugin remains deactivated"
+msgstr ""
+
+#: includes/plugin-replace.php:280
+msgid "Theme activated"
+msgstr ""
+
+#: includes/plugin-replace.php:282
+msgid "Theme remains inactive"
+msgstr ""
+
+#: includes/plugin-replace.php:285
+msgid "Unknown type"
+msgstr ""
+
+#: includes/plugin-replace.php:299
+msgid "Missing slug"
+msgstr ""
+
+#: includes/plugin-replace.php:322
+msgid "Backup not found"
+msgstr ""
+
+#: includes/plugin-replace.php:331 includes/plugin-replace.php:338
+msgid "Rollback failed"
+msgstr ""
+
+#: includes/plugin-replace.php:342
+msgid "Rolled back to the previous version"
+msgstr ""
+
+#: includes/plugins-list.php:51
+msgid "\" class=\"mxp_plugin_download_link\">Package Plugin</a>"
+msgstr ""
+
+#: includes/plugins-list.php:61 includes/plugins-list.php:129
+#: includes/plugins-list.php:188
+msgid "Invalid request source. Refresh the page and try again."
+msgstr ""
+
+#: includes/plugins-list.php:71
+msgid "Invalid request data. Required fields are missing."
+msgstr ""
+
+#: includes/plugins-list.php:74
+msgid "This plugin is already installed."
+msgstr ""
+
+#: includes/plugins-list.php:77 includes/plugins-list.php:125
+#: includes/plugins-list.php:209
+msgid ""
+"File operations are disabled (the current user is not on the allowlist)."
+msgstr ""
+
+#: includes/plugins-list.php:134
+msgid "No download link was provided."
+msgstr ""
+
+#: includes/plugins-list.php:139
+msgid "Invalid plugin data. Missing slug or name."
+msgstr ""
+
+#: includes/plugins-list.php:179
+msgid " Plugin installed, but activation failed: "
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/plugins-list.php:194
+#, php-format
+msgid "Plugin file not found; cannot activate (name: %s)."
+msgstr ""
+
+#: includes/plugins-list.php:203
+msgid "Plugin activation failed (file: "
+msgstr ""
+
+#: includes/plugins-list.php:203
+msgid "), possibly due to a fatal error or dependency issue."
+msgstr ""
+
+#: includes/plugins-list.php:214
+msgid ""
+"Invalid request (nonce verification failed or the download link is missing)."
+msgstr ""
+
+#: includes/plugins-list.php:254
+msgid "Only site super admins can use this feature."
+msgstr ""
+
+#: includes/plugins-list.php:273
+msgid "Path is outside the allowed range."
+msgstr ""
+
+#: includes/plugins-list.php:286
+msgid " file does not exist."
+msgstr ""
+
+#: includes/plugins-list.php:293 includes/plugins-list.php:307
+msgid "ZIP archiver error"
+msgstr ""
+
+#: includes/plugins-list.php:298
+msgid " path does not exist."
+msgstr ""
+
+#: includes/plugins-list.php:362
+msgid ""
+"Themeforest <a href=\"https://goo.gl/Oh9cK5\" target=\"_blank\">License "
+"Code</a>"
+msgstr ""
+
+#: includes/plugins-list.php:363
+msgid ""
+"<form name=\"themeforest\" method=\"get\"><input type=\"hidden\" "
+"name=\"page\" value=\"mxp-themeforest-list\"><input type=\"text\" "
+"name=\"code\" value=\"\" size=\"40\"/><input type=\"submit\" "
+"value=\"Submit\" class=\"button action\"/></form>"
+msgstr ""
+
+#: includes/plugins-list.php:398 includes/plugins-list.php:402
+msgid ""
+"<br/>An error occurred. Send the following error details to im@mxp.tw:<br/"
+"><br/><pre>"
+msgstr ""
+
+#: includes/plugins-list.php:427
+msgid ""
+"<h1>Themes</h1><br/><table style=\"text-align:center;\"><tr><th>Actions</"
+"th><th>Name</th><th>Version</th><th>Purchase Code</th></tr>"
+msgstr ""
+
+#: includes/plugins-list.php:429 includes/plugins-list.php:435
+msgid "Download & Install"
+msgstr ""
+
+#: includes/plugins-list.php:429
+msgid "Open Themes to Activate"
+msgstr ""
+
+#: includes/plugins-list.php:432
+msgid ""
+"<h1>Plugins</h1><br/><table style=\"text-align:center;\"><tr><th>Actions</"
+"th><th>Name</th><th>Version</th><th>Purchase Code</th></tr>"
+msgstr ""
+
+#: includes/plugins-list.php:438
+msgid ""
+"<h1>Other (Uncategorized)</h1><br/><table style=\"text-align:center;"
+"\"><tr><th>Actions</th><th>Name</th><th>Version</th><th>Purchase Code</th></"
+"tr>"
+msgstr ""
+
+#: includes/plugins-list.php:441
+msgid "Download for Manual Installation"
+msgstr ""
+
+#: includes/plugins-list.php:451
+msgid ""
+"<br/>If you have purchased items, send the following error details to "
+"im@mxp.tw:<br/><br/><pre>"
+msgstr ""
+
+#: includes/plugins-list.php:455
+msgid ""
+"<br/>If the license code is valid and you have purchased items, send the "
+"following error details to im@mxp.tw:<br/><br/><pre>"
+msgstr ""
+
+#: includes/plugins-list.php:459
+msgid "<p>Please enter a license key!</p>"
+msgstr ""
+
+#: includes/security/trait-context.php:147
+msgid "Public network address"
+msgstr ""
+
+#: includes/security/trait-context.php:148
+msgid ""
+"Private/reserved address (common on internal networks, proxies, or test "
+"environments)"
+msgstr ""
+
+#: includes/security/trait-context.php:149
+#: includes/security/trait-context.php:151
+#: includes/security/trait-context.php:161
+msgid "Unable to determine"
+msgstr ""
+
+#: includes/security/trait-context.php:156
+msgid "Verified Cloudflare proxy"
+msgstr ""
+
+#: includes/security/trait-context.php:157
+msgid "Configured trusted proxy"
+msgstr ""
+
+#: includes/security/trait-context.php:158
+msgid "Direct connection/no trusted proxy"
+msgstr ""
+
+#: includes/security/trait-context.php:159
+msgid "Unable to determine (runtime did not provide a connection address)"
+msgstr ""
+
+#: includes/security/trait-context.php:166
+msgid ""
+"Not seen among this account's successful login sources in the past 360 days "
+"(not evidence of malicious activity on its own)"
+msgstr ""
+
+#: includes/security/trait-context.php:167
+msgid "Previously used for successful logins to this account"
+msgstr ""
+
+#: includes/security/trait-context.php:168
+#: includes/security/trait-context.php:170
+msgid "Not enough data to compare"
+msgstr ""
+
+#. translators: 1: severity label, 2: incident title, 3: site name.
+#: includes/security/trait-notifications.php:103
+#, php-format
+msgid "[MDT Security][%1$s] %2$s | %3$s"
+msgstr ""
+
+#: includes/security/trait-notifications.php:141
+msgid "Website"
+msgstr ""
+
+#: includes/security/trait-notifications.php:142
+msgid "Site URL"
+msgstr ""
+
+#: includes/security/trait-notifications.php:143
+msgid "Event environment"
+msgstr ""
+
+#: includes/security/trait-notifications.php:146
+msgid "Acting user"
+msgstr ""
+
+#: includes/security/trait-notifications.php:149
+msgid "Event code"
+msgstr ""
+
+#: includes/security/trait-notifications.php:150
+msgid "Severity"
+msgstr ""
+
+#. translators: 1: security notification title, 2: security notification summary.
+#: includes/security/trait-notifications.php:160
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: includes/security/trait-notifications.php:166
+msgid ";letter-spacing:.04em;\">MDT Security · "
+msgstr ""
+
+#: includes/security/trait-notifications.php:168
+msgid ""
+"<div style=\"margin:0 0 5px;font-size:13px;font-"
+"weight:700;color:#4b5563;\">Why you're receiving this</div>"
+msgstr ""
+
+#: includes/security/trait-notifications.php:173
+msgid ""
+"<h2 style=\"margin:24px 0 8px;font-size:18px;color:#111827;\">What to do "
+"first</h2>"
+msgstr ""
+
+#: includes/security/trait-notifications.php:181
+msgid ""
+"<h2 style=\"margin:28px 0 4px;font-size:18px;color:#111827;\">More event "
+"details</h2>"
+msgstr ""
+
+#: includes/security/trait-notifications.php:182
+msgid ""
+"<p style=\"margin:0 0 10px;font-size:13px;color:#6b7280;\">Review this only "
+"if you need to investigate further; key details shown above are not repeated "
+"here.</p>"
+msgstr ""
+
+#: includes/security/trait-notifications.php:185
+msgid "Notification source"
+msgstr ""
+
+#: includes/security/trait-notifications.php:186
+msgid "Event identification"
+msgstr ""
+
+#: includes/security/trait-notifications.php:188
+msgid "This notification was generated automatically by MDT Security Monitor."
+msgstr ""
+
+#: includes/security/trait-notifications.php:190
+msgid ""
+" IP, geolocation, and User-Agent are for verification only and should not be "
+"treated as proof of compromise on their own."
+msgstr ""
+
+#: includes/security/trait-notifications.php:251
+msgid "Time occurred"
+msgstr ""
+
+#: includes/security/trait-notifications.php:253
+msgid "Site time zone"
+msgstr ""
+
+#: includes/security/trait-notifications.php:257
+msgid "Affected account"
+msgstr ""
+
+#: includes/security/trait-notifications.php:259
+msgid "Acting account"
+msgstr ""
+
+#: includes/security/trait-notifications.php:306
+msgid ""
+" No successful login from this source was recorded for this account in the "
+"past 360 days."
+msgstr ""
+
+#: includes/security/trait-notifications.php:310
+msgid "Administrator login"
+msgstr ""
+
+#: includes/security/trait-notifications.php:311
+msgid "An account with administrative privileges logged in to the site."
+msgstr ""
+
+#: includes/security/trait-notifications.php:312
+msgid ""
+"Verify that the account, source IP, connection path, and time are expected."
+msgstr ""
+
+#: includes/security/trait-notifications.php:312
+msgid ""
+"If unauthorized, reset the password immediately, revoke sessions, and review "
+"the administrator list."
+msgstr ""
+
+#: includes/security/trait-notifications.php:315
+msgid "Repeated login attempts against account"
+msgstr ""
+
+#. translators: 1: failed attempts against the account, 2: failures from the current source.
+#: includes/security/trait-notifications.php:317
+#, php-format
+msgid ""
+"The same account had %1$d failed login attempts in the past 15 minutes; the "
+"current source had %2$d failures in the past 10 minutes. The system has "
+"temporarily increased the login PoW difficulty."
+msgstr ""
+
+#: includes/security/trait-notifications.php:318
+msgid "Verify whether the target account has elevated privileges."
+msgstr ""
+
+#: includes/security/trait-notifications.php:318
+msgid ""
+"Review the source IP, connection path, and login records. If needed, require "
+"the user to set a strong password and enable MFA."
+msgstr ""
+
+#: includes/security/trait-notifications.php:321
+msgid "Suspected password spraying attack"
+msgstr ""
+
+#. translators: 1: accounts targeted by the source, 2: login attempts from the source.
+#: includes/security/trait-notifications.php:323
+#, php-format
+msgid ""
+"In the past 10 minutes, the same source targeted %1$d accounts with %2$d "
+"login attempts. The system has temporarily increased login PoW difficulty "
+"for this source."
+msgstr ""
+
+#: includes/security/trait-notifications.php:324
+msgid "Review the source IP, connection path, and targeted accounts."
+msgstr ""
+
+#: includes/security/trait-notifications.php:324
+msgid ""
+"Ensure administrator accounts use unique, strong passwords and prioritize "
+"enabling MFA."
+msgstr ""
+
+#: includes/security/trait-notifications.php:327
+msgid "Distributed login attempts against administrator account"
+msgstr ""
+
+#. translators: 1: distinct sources, 2: total failed attempts.
+#: includes/security/trait-notifications.php:329
+#, php-format
+msgid ""
+"In the past 10 minutes, %1$d sources attempted to access the same privileged "
+"account, with at least %2$d failures in total. The system has temporarily "
+"strengthened login PoW."
+msgstr ""
+
+#: includes/security/trait-notifications.php:330
+msgid "Contact the administrator immediately to verify the account status."
+msgstr ""
+
+#: includes/security/trait-notifications.php:330
+msgid ""
+"Reset weak passwords, revoke unknown sessions, and enable MFA. Do not rely "
+"solely on blocking a single IP."
+msgstr ""
+
+#: includes/security/trait-notifications.php:333
+msgid "Administrator logged in after multiple failures"
+msgstr ""
+
+#. translators: %d: number of recent failed login attempts.
+#: includes/security/trait-notifications.php:335
+#, php-format
+msgid ""
+"A privileged account logged in after %d recent failed attempts, triggering a "
+"critical security incident."
+msgstr ""
+
+#: includes/security/trait-notifications.php:336
+msgid "Contact the account owner immediately to verify this login."
+msgstr ""
+
+#: includes/security/trait-notifications.php:336
+msgid ""
+"If unexpected, revoke all sessions, reset the password, and review recent "
+"plugin, user, and file changes."
+msgstr ""
+
+#: includes/security/trait-notifications.php:339
+msgid "Account logged in after multiple failures"
+msgstr ""
+
+#. translators: %d: number of recent failed login attempts.
+#: includes/security/trait-notifications.php:341
+#, php-format
+msgid ""
+"The account logged in after %d recent failed attempts, possibly indicating a "
+"successful brute-force attack."
+msgstr ""
+
+#: includes/security/trait-notifications.php:342
+msgid "Contact the account owner to verify this login."
+msgstr ""
+
+#: includes/security/trait-notifications.php:342
+msgid ""
+"If unexpected, revoke sessions, reset the password, and review recent "
+"activity on the account."
+msgstr ""
+
+#: includes/security/trait-notifications.php:345
+msgid "High-risk privileges granted"
+msgstr ""
+
+#: includes/security/trait-notifications.php:346
+msgid ""
+"A user was granted administrator privileges or high-risk privileges "
+"equivalent to manage_options."
+msgstr ""
+
+#: includes/security/trait-notifications.php:347
+msgid ""
+"Verify that the grantor, target account, source IP, and role match the "
+"approved change request."
+msgstr ""
+
+#: includes/security/trait-notifications.php:347
+msgid ""
+"If unexpected, remove the privileges first, then review the acting account "
+"and recent login events."
+msgstr ""
+
+#: includes/security/trait-notifications.php:350
+msgid "Administrator Application Password created"
+msgstr ""
+
+#: includes/security/trait-notifications.php:351
+msgid ""
+"A privileged account added an Application Password for API or external "
+"application access."
+msgstr ""
+
+#: includes/security/trait-notifications.php:352
+msgid ""
+"Verify that the name, creator, and source IP match an approved integration."
+msgstr ""
+
+#: includes/security/trait-notifications.php:352
+msgid ""
+"If unexpected, revoke the Application Password immediately and review the "
+"account's sessions."
+msgstr ""
+
+#: includes/security/trait-notifications.php:355
+msgid "Uploaded plugin activated"
+msgstr ""
+
+#: includes/security/trait-notifications.php:356
+msgid ""
+"A plugin installed via upload was activated. This is a high-risk action that "
+"can execute arbitrary PHP code."
+msgstr ""
+
+#: includes/security/trait-notifications.php:357
+msgid ""
+"Verify that the plugin source, filename, hash, acting account, and source IP "
+"are trusted."
+msgstr ""
+
+#: includes/security/trait-notifications.php:357
+msgid ""
+"If unexpected, deactivate and quarantine the plugin, then review the acting "
+"account and site files."
+msgstr ""
+
+#: includes/security/trait-notifications.php:360
+msgid "WordPress core file verification issue"
+msgstr ""
+
+#. translators: 1: WordPress version, 2: number of integrity findings.
+#: includes/security/trait-notifications.php:362
+#, php-format
+msgid "WordPress %1$s core file verification found %2$d issues."
+msgstr ""
+
+#. translators: 1: WordPress version, 2: number of integrity findings.
+#: includes/security/trait-notifications.php:362
+msgid "Current version"
+msgstr ""
+
+#: includes/security/trait-notifications.php:364
+msgid ""
+"Preserve backups and host access logs first. Do not overwrite files that may "
+"require forensic analysis."
+msgstr ""
+
+#: includes/security/trait-notifications.php:365
+msgid "If WP-CLI is available on the host, run `wp core verify-checksums"
+msgstr ""
+
+#: includes/security/trait-notifications.php:365
+msgid "` to verify manually; MDT's automatic check does not depend on WP-CLI."
+msgstr ""
+
+#: includes/security/trait-notifications.php:366
+msgid ""
+"Check the source and modification time of the files below. Quarantine "
+"unknown extra PHP files before inspection; do not run them directly."
+msgstr ""
+
+#: includes/security/trait-notifications.php:370
+msgid "WordPress core file verification restored"
+msgstr ""
+
+#: includes/security/trait-notifications.php:371
+msgid ""
+"The previous core file anomalies are no longer present, and this full "
+"verification passed."
+msgstr ""
+
+#: includes/security/trait-notifications.php:372
+msgid "Confirm that the repair source and change log are as expected."
+msgstr ""
+
+#: includes/security/trait-notifications.php:372
+msgid ""
+"If the cause of the previous anomalies is unknown, review administrator "
+"accounts, plugins, and host access logs."
+msgstr ""
+
+#: includes/security/trait-notifications.php:375
+msgid "WordPress core verification service temporarily unavailable"
+msgstr ""
+
+#: includes/security/trait-notifications.php:376
+msgid ""
+"Official checksums could not be retrieved from WordPress.org after multiple "
+"attempts, so core integrity has not yet been verified."
+msgstr ""
+
+#: includes/security/trait-notifications.php:377
+msgid ""
+"Check the host's DNS and HTTPS connectivity and the availability of the "
+"WordPress.org API."
+msgstr ""
+
+#: includes/security/trait-notifications.php:377
+msgid ""
+"MDT will retry automatically when the service recovers. If WP-CLI is "
+"available on the host, you can also run `wp core verify-checksums` to verify "
+"manually."
+msgstr ""
+
+#: includes/security/trait-notifications.php:384
+msgid "Security event detected"
+msgstr ""
+
+#: includes/security/trait-notifications.php:385
+msgid ""
+"MDT Security Monitor detected an event that requires administrator review."
+msgstr ""
+
+#: includes/security/trait-notifications.php:386
+msgid ""
+"Review the event details below to confirm whether the action was expected."
+msgstr ""
+
+#: includes/security/trait-notifications.php:386
+msgid ""
+"If you cannot confirm it, preserve the records and restrict access to the "
+"affected accounts or files."
+msgstr ""
+
+#: includes/security/trait-notifications.php:393
+msgid "WordPress version"
+msgstr ""
+
+#: includes/security/trait-notifications.php:394
+msgid "Verification method"
+msgstr ""
+
+#: includes/security/trait-notifications.php:395
+msgid "Finding count"
+msgstr ""
+
+#: includes/security/trait-notifications.php:396
+msgid "Login username"
+msgstr ""
+
+#: includes/security/trait-notifications.php:397
+#: includes/security/trait-notifications.php:398
+msgid "Target account"
+msgstr ""
+
+#: includes/security/trait-notifications.php:399
+msgid "Source IP"
+msgstr ""
+
+#: includes/security/trait-notifications.php:400
+msgid "IP type"
+msgstr ""
+
+#: includes/security/trait-notifications.php:401
+msgid "Connection path"
+msgstr ""
+
+#: includes/security/trait-notifications.php:402
+msgid "Trusted proxy country hint"
+msgstr ""
+
+#: includes/security/trait-notifications.php:404
+msgid "Basic IP intelligence"
+msgstr ""
+
+#: includes/security/trait-notifications.php:405
+msgid "IP intelligence source"
+msgstr ""
+
+#: includes/security/trait-notifications.php:406
+msgid "Estimated country/region"
+msgstr ""
+
+#: includes/security/trait-notifications.php:407
+msgid "Estimated region"
+msgstr ""
+
+#: includes/security/trait-notifications.php:408
+msgid "Estimated network egress city"
+msgstr ""
+
+#: includes/security/trait-notifications.php:410
+msgid "Network organization"
+msgstr ""
+
+#: includes/security/trait-notifications.php:412
+msgid "Network domain"
+msgstr ""
+
+#: includes/security/trait-notifications.php:413
+msgid "Estimated time zone"
+msgstr ""
+
+#: includes/security/trait-notifications.php:414
+msgid "Intelligence lookup time"
+msgstr ""
+
+#: includes/security/trait-notifications.php:415
+msgid "Local database version"
+msgstr ""
+
+#: includes/security/trait-notifications.php:416
+msgid "Account source assessment"
+msgstr ""
+
+#: includes/security/trait-notifications.php:417
+msgid "Previous successful login from this source"
+msgstr ""
+
+#: includes/security/trait-notifications.php:418
+msgid "Successful logins from this source in the past 360 days"
+msgstr ""
+
+#: includes/security/trait-notifications.php:419
+msgid "Recent failed logins"
+msgstr ""
+
+#: includes/security/trait-notifications.php:420
+msgid "Account failures in the past 10 minutes"
+msgstr ""
+
+#: includes/security/trait-notifications.php:421
+msgid "Account failures in the past 15 minutes"
+msgstr ""
+
+#: includes/security/trait-notifications.php:422
+msgid "Source IPs in the past 10 minutes"
+msgstr ""
+
+#: includes/security/trait-notifications.php:423
+msgid "Source IP failures in the past 10 minutes"
+msgstr ""
+
+#: includes/security/trait-notifications.php:424
+msgid "Accounts attempted by source IP"
+msgstr ""
+
+#: includes/security/trait-notifications.php:425
+msgid "Assigned roles"
+msgstr ""
+
+#: includes/security/trait-notifications.php:426
+msgid "Permission change source"
+msgstr ""
+
+#: includes/security/trait-notifications.php:427
+msgid "Application Password name"
+msgstr ""
+
+#: includes/security/trait-notifications.php:429
+msgid "Network activated"
+msgstr ""
+
+#: includes/security/trait-notifications.php:430
+msgid "Uploader user ID"
+msgstr ""
+
+#: includes/security/trait-notifications.php:431
+msgid "Upload time"
+msgstr ""
+
+#: includes/security/trait-notifications.php:432
+msgid "Consecutive failures"
+msgstr ""
+
+#: includes/security/trait-notifications.php:433
+msgid "Error codes"
+msgstr ""
+
+#: includes/security/trait-notifications.php:436
+msgid "MDT automatic verification does not require WP-CLI on the host"
+msgstr ""
+
+#: includes/security/trait-notifications.php:437
+msgid "Client source resolved using trusted proxy rules"
+msgstr ""
+
+#: includes/security/trait-notifications.php:438
+msgid ""
+"Public IP intelligence is usually unavailable for private or reserved "
+"addresses"
+msgstr ""
+
+#: includes/security/trait-notifications.php:439
+msgid ""
+"Indicates whether the source IP was obtained directly or forwarded by a "
+"trusted proxy"
+msgstr ""
+
+#: includes/security/trait-notifications.php:440
+msgid ""
+"A proxy-provided hint that should not be used as the sole basis for a "
+"decision"
+msgstr ""
+
+#: includes/security/trait-notifications.php:441
+msgid "Self-reported by the client and may be modified or spoofed"
+msgstr ""
+
+#: includes/security/trait-notifications.php:442
+msgid ""
+"Intelligence lookup failures do not interrupt logins, notifications, or WP-"
+"CLI"
+msgstr ""
+
+#: includes/security/trait-notifications.php:443
+msgid ""
+"Local data takes precedence; supplemental details such as city may come from "
+"a remote service"
+msgstr ""
+
+#: includes/security/trait-notifications.php:444
+msgid "Estimated location of the IP allocation or network egress"
+msgstr ""
+
+#: includes/security/trait-notifications.php:445
+msgid "Estimated region of the IP allocation or network egress"
+msgstr ""
+
+#: includes/security/trait-notifications.php:446
+msgid ""
+"Indicates only a possible network egress location, not the user's actual "
+"location"
+msgstr ""
+
+#: includes/security/trait-notifications.php:447
+msgid "Identifies the autonomous system carrying this IP"
+msgstr ""
+
+#: includes/security/trait-notifications.php:448
+msgid ""
+"Usually more useful than the city for identifying an ISP, data center, or "
+"corporate network"
+msgstr ""
+
+#: includes/security/trait-notifications.php:449
+msgid "May be an upstream or reseller network; for investigation only"
+msgstr ""
+
+#: includes/security/trait-notifications.php:450
+msgid ""
+"A domain associated with the network operator, not necessarily the user's "
+"company"
+msgstr ""
+
+#: includes/security/trait-notifications.php:451
+msgid ""
+"Derived from the estimated location; it may not match the user's device time "
+"zone"
+msgstr ""
+
+#: includes/security/trait-notifications.php:452
+msgid ""
+"Compared with HMAC digests of successful login sources from the past 360 days"
+msgstr ""
+
+#: includes/security/trait-notifications.php:453
+msgid "Aggregated failures in the 15 minutes before the successful login"
+msgstr ""
+
+#: includes/security/trait-notifications.php:454
+#: includes/security/trait-notifications.php:455
+msgid "Aggregated failures for the same account"
+msgstr ""
+
+#: includes/security/trait-notifications.php:456
+msgid "Distinct sources attempting the same account"
+msgstr ""
+
+#: includes/security/trait-notifications.php:457
+msgid "Aggregated failures from the same source"
+msgstr ""
+
+#: includes/security/trait-notifications.php:458
+msgid "Distinct accounts attempted from the same source"
+msgstr ""
+
+#: includes/security/trait-notifications.php:461
+msgid "User created"
+msgstr ""
+
+#: includes/security/trait-notifications.php:462
+msgid "Role set"
+msgstr ""
+
+#: includes/security/trait-notifications.php:463
+msgid "Role added"
+msgstr ""
+
+#: includes/security/trait-notifications.php:464
+msgid "Capabilities changed directly"
+msgstr ""
+
+#: includes/security/trait-notifications.php:465
+msgid "Super Admin granted"
+msgstr ""
+
+#: includes/security/trait-notifications.php:478
+msgid "MDT built-in batch verifier (no WP-CLI required)"
+msgstr ""
+
+#: includes/security/trait-notifications.php:485
+msgid "T1 (Cloudflare indicates the Tor network; supplemental only)"
+msgstr ""
+
+#: includes/security/trait-notifications.php:486
+msgid "(provided by a verified Cloudflare edge node)"
+msgstr ""
+
+#: includes/security/trait-notifications.php:490
+msgid "Retrieved (local country/ASN + remote location data)"
+msgstr ""
+
+#: includes/security/trait-notifications.php:492
+msgid "Retrieved (estimated from the local database)"
+msgstr ""
+
+#: includes/security/trait-notifications.php:494
+msgid "Retrieved (local data unavailable; using remote fallback)"
+msgstr ""
+
+#: includes/security/trait-notifications.php:496
+msgid "Retrieved (estimated by the remote service)"
+msgstr ""
+
+#: includes/security/trait-notifications.php:498
+msgid ""
+"Local database is not yet available; the IP was not sent to a third party"
+msgstr ""
+
+#: includes/security/trait-notifications.php:500
+msgid "Local database and remote fallback are temporarily unavailable"
+msgstr ""
+
+#: includes/security/trait-notifications.php:502
+msgid "Remote service is temporarily unavailable"
+msgstr ""
+
+#: includes/security/trait-notifications.php:511
+#: includes/assets/js/site-manager/app.js:143
+msgid "Yes"
+msgstr ""
+
+#: includes/security/trait-notifications.php:511
+#: includes/assets/js/site-manager/app.js:143
+msgid "No"
+msgstr ""
+
+#: includes/security/trait-notifications.php:513
+#: includes/snippets/trait-domain-expiry.php:93
+msgctxt "item separator"
+msgid ", "
+msgstr ""
+
+#: includes/security/trait-notifications.php:528
+msgid "IP investigation · "
+msgstr ""
+
+#: includes/security/trait-notifications.php:530
+msgid ""
+"External investigation link; cross-check results against login time and "
+"account activity"
+msgstr ""
+
+#: includes/security/trait-notifications.php:538
+msgid "Interpretation limitations"
+msgstr ""
+
+#: includes/security/trait-notifications.php:539
+msgid "IP geolocation, ISP, ASN, and User-Agent may be inaccurate or spoofed."
+msgstr ""
+
+#: includes/security/trait-notifications.php:540
+msgid ""
+"Use only as an incident correlation clue; do not use alone to confirm an "
+"intrusion or trigger blocking"
+msgstr ""
+
+#: includes/security/trait-notifications.php:545
+msgid "Additional PHP file scan"
+msgstr ""
+
+#: includes/security/trait-notifications.php:546
+msgid "Complete"
+msgstr ""
+
+#: includes/security/trait-notifications.php:546
+msgid "Incomplete"
+msgstr ""
+
+#: includes/security/trait-notifications.php:547
+msgid "The additional file scope was fully scanned"
+msgstr ""
+
+#: includes/security/trait-notifications.php:547
+msgid "Existing anomalies will not be considered resolved in this scan"
+msgstr ""
+
+#: includes/security/trait-notifications.php:552
+msgid "Missing core file"
+msgstr ""
+
+#: includes/security/trait-notifications.php:553
+msgid "Core file content differs"
+msgstr ""
+
+#: includes/security/trait-notifications.php:554
+msgid "Additional PHP file"
+msgstr ""
+
+#: includes/security/trait-notifications.php:560
+msgid "Unknown anomaly"
+msgstr ""
+
+#: includes/security/trait-notifications.php:562
+msgid "Affected file"
+msgstr ""
+
+#: includes/security/trait-notifications.php:572
+msgid "Info"
+msgstr ""
+
+#: includes/security/trait-notifications.php:572
+#: includes/security/trait-notifications.php:573
+msgid "Warning"
+msgstr ""
+
+#: includes/security/trait-notifications.php:572
+msgid "High risk"
+msgstr ""
+
+#: includes/security/trait-notifications.php:572
+msgid "Critical"
+msgstr ""
+
+#: includes/security/trait-notifications.php:578
+msgid ""
+"WP-CLI runtime (event triggered by the command line or a hosting scheduler)"
+msgstr ""
+
+#: includes/security/trait-notifications.php:579
+msgid "WP-Cron runtime"
+msgstr ""
+
+#: includes/security/trait-notifications.php:580
+msgid "WordPress AJAX request"
+msgstr ""
+
+#: includes/security/trait-notifications.php:581
+msgid "WordPress REST API request"
+msgstr ""
+
+#: includes/security/trait-notifications.php:582
+msgid "Standard web request"
+msgstr ""
+
+#: includes/site-manager/trait-admin.php:144
+msgid "Site Manager"
+msgstr ""
+
+#: includes/site-manager/trait-admin.php:145
+msgid ""
+"Manage assets across sites, monitor health, and securely control sites "
+"remotely. Treat export strings and pairing credentials as highly privileged "
+"credentials."
+msgstr ""
+
+#: includes/site-manager/trait-site-protocol.php:14
+#: includes/site-manager/trait-site-protocol.php:25
+msgid "Invalid request parameters."
+msgstr ""
+
+#: includes/site-manager/trait-site-protocol.php:17
+msgid "Insufficient permissions. Only administrators can perform this action."
+msgstr ""
+
+#: includes/site-manager/trait-site-protocol.php:21
+msgid "Invalid request verification."
+msgstr ""
+
+#: includes/site-manager/trait-site-protocol.php:41
+msgid "Imported and paired successfully."
+msgstr ""
+
+#: includes/site-manager/trait-site-protocol.php:41
+msgid "Import succeeded; pairing incomplete."
+msgstr ""
+
+#: includes/site-manager/trait-site-protocol.php:44
+msgid ""
+"Failed to import settings for the specified site. Verify the data format and "
+"source."
+msgstr ""
+
+#: includes/site-manager/trait-site-protocol.php:50
+msgid "Failed to export settings for this site."
+msgstr ""
+
+#: includes/site-manager/trait-site-protocol.php:60
+msgid "Failed to delete settings for the specified site."
+msgstr ""
+
+#: includes/site-manager/trait-site-protocol.php:69
+msgid "Failed to reset settings for the current site."
+msgstr ""
+
+#: includes/site-manager/trait-site-protocol.php:77
+msgid "No site settings available for login"
+msgstr ""
+
+#: includes/site-manager/trait-site-protocol.php:81
+msgid "The requested method does not exist."
+msgstr ""
+
+#: includes/snippets/trait-content-policy.php:136
+msgid "Are you sure you want to delete this?"
+msgstr ""
+
+#: includes/snippets/trait-content-policy.php:137
+msgid ""
+"Are you sure you want to empty everything? This action cannot be undone."
+msgstr ""
+
+#. translators: %d: maximum image size in kilobytes.
+#: includes/snippets/trait-content-policy.php:180
+#, php-format
+msgid "Uploaded images must be smaller than %d KB."
+msgstr ""
+
+#: includes/snippets/trait-core-policy.php:213
+msgid ""
+"<h3>User Blocking Settings</h3><table class=\"form-table\"><tr><th><label "
+"for=\"_mxp_dev_block_user_check\">Block User</label></th><td><input "
+"type=\"checkbox\" name=\"_mxp_dev_block_user_check\" "
+"id=\"_mxp_dev_block_user_check\" value=\"1\" class=\"regular-text\" "
+msgstr ""
+
+#: includes/snippets/trait-core-policy.php:213
+msgid ""
+"/></td></tr><tr><th><label for=\"_mxp_dev_block_user_msg\">Login Block "
+"Message</label></th><td><input type=\"text\" "
+"name=\"_mxp_dev_block_user_msg\" id=\"_mxp_dev_block_user_msg\" value=\""
+msgstr ""
+
+#: includes/snippets/trait-core-policy.php:268
+msgid "Registration date"
+msgstr ""
+
+#: includes/snippets/trait-core-policy.php:287
+msgid "<span class=\"recently-registered invalid-date\">Unknown time</span>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:51
+msgid "Domain Expiration Status"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:91
+msgid "<dt>Status</dt><dd><strong>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:91
+#: includes/snippets/trait-domain-expiry.php:98
+#: includes/snippets/trait-domain-expiry.php:708
+#: includes/two-factor/trait-admin.php:48
+msgid "Currently Enabled"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:92
+msgid "<dt>Notification recipient</dt><dd><code>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:93
+msgid "<dt>Reminder timing</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:93
+msgid "Within "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:93
+msgid " days of expiry"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:94
+msgid "<dt>Notification history</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:94
+msgid " entries</dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:95
+msgid "<dt>Schedule settings</dt><dd>Up to "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:95
+msgid " domains requiring updates per run; timeout: "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:95
+msgid " seconds</dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:96
+msgid "<dt>Raw data</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:96
+msgid "Stored; full details are visible to administrators only"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:96
+msgid "Not stored"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:97
+msgid "<dt>Next scheduled run</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:97
+msgid "Not scheduled"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:98
+msgid "<dt>Observed hosts</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:98
+msgid "; retained for "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:98
+msgid " days; <a href=\""
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:98
+msgid "\">View observed records: "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:98
+msgid " entries</a></dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:101
+msgid ""
+"<p>Use the <code>MDT_DOMAIN_EXPIRY_CHECK</code> constant or "
+"<code>mxp_domain_expiry_enabled</code> option to disable or enable this "
+"feature.</p>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:108
+msgid "Update domain expiry information now"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:112
+msgid ""
+"<p>No check results are available for the primary domain. Wait for the daily "
+"schedule or use the button above to check now.</p>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:129
+msgid "Queried domain: "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:132
+msgid "Source: "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:152
+msgid "<dt>Lookup source</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:155
+msgid "<dt>Registrar</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:159
+msgid "<dt>Registrar ID</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:162
+msgid "<dt>Registration date</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:165
+msgid "<dt>Last updated</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:169
+msgid "<dt>Domain status</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:179
+msgid "<dt>Expiration date</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:180
+msgid "<dt>Time remaining</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:181
+msgid "<dt>Last checked</dt><dd>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:182
+msgid "<dt>Diagnostics</dt><dd><small>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:184
+msgid "\">View full details</a></p>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:216
+msgid "<h1>Full Domain Expiry Check Details: "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:218
+#: includes/snippets/trait-domain-expiry.php:251
+msgid "\">Back to Dashboard</a></p>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:219
+msgid ""
+"<p>This page is for administrators only. Raw WHOIS responses may contain "
+"registrant contact details. Do not share them publicly.</p>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:249
+msgid "<h1>HTTP_HOST Observation Records</h1>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:252
+msgid ""
+"<p>This page lists domains automatically observed via <code>HTTP_HOST</"
+"code>. New records are not added by default. To enable this feature, define "
+"<code>MDT_DOMAIN_EXPIRY_OBSERVE_HOSTS</code> as <code>true</code> in "
+"<code>wp-config.php</code>. Records are retained for "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:252
+msgid " days.</p>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:254
+msgid "<p>There are no observation records.</p></div>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:261
+msgid "Delete all observation records"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:264
+msgid ""
+"<table class=\"widefat striped\"><thead><tr><th>Host</th><th>First seen</"
+"th><th>Last seen</th><th>Check status</th><th>Expiration date</"
+"th><th>Actions</th></tr></thead><tbody>"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:268
+msgid "Not checked"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:279
+msgid "\">Full details</a> "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:285
+msgid "Delete"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:699
+msgid " ... "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:699
+msgid " entries total"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:711
+#: includes/two-factor/trait-admin.php:40
+#: includes/two-factor/trait-admin.php:48
+msgid "Not enabled"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:764
+msgid "Expired"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:765
+#: includes/snippets/trait-domain-expiry.php:924
+msgid "Overdue by "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:765
+#: includes/snippets/trait-domain-expiry.php:924
+msgid " days"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:766
+msgid ""
+"Sign in to the registrar now to confirm the renewal and DNS status. If the "
+"domain was renewed but the data has not updated, verify the registry "
+"information manually."
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:769
+#: includes/snippets/trait-domain-expiry.php:770
+msgid "Expires today"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:771
+msgid ""
+"Confirm now that automatic renewal succeeded and that the payment method, "
+"registrar, and DNS service are working correctly."
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:785
+msgid "Expiring soon"
+msgstr ""
+
+#. translators: 1: days remaining, 2: configured reminder threshold in days.
+#: includes/snippets/trait-domain-expiry.php:787
+#, php-format
+msgid "%1$d days remaining (within the %2$d-day expiry reminder window)"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:788
+msgid ""
+"Confirm automatic renewal, the payment method, and the registrar contact "
+"details. Do not wait until the last day."
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:805
+msgid "Recommended action: "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:806
+msgid "Expiration: "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:809
+msgid "Registrar: "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:811
+msgid "Domain queried: "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:812
+msgid "Data source: "
+msgstr ""
+
+#. translators: %d: number of expired domains.
+#: includes/snippets/trait-domain-expiry.php:822
+#, php-format
+msgid "%d domains have expired"
+msgstr ""
+
+#. translators: %d: number of additional domains expiring soon.
+#: includes/snippets/trait-domain-expiry.php:825
+#, php-format
+msgid ", with %d more expiring soon"
+msgstr ""
+
+#. translators: 1: domain count summary, 2: site name.
+#: includes/snippets/trait-domain-expiry.php:828
+#, php-format
+msgid "[MXP Dev Tools][Urgent] %1$s | %2$s"
+msgstr ""
+
+#. translators: 1: number of domains expiring soon, 2: site name.
+#: includes/snippets/trait-domain-expiry.php:831
+#, php-format
+msgid "[MXP Dev Tools] %1$d domains expiring soon | %2$s"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:835
+msgid " expired"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:838
+msgid " expiring soon"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:841
+msgid ""
+"Prioritize expired domains. Sign in to the registrar now to confirm the "
+"renewal, payment, and DNS status."
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:842
+msgid ""
+"Verify automatic renewal, the payment method, and registrar contact details. "
+"Do not wait until the last day."
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:844
+msgid "Needs attention:"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:844
+msgctxt "summary separator"
+msgid ", "
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:845
+msgid "First action:"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:849
+msgid "Notification Details"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:850
+msgid "Checked:"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:851
+msgid "Site:"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:852
+msgid "URL:"
+msgstr ""
+
+#: includes/snippets/trait-domain-expiry.php:853
+msgid ""
+"Monitoring scope: Automatic emails are sent only for home_url, site_url, or "
+"the primary Multisite URL."
+msgstr ""
+
+#: includes/snippets/trait-privacy-policy.php:196
+#: includes/snippets/trait-privacy-policy.php:200
+msgid "Outbound request path not allowed"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:21
+#: includes/two-factor/trait-admin.php:170
+msgid "MXP Two Factor Integration"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:33
+#: includes/two-factor/trait-admin.php:242
+msgid ""
+"You do not have permission to manage the two-factor authentication policy."
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:42
+msgid "<div class=\"wrap\"><h1>MXP Two Factor Integration</h1>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:43
+msgid ""
+"<p>Uses the official WordPress.org Two Factor providers, login nonce, "
+"throttling, and one-time token. MXP only manages the site policy and anti-"
+"cache PoW for the second-step form; it does not implement a separate OTP "
+"system.</p>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:45
+msgid ""
+"<h2>Integration Status</h2><table class=\"widefat striped\" style=\"max-"
+"width:900px\"><tbody>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:46
+msgid "Two Factor Version"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:47
+msgid "Available"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:47
+msgid "Unavailable"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:48
+msgid "MXP Site Policy"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:51
+msgid ""
+"<div class=\"notice notice-warning inline\"><p><code>MDT_OVERWRITE_EMAIL</"
+"code> currently overrides all recipients, including Email OTP recipients. "
+"Confirm that this is intended before enabling it in production.</p></div>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:53
+msgid ""
+"<div class=\"notice notice-warning inline\"><p><strong>Email OTP security:</"
+"strong> The email account must use a unique password and MFA. For privileged "
+"accounts, use TOTP as the primary method and generate Recovery Codes. In the "
+"official plugin, Email, TOTP, and Recovery Codes are interchangeable "
+"providers, not three consecutive authentication steps.</p></div>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:55
+msgid "<h2>Site Policy</h2>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:60
+msgid ""
+"<tr><th scope=\"row\">Enable Policy</th><td><label><input type=\"checkbox\" "
+"name=\"settings[enabled]\" value=\"1\" "
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:60
+msgid ""
+"> Require Two Factor authentication after password entry for selected roles</"
+"label></td></tr>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:61
+msgid "<tr><th scope=\"row\">Required Roles</th><td><fieldset>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:68
+msgid ""
+"<tr><th scope=\"row\">Multisite Super Admins</th><td><label><input "
+"type=\"checkbox\" name=\"settings[require_super_admins]\" value=\"1\" "
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:68
+msgid "> Require for all (Multisite only)</label></td></tr>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:69
+msgid ""
+"<tr><th scope=\"row\"><label for=\"mdt-two-factor-primary\">Primary "
+"Authentication Method</label></th><td><select id=\"mdt-two-factor-primary\" "
+"name=\"settings[primary_mode]\">"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:70
+msgid ">Site Email OTP</option>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:71
+msgid ">Use the user's primary method selected in Two Factor</option>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:72
+msgid ""
+"</select><p class=\"description\">The Email provider is always enabled for "
+"accounts covered by the policy. If Email is selected, TOTP, Recovery Codes, "
+"and other methods remain available as alternatives; they are not chained "
+"into three-step Email-then-TOTP authentication.</p></td></tr>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:73
+msgid ""
+"<tr><th scope=\"row\"><label for=\"mdt-two-factor-ttl\">Email OTP Validity</"
+"label></th><td><input id=\"mdt-two-factor-ttl\" type=\"number\" min=\"5\" "
+"max=\"30\" name=\"settings[email_token_ttl_minutes]\" value=\""
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:73
+msgid "\" class=\"small-text\"> minutes</td></tr>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:75
+msgid ""
+"<tr><th scope=\"row\"><label for=\"mdt-two-factor-length\">Email OTP Length</"
+"label></th><td><input id=\"mdt-two-factor-length\" type=\"number\" min=\"6\" "
+"max=\"10\" name=\"settings[email_token_length]\" value=\""
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:75
+msgid ""
+"\" class=\"small-text\"> digits<p class=\"description\">This setting uses "
+"the official Two Factor filter and applies to all Email provider users on "
+"this site.</p></td></tr>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:77
+msgid ""
+"<tr><th scope=\"row\">Email OTP Length</th><td>8 digits<p "
+"class=\"description\">Two Factor 0.9.1 uses a fixed length of 8 digits; the "
+"official length filter is available only in version 0.11.0 or later.</p></"
+"td></tr>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:80
+msgid "Save Two Factor Policy"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:83
+msgid ""
+"<h2>Email Test</h2><p>Test whether WordPress accepts the email request. "
+"Success only means <code>wp_mail()</code> handed it to the mail transport; "
+"confirm that it was actually received.</p>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:87
+msgid "Send Test Email to Current Administrator"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:91
+msgid "\">Manage Sitewide Two Factor Providers</a> | "
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:93
+msgid "\">Manage My Authentication Methods and Recovery Codes</a></p>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:127
+msgid "] Two Factor Email Test"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:128
+msgid ""
+"This is a test email from the MXP Two Factor integration.\n"
+"\n"
+"Receiving this email means the site can deliver mail to this address. This "
+"is not a login verification code."
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:134
+msgid "wp_mail() returned failure."
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:150
+msgid ""
+"The MXP Two Factor policy is enabled, but Two Factor 0.9.1 or later is not "
+"active. The policy cannot currently be enforced."
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:152
+msgid ""
+"The MXP Two Factor policy is enabled, but the Email provider is unavailable. "
+"Accounts covered by the policy will fail closed; fix the settings "
+"immediately."
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:155
+msgid "MXP Two Factor:"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:155
+msgid "Review Settings"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:179
+msgid "MXP Two Factor Site Policy Is Not Enabled"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:182
+msgid ""
+"<p>Enable the Two Factor integration under Settings → MXP Two Factor.</p>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:183
+msgid "\">Manage Two Factor Policy</a></p>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:190
+msgid "MXP Two Factor Requires a Compatible Two Factor Plugin"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:192
+msgid ""
+"<p>The policy is enabled, but WordPress.org Two Factor 0.9.1 or later is "
+"unavailable.</p>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:196
+msgid "MXP Two Factor Email Provider Is Unavailable"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:198
+msgid ""
+"<p>Accounts covered by the policy require the Email provider. The current "
+"configuration prevents these accounts from completing login.</p>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:201
+msgid "MXP Two Factor Site Policy Is Working"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:202
+msgid ""
+"<p>The Two Factor version, Email provider, second-step anti-cache "
+"protection, and payload-bound PoW all meet policy requirements.</p>"
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:212
+msgid "Two Factor site policy saved."
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:213
+msgid "No required users or roles were selected. Settings were not changed."
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:214
+msgid "Two Factor 0.9.1 or later is not active. Settings were not changed."
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:215
+msgid ""
+"The Two Factor Email provider is unavailable. Settings were not changed."
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:216
+msgid ""
+"The test email was handed to the WordPress mail transport. Confirm that it "
+"was actually received."
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:217
+msgid ""
+"The email test cannot run because Two Factor or the Email provider is "
+"unavailable."
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:218
+msgid "The current administrator account does not have a valid email address."
+msgstr ""
+
+#: includes/two-factor/trait-admin.php:219
+msgid "Failed to send the test email."
+msgstr ""
+
+#: includes/two-factor/trait-runtime.php:116
+msgid ""
+"This account requires two-factor authentication, but the authentication "
+"service is currently unavailable. Contact the site administrator."
+msgstr ""
+
+#: includes/two-factor/trait-runtime.php:146
+msgid ""
+"The site policy requires Email verification codes for this account, so they "
+"cannot be disabled in the profile settings."
+msgstr ""
+
+#: includes/two-factor/trait-runtime.php:148
+msgid ""
+" Email is the primary authentication method; other configured methods remain "
+"available as alternatives."
+msgstr ""
+
+#: includes/two-factor/trait-runtime.php:150
+msgid ""
+" You can still select another configured method as your primary "
+"authentication method."
+msgstr ""
+
+#: includes/two-factor/trait-runtime.php:152
+msgid "<p class=\"description\"><strong>MXP Site Policy:</strong> "
+msgstr ""
+
+#: includes/two-factor/trait-settings.php:59
+msgid "The settings data format is invalid."
+msgstr ""
+
+#: includes/two-factor/trait-settings.php:91
+msgid ""
+"Select at least one required role. On Multisite, you can also require two-"
+"factor authentication for super admins."
+msgstr ""
+
+#: includes/two-factor/trait-settings.php:96
+msgid ""
+"Activate WordPress.org Two Factor 0.9.1 or later before enabling the "
+"sitewide two-factor authentication policy."
+msgstr ""
+
+#: includes/two-factor/trait-settings.php:102
+msgid ""
+"The Email provider is currently disabled. Enable it in the Two Factor plugin "
+"first."
+msgstr ""
+
+#. translators: 1: session-management URL, 2: accessible action label.
+#: includes/user-session/trait-admin.php:46
+#, php-format
+msgid "<a href=\"%1$s\" aria-label=\"%2$s\">Log out of site</a>"
+msgstr ""
+
+#. translators: %s: user login.
+#: includes/user-session/trait-admin.php:49
+#, php-format
+msgid "Revoke all site login sessions for %s"
+msgstr ""
+
+#: includes/user-session/trait-admin.php:56
+msgid "Log out selected users"
+msgstr ""
+
+#: includes/user-session/trait-admin.php:81
+msgid "You do not have permission to revoke user login sessions."
+msgstr ""
+
+#: includes/user-session/trait-admin.php:119
+#: includes/user-session/trait-admin.php:120
+#: includes/user-session/trait-admin.php:134
+#: includes/user-session/trait-admin.php:135
+msgid "User Sessions"
+msgstr ""
+
+#: includes/user-session/trait-admin.php:147
+msgid "You do not have permission to manage user login sessions."
+msgstr ""
+
+#: includes/user-session/trait-admin.php:151
+msgid "<div class=\"wrap\"><h1>User Sessions</h1>"
+msgstr ""
+
+#: includes/user-session/trait-admin.php:158
+msgid ""
+"<p>You can revoke login sessions individually or in bulk from the Users "
+"list. The action below will immediately log out all users. They must log in "
+"again to continue using the site.</p>"
+msgstr ""
+
+#: includes/user-session/trait-admin.php:160
+msgid ""
+"<div class=\"notice notice-warning inline\"><p><strong>This action affects "
+"the entire WordPress Network, not just the current site.</strong></p></div>"
+msgstr ""
+
+#: includes/user-session/trait-admin.php:162
+msgid ""
+"<div class=\"notice notice-error inline\"><p><strong>Logging out everyone "
+"will also revoke your current session. After submitting, you will return to "
+"the login page.</strong></p></div>"
+msgstr ""
+
+#: includes/user-session/trait-admin.php:166
+msgid "Log Out All Users"
+msgstr ""
+
+#: includes/user-session/trait-admin.php:173
+#: includes/user-session/trait-admin.php:193
+msgid ""
+"The user was not found, or you do not have permission to revoke this user's "
+"sessions."
+msgstr ""
+
+#: includes/user-session/trait-admin.php:176
+msgid "<p>You are about to revoke all site login sessions for <strong>"
+msgstr ""
+
+#: includes/user-session/trait-admin.php:176
+msgid "</strong>.</p>"
+msgstr ""
+
+#: includes/user-session/trait-admin.php:178
+msgid ""
+"<div class=\"notice notice-warning inline\"><p>This is your current account. "
+"After submitting, you will return to the login page.</p></div>"
+msgstr ""
+
+#: includes/user-session/trait-admin.php:184
+msgid "Confirm User Logout"
+msgstr ""
+
+#: includes/user-session/trait-admin.php:185
+msgid "\">Cancel</a>"
+msgstr ""
+
+#: includes/user-session/trait-admin.php:212
+msgid "You do not have permission to log out all users."
+msgstr ""
+
+#: includes/user-session/trait-admin.php:229
+msgid ""
+"<div class=\"notice notice-success is-dismissible\"><p>All user login "
+"sessions have been revoked.</p></div>"
+msgstr ""
+
+#. translators: %s: number of users whose sessions were revoked.
+#: includes/user-session/trait-admin.php:240
+#, php-format
+msgid "Revoked login sessions for %s users."
+msgstr ""
+
+#. translators: %s: number of users skipped.
+#: includes/user-session/trait-admin.php:243
+#, php-format
+msgid ""
+" %s users were skipped because they do not exist or you lack permission."
+msgstr ""
+
+#: includes/user-session/trait-concurrency.php:24
+msgid "Another login is in progress for this account. Try again shortly."
+msgstr ""
+
+#: includes/user-session/trait-concurrency.php:36
+msgid ""
+"This account is already logged in on another device. Log out of the existing "
+"session first, or contact a site administrator for help."
+msgstr ""
+
+#: includes/user-session/trait-concurrency.php:40
+msgid "This account is already logged in on another device."
+msgstr ""
+
+#: includes/utility.php:41 includes/utility.php:43 includes/utility.php:75
+msgid "Category"
+msgstr ""
+
+#: includes/utility.php:41 includes/utility.php:43 includes/utility.php:75
+msgid "Constant Name"
+msgstr ""
+
+#: includes/utility.php:41 includes/utility.php:43 includes/utility.php:75
+#: includes/assets/js/site-manager/app.js:81
+msgid "Description"
+msgstr ""
+
+#: includes/utility.php:41 includes/utility.php:43 includes/utility.php:75
+msgid "Default Value"
+msgstr ""
+
+#: includes/utility.php:41 includes/utility.php:43 includes/utility.php:75
+msgid "Current Value"
+msgstr ""
+
+#: includes/utility.php:55
+msgid "Theme/Plugin"
+msgstr ""
+
+#: includes/utility.php:58
+msgid "Custom Constant"
+msgstr ""
+
+#: includes/utility.php:100
+msgid ""
+"<tr><td colspan=2 style=\"background-color:#333333;\"><strong><font "
+"color=white>Settings</font></strong></td></tr>"
+msgstr ""
+
+#: includes/utility.php:204
+msgid "The path does not exist or is not a directory."
+msgstr ""
+
+#: includes/utility.php:208 includes/utility.php:221
+msgid "The PHP user does not have permission to read this directory."
+msgstr ""
+
+#: includes/utility.php:227
+msgid "The PHP user does not have permission to read this file."
+msgstr ""
+
+#: includes/utility.php:251
+msgid "Unable to read this path."
+msgstr ""
+
+#: index.php:145
+msgid "Mxp.TW Developer Toolbox"
+msgstr ""
+
+#: index.php:145 index.php:175
+msgid "Developer Toolbox"
+msgstr ""
+
+#: index.php:146
+msgid "Plugin Search"
+msgstr ""
+
+#: index.php:149
+msgid "Plugin/Theme Replacement"
+msgstr ""
+
+#: index.php:150
+msgid "Change Content Author"
+msgstr ""
+
+#: index.php:151
+msgid "View Site Settings"
+msgstr ""
+
+#: index.php:154
+msgid "Server PHP Settings"
+msgstr ""
+
+#: index.php:156
+msgid "View Recently Modified Files"
+msgstr ""
+
+#: index.php:159
+msgid "WP Database Optimization"
+msgstr ""
+
+#: index.php:169
+msgid "\"><font color=red>Configure here</font></a>"
+msgstr ""
+
+#: index.php:180
+msgid "Development Plugins"
+msgstr ""
+
+#: includes/assets/js/common/mxp-ajax-helpers.js:46
+msgid "Unknown error"
+msgstr ""
+
+#: includes/assets/js/common/mxp-ajax-helpers.js:50
+msgid "[MXP Dev Tools] Operation failed - messages:"
+msgstr ""
+
+#: includes/assets/js/common/mxp-ajax-helpers.js:73
+msgid " - warnings:"
+msgstr ""
+
+#: includes/assets/js/common/mxp-ajax-helpers.js:73
+msgid "[MXP Dev Tools] Completed with warnings:"
+msgstr ""
+
+#: includes/assets/js/common/mxp-ajax-helpers.js:76
+msgid "[MXP Dev Tools] Full messages:"
+msgstr ""
+
+#: includes/assets/js/dashboard/app.js:25
+msgid ""
+"Your browser is too old! Please manually add the selected day_from= and "
+"day_to= parameters."
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:65
+#: includes/assets/js/db-optimize/app.js:84
+#: includes/assets/js/db-optimize/app.js:102
+#: includes/assets/js/db-optimize/app.js:120
+msgid ""
+"Warning! This will modify the database and cannot be undone. Make sure you "
+"have a backup before proceeding!"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:78
+msgid "Cancelled"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:96
+#: includes/assets/js/db-optimize/app.js:114
+#: includes/assets/js/db-optimize/app.js:131
+msgid "Cleanup complete!"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:137
+msgid ""
+"Warning! This will modify the database. Make sure you have a backup before "
+"proceeding!\n"
+"This removes settings left by unused plugins and themes.\n"
+"If you no longer use a plugin or theme, deactivate and delete it to speed up "
+"the cleanup scan."
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:141
+#: includes/assets/js/db-optimize/app.js:242
+#: includes/assets/js/db-optimize/app.js:336
+msgid "Processing! Please wait and do not refresh this page!"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:153
+msgid ""
+"<table><thead><tr><th colspan=\"3\">Fields to clean. Order: 1. Delete 2. "
+"Force delete </th></tr></thead><tbody>"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:154
+msgid ""
+"<tr><td><input type=\"checkbox\" id=\"del_all\" name=\"del_all\" "
+"checked><label for=\"del_all\">Delete all</label> | <input type=\"checkbox\" "
+"id=\"force_all\" name=\"force_all\" ><label for=\"force_all\">Force delete "
+"all</label></td><td><span id=\"res_\">Global options</span></td></tr>"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:158
+msgid ""
+"\">Delete field</label> | <input type=\"checkbox\" class=\"force_chk\" "
+"id=\"force_"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:158
+msgid "\">Force delete</label></td><td><span id=\"res_"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:174
+msgid "Clean Up Now"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:176
+msgid "Great! The system is clean."
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:200
+#: includes/assets/js/db-optimize/app.js:301
+#: includes/assets/js/db-optimize/app.js:395
+msgid "<font color=\"red\"> » Operation failed ("
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:200
+msgid "). Please try again later.</font>"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:209
+msgid "Forced"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:209
+msgid "Attempted"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:210
+msgid "</del><font color=\"red\"> » "
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:210
+msgid " cleanup complete!</font>"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:214
+msgid "</del><font color=\"blue\"> » Active parameter; not removed.</font>"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:227
+#: includes/assets/js/db-optimize/app.js:322
+#: includes/assets/js/db-optimize/app.js:416
+msgid ""
+"<font color=\"blue\"> (<strong>Processing! Please wait and do not refresh "
+"this page!</strong>)</font>"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:229
+#: includes/assets/js/db-optimize/app.js:324
+#: includes/assets/js/db-optimize/app.js:418
+msgid ""
+"<font color=\"orange\"> (<strong>Skipped for this operation!</strong>)</font>"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:233
+#: includes/assets/js/db-optimize/app.js:328
+#: includes/assets/js/db-optimize/app.js:422
+msgid "Cleaning... Do not refresh the page."
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:238
+msgid ""
+"Warning! This will modify the database. Make sure you have a backup before "
+"proceeding!\n"
+"This removes duplicate meta_key records from the _postmeta table."
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:256
+msgid ""
+"<table><thead><tr><th colspan=\"4\">Remove duplicate Post Meta records. The "
+"older record is removed by default.</th></tr></thead><tbody>"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:257
+msgid ""
+"<tr><td><input type=\"checkbox\" id=\"del_all_postmeta\" "
+"name=\"del_all_postmeta\" checked><label for=\"del_all_postmeta\">Delete "
+"all / Meta ID</label></td><td>Post ID</td><td>Meta Key</td><td>Meta Value</"
+"td></tr>"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:270
+#: includes/assets/js/db-optimize/app.js:364
+msgid "Delete Selected Items"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:273
+#: includes/assets/js/db-optimize/app.js:367
+msgid "No Records to Clean"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:301
+#: includes/assets/js/db-optimize/app.js:395
+msgid ")</font>"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:309
+#: includes/assets/js/db-optimize/app.js:403
+msgid "<font color=\"red\"> » Removed!</font>"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:332
+msgid ""
+"Warning! This will modify the database. Make sure you have a backup before "
+"proceeding!\n"
+"This removes duplicate meta_key records from the _usermeta table."
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:350
+msgid ""
+"<table><thead><tr><th colspan=\"4\">Remove duplicate User Meta records. The "
+"older record is removed by default.</th></tr></thead><tbody>"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:351
+msgid ""
+"<tr><td><input type=\"checkbox\" id=\"del_all_usermeta\" "
+"name=\"del_all_usermeta\" checked><label for=\"del_all_usermeta\">Delete "
+"all / Meta ID</label></td><td>User ID</td><td>Meta Key</td><td>Meta Value</"
+"td></tr>"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:426
+msgid "Are you sure you want to erase all site content and rebuild the site?"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:430
+msgid "Resetting the site... Please wait and do not leave this page!"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:432
+msgid "Delete the uploads directory?"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:433
+msgid "Delete other tables not built into WordPress?"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:434
+msgid "Keep the site settings?"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:435
+msgid ""
+"Enter a new administrator password. (Leave blank to use the current user's "
+"password.)"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:436
+msgid "Final confirmation: enter this site's domain name "
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:438
+msgid "Domain mismatch. Operation aborted."
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:454
+msgid ""
+"Site reset successful! Copy the new password below, then confirm to go to "
+"the login page."
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:456
+msgid ""
+"Site reset successful! You will now be redirected to the login page. Use "
+"your existing password to log in."
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:461
+msgid "Site reset failed!"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:473
+msgid ""
+"A database package is being created in the background. Continuing will "
+"interrupt the previous operation. Proceed?"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:479
+msgid "No database selected for export!"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:499
+msgid "Exporting and creating the package in the background!"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:537
+#: includes/assets/js/db-optimize/app.js:701
+#: includes/assets/js/db-optimize/app.js:774
+msgid "Downloading! ( "
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:565
+#: includes/assets/js/db-optimize/app.js:721
+msgid ""
+"A package is being created in the background. Continuing will interrupt the "
+"previous operation. Proceed?"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:572
+#: includes/assets/js/db-optimize/app.js:728
+msgid "Preparing..."
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:622
+msgid "Ready. Click to create the package."
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:662
+msgid "Click to Download"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:667
+msgid "Compression progress: "
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:667
+msgid "% (Do not close this page)"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:789
+msgid "Creating package"
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:790
+msgid "Creating package ("
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:798
+msgid ") Preparing download link..."
+msgstr ""
+
+#: includes/assets/js/db-optimize/app.js:819
+msgid ""
+"A package is being created in the background. Continuing will interrupt all "
+"operations. Proceed?"
+msgstr ""
+
+#: includes/assets/js/feedback-reporter/app.js:210
+msgid ""
+"Recording controls stay in this separate window. Navigating away from or "
+"refreshing the original page will not interrupt recording."
+msgstr ""
+
+#: includes/assets/js/feedback-reporter/app.js:213
+msgid "Recording, time remaining: "
+msgstr ""
+
+#: includes/assets/js/feedback-reporter/app.js:216
+msgid "Preparing recording..."
+msgstr ""
+
+#: includes/assets/js/feedback-reporter/app.js:217
+msgid "Review and Submit Recording"
+msgstr ""
+
+#: includes/assets/js/feedback-reporter/app.js:218
+msgid ""
+"Please describe the issue. The cover screenshot and recording will be "
+"submitted with your report."
+msgstr ""
+
+#: includes/assets/js/feedback-reporter/app.js:219
+msgid "Recording Preview"
+msgstr ""
+
+#: includes/assets/js/feedback-reporter/app.js:220
+msgid "Cover Screenshot Preview"
+msgstr ""
+
+#: includes/assets/js/feedback-reporter/app.js:223
+msgid "Describe the issue you just recorded"
+msgstr ""
+
+#: includes/assets/js/feedback-reporter/app.js:232
+msgid "The recording is too large. Shorten the recording and try again."
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:18
+msgid "<div class=\"notice notice-error\"><p>File exceeds the upload limit ("
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:18
+msgid " MB)</p></div>"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:29
+msgid "Checking Upload…"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:48
+msgid ""
+"<div class=\"notice notice-error\"><p>Request failed. Please try again.</p></"
+"div>"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:61
+msgid "<tr><td>Target</td><td>"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:62
+msgid "<tr><td>Installed Version</td><td>"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:63
+msgid "<tr><td>Uploaded Version</td><td>"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:64
+msgid "<tr><td>Current Status</td><td>"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:64
+msgid "<span style=\"color:green\">Active</span>"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:64
+msgid "Inactive"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:66
+msgid ""
+"<p style=\"margin-top:1em;\"><button type=\"button\" id=\"mxp_do_replace\" "
+"class=\"button button-primary\">Confirm Replacement</button> "
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:67
+msgid ""
+"<button type=\"button\" id=\"mxp_cancel_replace\" class=\"button\">Cancel</"
+"button></p>"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:69
+msgid "<p>⚠️ No matching <code>"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:69
+msgid ""
+"</code> was found on the server, so it cannot be replaced. Use the standard "
+"installation method instead.</p>"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:75
+msgid "<p>Canceled.</p>"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:79
+msgid "Replacing…"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:90
+msgid ""
+"<div class=\"notice notice-error\"><p>Replacement request failed.</p></div>"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:97
+msgid " Replacement complete!</p>"
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:101
+msgid "This "
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:101
+msgid " was <strong>active</strong> before replacement."
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:104
+msgid ""
+"<button type=\"button\" class=\"button button-primary mxp_set_status\" data-"
+"action=\"activate\">Activate</button> "
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:105
+msgid ""
+"<button type=\"button\" class=\"button mxp_set_status\" data-"
+"action=\"keep\">Keep Inactive</button> "
+msgstr ""
+
+#: includes/assets/js/plugin-replace/app.js:106
+msgid ""
+"<button type=\"button\" class=\"button mxp_rollback\">Roll Back to Previous "
+"Version</button>"
+msgstr ""
+
+#: includes/assets/js/plugins-list/app.js:20
+msgid "Installation/Update Failed"
+msgstr ""
+
+#: includes/assets/js/plugins-list/app.js:24
+msgid "Install/Update"
+msgstr ""
+
+#: includes/assets/js/plugins-list/app.js:34
+msgid "<font color=red>Installing...</font>"
+msgstr ""
+
+#: includes/assets/js/plugins-list/app.js:54
+#: includes/assets/js/search-plugins/app.js:119
+msgid "Installed successfully!"
+msgstr ""
+
+#: includes/assets/js/plugins-list/app.js:66
+msgid "<font color=red>Updating...</font>"
+msgstr ""
+
+#: includes/assets/js/plugins-list/app.js:87
+msgid "Updated successfully!"
+msgstr ""
+
+#: includes/assets/js/plugins-list/app.js:99
+msgid "<font color=red>Activating...</font>"
+msgstr ""
+
+#: includes/assets/js/plugins-list/app.js:118
+msgid "<font color=blue>Activated successfully!</br>(Refresh the page)</font>"
+msgstr ""
+
+#: includes/assets/js/plugins-list/app.js:125
+msgid ""
+"<font color=red>The plugin returned a configuration response. Refresh the "
+"page after all installations finish.</font>"
+msgstr ""
+
+#: includes/assets/js/search-plugins/app.js:90
+msgid "Plugin installation is in progress. Please wait!"
+msgstr ""
+
+#: includes/assets/js/search-plugins/app.js:95
+msgid "Activate after installation?"
+msgstr ""
+
+#: includes/assets/js/search-plugins/app.js:121
+msgid ""
+"\n"
+"\n"
+"⚠ Warning:"
+msgstr ""
+
+#: includes/assets/js/search-plugins/app.js:122
+msgid "[MXP Dev Tools] Installation succeeded with warnings:"
+msgstr ""
+
+#: includes/assets/js/search-plugins/app.js:128
+#: includes/assets/js/search-plugins/app.js:133
+msgid "Plugin Installation Failed"
+msgstr ""
+
+#: includes/assets/js/search-plugins/app.js:129
+#: includes/assets/js/search-plugins/app.js:134
+msgid ""
+"Installation failed:\n"
+"\n"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:84
+msgid ""
+"Your browser is too old. Please manually add the selected dbname= parameter."
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:94
+#: includes/assets/js/search-replace/app.js:202
+msgid "Select at least one database table!"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:98
+#: includes/assets/js/search-replace/app.js:206
+msgid "Search and replacement counts must match!"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:104
+#: includes/assets/js/search-replace/app.js:212
+msgid "Entry "
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:104
+#: includes/assets/js/search-replace/app.js:212
+msgid " must have different search and replacement values!\n"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:112
+msgid ""
+"<strong><font color=\"blue\">Running. This may take longer if many tables "
+"are being modified. Please wait.</font></strong"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:136
+msgid ""
+"<strong><font color=\"red\">An error occurred during preview. Check the "
+"browser console for details.</font></strong>"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:148
+#: includes/assets/js/search-replace/app.js:151
+#: includes/assets/js/search-replace/app.js:255
+#: includes/assets/js/search-replace/app.js:258
+msgid "Table ("
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:148
+#: includes/assets/js/search-replace/app.js:151
+#: includes/assets/js/search-replace/app.js:255
+#: includes/assets/js/search-replace/app.js:258
+msgid "), replacement set "
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:148
+#: includes/assets/js/search-replace/app.js:255
+msgid " ("
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:148
+msgid ") preview: "
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:148
+msgid " records will change. Time: "
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:148
+#: includes/assets/js/search-replace/app.js:255
+msgid " seconds.</br>\n"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:151
+msgid " group <font color=\"blue\">"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:151
+msgid " records will be changed (preview)</font></br>"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:155
+#: includes/assets/js/search-replace/app.js:262
+msgid "<strong>Replacement preview (one record)</strong></br>Field:"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:155
+#: includes/assets/js/search-replace/app.js:262
+msgid "</br>Before:<pre><code>"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:155
+#: includes/assets/js/search-replace/app.js:262
+msgid "</code></pre></br>After:<pre><code>"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:165
+#: includes/assets/js/search-replace/app.js:272
+msgid ""
+"<strong><font color=\"red\">Search and replace cannot be performed on this "
+"table.</font></strong>"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:192
+msgid ""
+"This will perform the actual database search and replace. Make sure you have "
+"a backup before proceeding!"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:219
+msgid ""
+"<strong><font color=\"red\">Running. This may take some time if many tables "
+"are being modified. Please wait.</font></strong"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:242
+msgid ""
+"<strong><font color=\"red\">An error occurred during replacement. Check the "
+"browser console for details.</font></strong>"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:255
+msgid "): "
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:255
+msgid " records changed. Time: "
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:258
+msgid " group <font color=\"red\">"
+msgstr ""
+
+#: includes/assets/js/search-replace/app.js:258
+msgid " records changed</font></br>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:12
+msgid "Update connection status and basic health data."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:13
+msgid "Refresh the list of operations supported by the Agent."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:14
+msgid "Retrieve WordPress, PHP, plugin, theme, and update information."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:15
+msgid "Request a full snapshot refresh from the remote site."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:16
+msgid "Clear the target site's object cache."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:17
+msgid "Regenerate permalink rewrite rules."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:18
+msgid "Trigger WP-Cron once to process scheduled tasks immediately."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:19
+msgid "Rotate the Hub and Agent control credential."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:20
+msgid "Generate a one-time login ticket and open the target site."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:21
+msgid ""
+"Install a plugin from a WordPress.org slug or external ZIP URL, with the "
+"option to activate it immediately."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:22
+msgid "Preview and update the specified plugin."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:23
+msgid "Preview and update the specified theme."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:24
+msgid "Preview and update WordPress to the latest minor release."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:25
+msgid "Preview and activate the specified plugin."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:26
+msgid "Preview and deactivate the specified plugin."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:30
+msgid "Connection Check"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:31
+msgid "Capability Check"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:32
+msgid "Retrieve Inventory"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:33
+msgid "Refresh Full Snapshot"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:34
+msgid "Clear Object Cache"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:35
+msgid "Regenerate Permalink Rules"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:36
+msgid "Trigger WP-Cron"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:37
+msgid "Rotate Control Credential"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:38
+msgid "Generate Login Ticket"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:39
+msgid "Install Plugin"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:40
+msgid "Update Plugin"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:41
+msgid "Update Theme"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:42
+msgid "Update WordPress"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:43
+msgid "Activate Plugin"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:44
+msgid "Deactivate Plugin"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:45
+msgid "Pair Agent"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:49
+msgid "Action"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:50
+msgid "Job ID"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:51
+msgid "Site ID"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:52
+msgid "Time"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:53
+msgid "Flush Result"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:54
+msgid "Cron Triggered"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:55
+msgid "Ticket Issued"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:56
+msgid "Target URL"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:57
+msgid "Unsupported"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:59
+msgid "HTTP Status"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:60
+msgid "Response"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:61
+msgid "Dry Run"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:62
+msgid "Execution Plan"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:63
+msgid "Target"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:65
+msgid "Version"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:66
+msgid "Plugin Slug"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:67
+msgid "Plugin File"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:68
+msgid "Installed File"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:69
+msgid "Installation Source"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:70
+#: includes/assets/js/site-manager/app.js:227
+msgid "Installed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:71
+msgid "Activate After Installation"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:72
+msgid "File Operations Allowed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:73
+msgid "Installation Completed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:74
+msgid "Activation Completed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:75
+msgid "Current Activation Status"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:76
+msgid "Requested activation status"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:77
+msgid "Activation status after action"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:78
+msgid "Changed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:79
+msgid "Before action"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:80
+msgid "Version after action"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:82
+msgid "Source type"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:83
+msgid "ZIP download URL"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:84
+msgid "Download host"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:85
+msgid "Expected slug"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:86
+#: includes/assets/js/site-manager/app.js:87
+msgid "Detected plugin files"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:92
+msgid "Status Sync"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:92
+msgid "Read or refresh remote status without changing site settings."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:93
+msgid "Maintenance Tools"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:93
+msgid "Run routine maintenance tasks immediately."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:153
+msgid "Plugins: "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:153
+#: includes/assets/js/site-manager/app.js:154
+#: includes/assets/js/site-manager/app.js:155
+msgid " items"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:154
+msgid "Plugin updates: "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:155
+msgid "Theme updates: "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:156
+msgid "Captured "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:188
+msgid "Core"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:188
+msgid "Update available"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:200
+#: includes/assets/js/site-manager/app.js:552
+msgid "Installed Theme"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:215
+msgid "<p class=\"mxp-sm-output-lead\">Completed \""
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:215
+msgid "\". Below is a readable summary of this snapshot.</p>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:217
+msgid "Core update available"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:217
+msgid "Core is up to date"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:221
+msgid "Active theme"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:221
+msgid "Version "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:222
+msgid "Captured at"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:222
+msgid "Reported by Agent"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:225
+msgid "Total plugins"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:225
+msgid "Active "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:225
+msgid " / inactive "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:226
+msgid "Plugin updates"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:226
+#: includes/assets/js/site-manager/app.js:228
+msgid "Action required"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:227
+msgid "Total themes"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:228
+msgid "Theme updates"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:229
+msgid "Verify the alternate scheduler"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:229
+msgid "Can be triggered by WordPress"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:230
+msgid "File modifications"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:230
+msgid "Allowed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:230
+msgid "Cannot install or update from the admin"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:230
+msgid "Changes allowed from the admin"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:231
+msgid "Time zone"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:231
+#: includes/assets/js/site-manager/app.js:232
+msgid "Site setting"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:232
+msgid "Locale"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:235
+msgid ""
+"<h4>Available Updates</h4><table class=\"widefat striped mxp-sm-result-"
+"table\"><thead><tr><th>Type</th><th>Item</th><th>Current Version</"
+"th><th>Update To</th></tr></thead><tbody>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:240
+msgid ""
+"<p class=\"mxp-sm-empty-result\">This snapshot reports no available updates "
+"for WordPress, plugins, or themes.</p>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:243
+msgid "<li><span>Job ID</span><strong>#"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:244
+msgid "<li><span>Action</span><strong>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:257
+msgid " records"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:320
+#: includes/assets/js/site-manager/app.js:323
+msgid "Processing…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:321
+msgid "Please wait. Do not click again."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:381
+msgid "Completed."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:386
+#: includes/assets/js/site-manager/app.js:415
+msgid "Request failed."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:391
+#: includes/assets/js/site-manager/app.js:417
+msgid "Request failed. Please try again later."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:460
+msgid "Total sites"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:460
+msgid "Imported"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:461
+msgid "Healthy"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:462
+msgid "Needs attention"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:463
+msgid "Updates needed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:463
+msgid "Plugins/themes"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:464
+msgid "Paired"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:464
+msgid "Remote control available"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:465
+msgid "Failed Jobs"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:465
+msgid "Needs Review"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:472
+msgid ""
+"<p class=\"description\">No site configurations have been imported yet.</p>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:475
+msgid ""
+"<th>Site</th><th>Status</th><th>Environment</th><th>Updates</th><th>Pairing</"
+"th><th>Last Sync</th><th>Actions</th>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:485
+msgid "\">View</button> "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:486
+msgid "\">Log In</button> "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:487
+msgid "\">Remove</button></td>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:496
+msgid "Remote job completed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:497
+msgid "Remote job failed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:498
+msgid "Remote job created"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:499
+msgid "Pairing completed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:500
+msgid "Pairing failed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:501
+msgid "Site imported"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:502
+msgid "Metadata updated"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:503
+msgid "Pairing revoked"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:519
+msgid "Success"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:524
+msgid "<p class=\"description\">No events yet.</p>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:532
+msgid "<p class=\"description\">No job history yet.</p>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:533
+msgid ""
+"<table class=\"widefat striped mxp-sm-jobs\"><thead><tr><th>ID</"
+"th><th>Action</th><th>Status</th><th>Created</th></tr></thead><tbody>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:551
+msgid "Updates: "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:553
+msgid "Last Sync"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:560
+msgid ""
+"<label>Environment<select class=\"mxp-sm-env\"><option "
+"value=\"unknown\">Uncategorized</option><option "
+"value=\"production\">production</option><option value=\"staging\">staging</"
+"option><option value=\"development\">development</option></select></label>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:561
+msgid "<label>Tags<input type=\"text\" class=\"mxp-sm-tags\" value=\""
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:562
+msgid "<label>Client<input type=\"text\" class=\"mxp-sm-client\" value=\""
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:562
+msgid "\" placeholder=\"Client name\"></label>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:563
+msgid ""
+"<label class=\"mxp-sm-wide\">Notes<textarea class=\"mxp-sm-note\" "
+"placeholder=\"Maintenance notes\">"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:564
+msgid "\">Save Site Details</button>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:576
+msgid ""
+"<div class=\"mxp-sm-action-group\"><h4>Connection</h4><p>Importing a site "
+"configuration pairs it automatically. Retry here only if the target site is "
+"temporarily unreachable or fails a security check.</p><div class=\"mxp-sm-"
+"action-list\"><button type=\"button\" class=\"button button-primary mxp-sm-"
+"pair\" data-site=\""
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:576
+msgid "\">Re-pair Agent</button></div></div>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:581
+msgid "\">Revoke Pairing</button></div>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:590
+msgid ""
+"<p class=\"description\">This site is paired, but the Agent has not reported "
+"any available actions. Run Capabilities or Inventory first.</p>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:597
+msgid "<option value=\"\">No options available</option>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:607
+msgid "<option value=\"\">Choose an action</option>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:609
+msgid ">Update to "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:612
+msgid ">Activate</option>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:615
+msgid ">Deactivate</option>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:634
+msgid ""
+"<div class=\"mxp-sm-batch-toolbar\"><div><p class=\"description\">Feature "
+"matrix: Each plugin row shows only actions available for its current status, "
+"available updates, and Agent capabilities. Click “Add to Batch” at the end "
+"of a row or select items, then click “Preflight and Prepare,” confirm once, "
+"and run them in sequence.</p><strong class=\"mxp-sm-selected-count\">0 "
+"actions selected</strong></div><button type=\"button\" class=\"button button-"
+"primary mxp-sm-batch-plan\" data-site=\""
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:634
+msgid "\" disabled>Select Items to Run First</button></div>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:635
+msgid ""
+"<table class=\"widefat striped mxp-sm-change-table\"><thead><tr><th>Select</"
+"th><th>Plugin</th><th>Current Status</th><th>Current Version</"
+"th><th>Available Version</th><th>Action to Run</th><th>Run</th></tr></"
+"thead><tbody>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:641
+msgid "<span class=\"mxp-sm-badge mxp-sm-badge-ok\">Active</span>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:641
+msgid "<span class=\"mxp-sm-badge mxp-sm-badge-unknown\">Inactive</span>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:645
+#: includes/assets/js/site-manager/app.js:740
+msgid "Add to Batch"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:645
+#: includes/assets/js/site-manager/app.js:740
+msgid "No Actions Available"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:650
+msgid ""
+"<div class=\"mxp-sm-change-card mxp-sm-install-card\"><h4>Add Plugin</"
+"h4><p>Supports a WordPress.org slug or external ZIP download URL, such as a "
+"GitHub release or private package URL. All sources are preflighted and "
+"require confirmation. External ZIP URLs must use <code>http/https</code> and "
+"have a <code>.zip</code> path.</p><div class=\"mxp-sm-form-"
+"grid\"><label>Source Type<select class=\"mxp-sm-install-source\"><option "
+"value=\"wordpress_org\">WordPress.org slug</option><option "
+"value=\"zip_url\">External ZIP URL / GitHub release</option></select></"
+"label><label>Post-install Action<select class=\"mxp-sm-install-plugin-"
+"activate\"><option value=\"0\">Install only; do not activate</option><option "
+"value=\"1\">Install and activate</option></select></label><label class=\"mxp-"
+"sm-wide mxp-sm-install-source-fields mxp-sm-install-wordpress-"
+"org\">WordPress.org plugin slug<input type=\"text\" class=\"mxp-sm-install-"
+"plugin-slug\" placeholder=\"classic-editor\" "
+"autocomplete=\"off\"><small>Best for plugins in the official directory. "
+"Preflight retrieves the plugin name, version, and installation status.</"
+"small></label><label class=\"mxp-sm-wide mxp-sm-install-source-fields mxp-sm-"
+"install-zip-url\" hidden>ZIP Download URL<input type=\"url\" class=\"mxp-sm-"
+"install-plugin-url\" placeholder=\"https://example.com/plugin.zip\" "
+"autocomplete=\"off\"><small>Best for plugins outside the WordPress "
+"repository, GitHub releases, or vendor ZIP files. Make sure the source is "
+"trusted and the ZIP contains a valid WordPress plugin.</small></label><label "
+"class=\"mxp-sm-wide mxp-sm-install-source-fields mxp-sm-install-zip-url\" "
+"hidden>Expected Plugin Slug (Optional)<input type=\"text\" class=\"mxp-sm-"
+"install-plugin-zip-slug\" placeholder=\"vendor-plugin\" "
+"autocomplete=\"off\"><small>If you know the plugin folder slug, enter it to "
+"help detect existing installations and improve result display.</small></"
+"label></div><button type=\"button\" class=\"button mxp-sm-change-preview\" "
+"data-action=\"install_plugin\" data-site=\""
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:650
+#: includes/assets/js/site-manager/app.js:653
+#: includes/assets/js/site-manager/app.js:656
+msgid "\">Preflight and Confirm</button></div>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:653
+msgid ""
+"<div class=\"mxp-sm-change-card\"><h4>Theme Updates</h4><p>Theme updates are "
+"run safely one at a time.</p><select class=\"mxp-sm-change-target\" data-"
+"action=\"update_theme\">"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:656
+msgid ""
+"<div class=\"mxp-sm-change-card\"><h4>WordPress Minor Update</h4><p>Only "
+"minor updates within the same major version are allowed.</p><button "
+"type=\"button\" class=\"button mxp-sm-change-preview\" data-"
+"action=\"update_core_minor\" data-site=\""
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:659
+msgid ""
+"<p class=\"description\">This Agent has not reported any change actions, or "
+"there are no items available for batch processing.</p>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:686
+msgid "External ZIP"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:712
+msgid "<h4>Preflight Results</h4>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:713
+msgid "<li>Ready to run; no additional fields were returned.</li>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:714
+msgid "\">Confirm and Run</button>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:733
+msgid "Selected "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:733
+msgid " actions"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:734
+msgid "Preflight and prepare "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:734
+msgid " selected items"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:734
+msgid "Select Items to Run First"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:740
+msgid "Added"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:760
+msgid "Ready to run"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:763
+msgid "<h4>Batch Preflight Results</h4><p>Will run "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:763
+msgid ""
+" actions in sequence; each action has received its corresponding server "
+"confirmation token.</p>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:764
+msgid ""
+"<table class=\"widefat striped\"><thead><tr><th>#</th><th>Action</"
+"th><th>Target</th><th>Summary</th></tr></thead><tbody>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:765
+msgid "\">Confirm and Run Selected Items</button>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:772
+msgid ""
+"<section class=\"mxp-sm-panel\"><h2>Site Details</h2><p "
+"class=\"description\">Select a site to view its details.</p></section>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:776
+msgid ""
+"<div class=\"mxp-sm-detail-hero\"><div><p class=\"mxp-sm-kicker\">Site "
+"Details</p><h2>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:778
+msgid "<div class=\"mxp-sm-section\"><h3>Health Summary</h3>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:779
+msgid ""
+"<div class=\"mxp-sm-two-col\"><div class=\"mxp-sm-section\"><h3>Site "
+"Information</h3>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:779
+msgid "</div><div class=\"mxp-sm-section\"><h3>Recent Jobs</h3>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:780
+msgid "<div class=\"mxp-sm-section\"><h3>Remote Actions</h3>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:781
+msgid ""
+"<div class=\"mxp-sm-section\"><h3>Change Actions</h3><p "
+"class=\"description\">The plugin supports table-based batch preflight checks "
+"and one-time confirmation; high-risk actions still require a server "
+"confirmation token first to prevent accidental execution.</p>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:782
+msgid "<div class=\"mxp-sm-section\"><h3>Recent Events</h3>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:794
+msgid ""
+"<table class=\"widefat striped mxp-sm-result-table\"><thead><tr><th>Result</"
+"th><th>Action</th><th>Target</th><th>Job</th><th>Details</th></tr></"
+"thead><tbody>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:802
+msgid "Succeeded "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:802
+msgid " of "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:802
+msgid " actions."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:808
+msgid "Import Complete, Pairing Incomplete"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:809
+msgid "Site settings were saved, but pairing is incomplete."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:810
+msgid "Target site"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:810
+msgid "Pairing is incomplete."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:811
+msgid ""
+"After fixing connection, HTTPS, Agent version, or permission issues, retry "
+"pairing in the site details."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:833
+msgid ""
+"<div class=\"mxp-sm-toolbar\"><button type=\"button\" id=\"import_site\" "
+"class=\"button import\">Import and Pair Site</button><button type=\"button\" "
+"id=\"export_site\" class=\"button export\">Export This Site's Settings</"
+"button><button type=\"button\" id=\"reset_site_passkey\" class=\"button "
+"reset\">Reset Site Key</button><button type=\"button\" id=\"mxp-sm-refresh\" "
+"class=\"button\">Refresh</button></div>"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:849
+msgid "The target site URL is invalid."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:850
+msgid "The target site URL protocol is not supported."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:870
+msgid "Export Data for This Site"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:870
+msgid ""
+"Export string generated. Copy it and paste it into another Site Manager Hub "
+"to import."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:873
+msgid "Export data copied to the clipboard."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:877
+msgid ""
+"The browser blocked automatic copying. Copy it manually from the text box "
+"below."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:883
+msgid "Manually copy the export data from the text box below."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:888
+msgid "Refreshing dashboard…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:888
+msgid "Dashboard updated."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:898
+msgid "Opened this site's admin."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:903
+msgid "Generating login ticket…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:903
+msgid "Login ticket generated. Opening the target site."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:908
+msgid "Remove site “"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:908
+msgid ""
+"”? This will delete the site settings and pairing credentials saved on the "
+"Hub, but will not delete the target site."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:909
+msgid "Removing site…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:909
+msgid "Site removed."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:912
+msgid "Generating export data…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:914
+msgid ""
+"Paste the site export data. Secure pairing will be attempted immediately "
+"after import:"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:918
+msgid "Site imported and paired."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:921
+msgid ""
+"Site imported, but pairing is incomplete. Review the reason below and try "
+"again."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:925
+msgid "Importing and pairing site…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:925
+msgid "Site imported."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:929
+msgid ""
+"Reset the key for this site? Existing export strings will become invalid."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:930
+msgid "Resetting site key…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:930
+msgid "Site key reset."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:935
+msgid "Saving site data…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:935
+msgid "Site data saved."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:937
+msgid "Pairing Agent…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:937
+msgid "Agent paired."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:939
+msgid "Revoke remote control pairing?"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:940
+msgid "Revoking pairing…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:940
+msgid "Pairing revoked."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:951
+msgid "The login ticket target URL is invalid."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:952
+msgid "Remote login tickets require an HTTPS target."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:956
+msgid "Running "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:957
+#: includes/assets/js/site-manager/app.js:964
+msgid " completed."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:959
+msgid " failed: "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:959
+#: includes/assets/js/site-manager/app.js:1083
+#: includes/assets/js/site-manager/app.js:1109
+msgid "Request failed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:992
+msgid "Select at least one plugin action."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:996
+msgid "Running batch preflight for "
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:996
+msgid " actions…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1002
+#: includes/assets/js/site-manager/app.js:1074
+msgid "Preflight confirmation data is missing."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1007
+msgid "Batch preflight complete. Confirm to proceed."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1011
+msgid "Batch preflight failed."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1012
+msgid "Batch preflight failed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1021
+#: includes/assets/js/site-manager/app.js:1099
+msgid "Confirmation data has expired. Run the preflight again."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1025
+msgid "Running batch actions…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1033
+#: includes/assets/js/site-manager/app.js:1114
+msgid "Completed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1036
+msgid "Batch Actions Complete"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1036
+msgid ""
+"Selected actions were run in sequence. Resync Inventory for the latest "
+"status."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1037
+msgid "Batch actions completed."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1041
+msgid "Execution failed"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1042
+msgid "Batch Actions Interrupted"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1042
+msgid ""
+"Remaining actions were stopped. Review the error and run the preflight again."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1043
+msgid "Batch actions failed."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1056
+msgid "Enter the external ZIP download URL first."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1061
+msgid "Enter an http/https download URL with a path ending in .zip."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1066
+msgid "Enter the WordPress.org plugin slug first."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1073
+msgid ""
+"Preflight completed, but no confirmation data was received. Refresh and try "
+"again."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1079
+msgid "Generating change preview…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1080
+msgid "Preview complete. Changes will only be applied after confirmation."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1083
+msgid "Preview failed:"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1106
+msgid "Applying changes…"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1107
+msgid "Changes applied."
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1109
+msgid "Changes failed:"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1114
+msgid "Changes applied"
+msgstr ""
+
+#: includes/assets/js/site-manager/app.js:1114
+msgid ""
+"The latest status has been saved. To refresh the asset list, run “Load Asset "
+"Information” again."
+msgstr ""
+
+#: includes/assets/js/themeforest-list/app.js:11
+msgid "Installation failed"
+msgstr ""
+
+#: includes/assets/js/themeforest-list/app.js:22
+#: includes/assets/js/themeforest-list/app.js:52
+msgid "Downloading and installing…"
+msgstr ""
+
+#: includes/assets/js/themeforest-list/app.js:34
+#: includes/assets/js/themeforest-list/app.js:70
+msgid "Installed successfully"
+msgstr ""
+
+#: includes/assets/js/themeforest-list/app.js:37
+msgid "[MXP Dev Tools] Theme installed with warnings:"
+msgstr ""
+
+#: includes/assets/js/themeforest-list/app.js:73
+msgid "[MXP Dev Tools] Plugin installed with warnings:"
+msgstr ""
+
+#: includes/assets/js/themeforest-list/app.js:85
+msgid "Activating…"
+msgstr ""
+
+#: includes/assets/js/themeforest-list/app.js:100
+msgid "Activated successfully"
+msgstr ""
+
+#: includes/assets/js/themeforest-list/app.js:102
+msgid "Activation failed"
+msgstr ""
+
+#. Plugin Name of the plugin
+#: mxp-feedback-reporter.php
+msgid "Dev Tools: Feedback Reporter - Mxp.TW"
+msgstr ""
+
+#. Description of the plugin
+#: mxp-feedback-reporter.php
+msgid ""
+"Let users capture, annotate, and securely submit front-end and admin screen "
+"reports."
+msgstr ""
+
+#. Plugin Name of the plugin
+#: mxp-login-path.php
+msgid "Dev Tools: Hide Login Page - Mxp.TW"
+msgstr ""
+
+#. Description of the plugin
+#: mxp-login-path.php
+msgid ""
+"Hide the default login URL and use the path configured by MDT_LOGIN_PATH."
+msgstr ""
+
+#. Plugin Name of the plugin
+#: mxp-site-manager.php
+msgid "Dev Tools: Site Manager - Mxp.TW"
+msgstr ""
+
+#. Description of the plugin
+#: mxp-site-manager.php
+msgid "Manage multiple WordPress sites from one secure operations console."
+msgstr ""
+
+#. Plugin Name of the plugin
+#: mxp-snippets.php
+msgid "Dev Tools: Snippets - Mxp.TW"
+msgstr ""
+
+#. Description of the plugin
+#: mxp-snippets.php
+msgid ""
+"Configurable WordPress behavior, security, privacy, login, and maintenance "
+"snippets."
+msgstr ""

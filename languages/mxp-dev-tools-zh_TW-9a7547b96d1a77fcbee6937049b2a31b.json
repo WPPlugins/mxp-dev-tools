@@ -1,0 +1,36 @@
+{
+    "translation-revision-date": "2026-12-02T14:43:35+08:00",
+    "generator": "WP-CLI\/2.12.0",
+    "source": "includes\/assets\/js\/search-plugins\/app.js",
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "zh_TW",
+                "plural-forms": "nplurals=1; plural=0;"
+            },
+            "Installed successfully!": [
+                "\u5b89\u88dd\u6210\u529f\uff01"
+            ],
+            "Plugin installation is in progress. Please wait!": [
+                "\u5916\u639b\u5b89\u88dd\u4e2d\uff0c\u8acb\u7a0d\u5019\uff01"
+            ],
+            "Activate after installation?": [
+                "\u5b89\u88dd\u5f8c\u662f\u5426\u76f4\u63a5\u555f\u7528\uff1f"
+            ],
+            "\n\n\u26a0 Warning:": [
+                "\n\n\u26a0 \u9644\u5e36\u8b66\u544a\uff1a"
+            ],
+            "[MXP Dev Tools] Installation succeeded with warnings:": [
+                "[MXP Dev Tools] \u5b89\u88dd\u6210\u529f\u4f46\u6709\u8b66\u544a:"
+            ],
+            "Plugin Installation Failed": [
+                "\u5916\u639b\u5b89\u88dd\u5931\u6557"
+            ],
+            "Installation failed:\n\n": [
+                "\u5b89\u88dd\u5931\u6557\uff1a\n\n"
+            ]
+        }
+    }
+}

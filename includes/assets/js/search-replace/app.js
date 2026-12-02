@@ -7,6 +7,7 @@
  * @Gist https://gist.github.com/pavelmaca/942485
  */
 (function($) {
+    var __ = window.wp.i18n.__;
     var AjaxQueue = function(options) {
         this.options = options || {};
         var oldComplete = options.complete || function() {};
@@ -80,7 +81,7 @@
                 searchParams.set("dbname", $(this).val());
                 window.location.search = searchParams.toString();
             } else {
-                alert('你瀏覽器也太舊了！請手動補上 dbname= 選擇的參數吧！');
+                alert(__('Your browser is too old. Please manually add the selected dbname= parameter.', 'mxp-dev-tools'));
             }
         });
         $('#replace_preview').click(function() {
@@ -90,17 +91,17 @@
             var replace_to = $('#replace_to').val().split('\n');
             console.log(tables, replace_from, replace_to);
             if (tables.length == 0) {
-                alert('必須至少選一個資料表！');
+                alert(__('Select at least one database table!', 'mxp-dev-tools'));
                 return;
             }
             if (replace_from.length != replace_to.length) {
-                alert('搜尋與取代的數量必須一致！');
+                alert(__('Search and replacement counts must match!', 'mxp-dev-tools'));
                 return;
             }
             var err = '';
             for (var i = replace_from.length - 1; i >= 0; i--) {
                 if (replace_from[i] == replace_to[i]) {
-                    err += '第 ' + (i + 1) + ' 筆的搜尋與取代不得相同！\n';
+                    err += __('Entry ', 'mxp-dev-tools') + (i + 1) + __(' must have different search and replacement values!\n', 'mxp-dev-tools');
                 }
             }
             if (err != '') {
@@ -108,7 +109,7 @@
                 return;
             }
             // preview_result 
-            $('#preview_result').html('<strong><font color="blue">執行中，如果修改的資料表數量很多，需要花費多一點時間，請耐心等待。</font></strong');
+            $('#preview_result').html(__('<strong><font color="blue">Running. This may take longer if many tables are being modified. Please wait.</font></strong', 'mxp-dev-tools'));
             $('#replace_preview').prop('disabled', true);
             var pendingRequests = tables.length * replace_from.length;
             //重置「操作」資訊
@@ -132,7 +133,7 @@
                         },
                         error: function(res) {
                             console.log('Error', res);
-                            $('#preview_result').html('<strong><font color="red">預覽操作發生錯誤，請查看瀏覽器 Console 取得詳細資訊。</font></strong>');
+                            $('#preview_result').html(__('<strong><font color="red">An error occurred during preview. Check the browser console for details.</font></strong>', 'mxp-dev-tools'));
                         },
                         success: function(res) {
                             var _self = this;
@@ -144,14 +145,14 @@
                                 for (var i = res.data.report.length - 1; i >= 0; i--) {
                                     changed[i] = [];
                                     var current_report = res.data.report[i];
-                                    str += '資料表（' + _self.table + '）第 ' + (_self.r_index + 1) + ' 組的（' + _self.replace_from + ' -> ' + _self.replace_to + '）預覽：' + current_report.change + '/' + current_report.rows + ' 筆數即將改變。耗時：' + (Math.round((current_report.end - current_report.start) * 100) / 100) + ' 秒。</br>\n';
+                                    str += __('Table (', 'mxp-dev-tools') + _self.table + __('), replacement set ', 'mxp-dev-tools') + (_self.r_index + 1) + __(' (', 'mxp-dev-tools') + _self.replace_from + ' -> ' + _self.replace_to + __(') preview: ', 'mxp-dev-tools') + current_report.change + '/' + current_report.rows + __(' records will change. Time: ', 'mxp-dev-tools') + (Math.round((current_report.end - current_report.start) * 100) / 100) + __(' seconds.</br>\n', 'mxp-dev-tools');
                                     var tables = current_report.table_reports;
                                     Object.keys(tables).forEach(function(key) {
-                                        $('#' + key).html('資料表（' + _self.table + '）第 ' + (_self.r_index + 1) + ' 組 <font color="blue">' + tables[key].change + ' 筆資料即將改變（預覽）</font></br>' + $('#' + key).html());
+                                        $('#' + key).html(__('Table (', 'mxp-dev-tools') + _self.table + __('), replacement set ', 'mxp-dev-tools') + (_self.r_index + 1) + __(' group <font color="blue">', 'mxp-dev-tools') + tables[key].change + __(' records will be changed (preview)</font></br>', 'mxp-dev-tools') + $('#' + key).html());
                                         if (tables[key].change > 0 && tables[key].changes.length > 0) {
                                             var show_change = tables[key].changes[0];
                                             console.log(key, show_change);
-                                            changed[i].push('<strong>取代變化（預覽一筆）</strong></br>欄位：' + show_change.column + '</br>改變前：<pre><code>' + escape(show_change.from) + '</code></pre></br>改變後：<pre><code>' + escape(show_change.to) + '</code></pre></br>\n');
+                                            changed[i].push(__('<strong>Replacement preview (one record)</strong></br>Field:', 'mxp-dev-tools') + show_change.column + __('</br>Before:<pre><code>', 'mxp-dev-tools') + escape(show_change.from) + __('</code></pre></br>After:<pre><code>', 'mxp-dev-tools') + escape(show_change.to) + '</code></pre></br>\n');
                                         }
                                     });
                                     if (changed[i][0] !== undefined) {
@@ -161,7 +162,7 @@
                                 str += changed_str;
                                 $('#preview_result').html('<font color="blue">' + str + '</font>' + $('#preview_result').html());
                                 if ($('#' + _self.table).html() == '') {
-                                    $('#' + _self.table).html('<strong><font color="red">此資料表無法進行取代的作業。</font></strong>');
+                                    $('#' + _self.table).html(__('<strong><font color="red">Search and replace cannot be performed on this table.</font></strong>', 'mxp-dev-tools'));
                                 }
                             } else {
                                 console.log(res.data);
@@ -188,7 +189,7 @@
             }
         });
         $('#go_replace').click(function() {
-            var yes = confirm('接下來會進行真正的資料庫搜尋與取代操作，確保有備份好資料再進行！');
+            var yes = confirm(__('This will perform the actual database search and replace. Make sure you have a backup before proceeding!', 'mxp-dev-tools'));
             if (yes == false) {
                 return;
             }
@@ -198,24 +199,24 @@
             var replace_to = $('#replace_to').val().split('\n');
             console.log(tables, replace_from, replace_to);
             if (tables.length == 0) {
-                alert('必須至少選一個資料表！');
+                alert(__('Select at least one database table!', 'mxp-dev-tools'));
                 return;
             }
             if (replace_from.length != replace_to.length) {
-                alert('搜尋與取代的數量必須一致！');
+                alert(__('Search and replacement counts must match!', 'mxp-dev-tools'));
                 return;
             }
             var err = '';
             for (var i = replace_from.length - 1; i >= 0; i--) {
                 if (replace_from[i] == replace_to[i]) {
-                    err += '第 ' + (i + 1) + ' 筆的搜尋與取代不得相同！\n';
+                    err += __('Entry ', 'mxp-dev-tools') + (i + 1) + __(' must have different search and replacement values!\n', 'mxp-dev-tools');
                 }
             }
             if (err != '') {
                 alert(err);
                 return;
             }
-            $('#replace_result').html('<strong><font color="red">執行中，如果修改的資料表數量很多，需要花費多一點時間，請耐心等待。</font></strong');
+            $('#replace_result').html(__('<strong><font color="red">Running. This may take some time if many tables are being modified. Please wait.</font></strong', 'mxp-dev-tools'));
             $('#go_replace').prop('disabled', true);
             var pendingRequests = tables.length * replace_from.length;
             $('.table_result').each(function(i, e) {
@@ -238,7 +239,7 @@
                         },
                         error: function(res) {
                             console.log('Error', res);
-                            $('#replace_result').html('<strong><font color="red">取代操作發生錯誤，請查看瀏覽器 Console 取得詳細資訊。</font></strong>');
+                            $('#replace_result').html(__('<strong><font color="red">An error occurred during replacement. Check the browser console for details.</font></strong>', 'mxp-dev-tools'));
                             // Button is restored after every queued request completes.
                         },
                         success: function(res) {
@@ -251,14 +252,14 @@
                                 for (var i = res.data.report.length - 1; i >= 0; i--) {
                                     changed[i] = [];
                                     var current_report = res.data.report[i];
-                                    str += '資料表（' + _self.table + '）第 ' + (_self.r_index + 1) + ' 組的（' + _self.replace_from + ' -> ' + _self.replace_to + '）：' + current_report.change + '/' + current_report.rows + ' 筆數改變。耗時：' + (Math.round((current_report.end - current_report.start) * 100) / 100) + ' 秒。</br>\n';
+                                    str += __('Table (', 'mxp-dev-tools') + _self.table + __('), replacement set ', 'mxp-dev-tools') + (_self.r_index + 1) + __(' (', 'mxp-dev-tools') + _self.replace_from + ' -> ' + _self.replace_to + __('): ', 'mxp-dev-tools') + current_report.change + '/' + current_report.rows + __(' records changed. Time: ', 'mxp-dev-tools') + (Math.round((current_report.end - current_report.start) * 100) / 100) + __(' seconds.</br>\n', 'mxp-dev-tools');
                                     var tables = current_report.table_reports;
                                     Object.keys(tables).forEach(function(key) {
-                                        $('#' + key).html('資料表（' + _self.table + '）第 ' + (_self.r_index + 1) + ' 組 <font color="red">' + tables[key].change + ' 筆資料已改變</font></br>' + $('#' + key).html());
+                                        $('#' + key).html(__('Table (', 'mxp-dev-tools') + _self.table + __('), replacement set ', 'mxp-dev-tools') + (_self.r_index + 1) + __(' group <font color="red">', 'mxp-dev-tools') + tables[key].change + __(' records changed</font></br>', 'mxp-dev-tools') + $('#' + key).html());
                                         if (tables[key].change > 0 && tables[key].changes.length > 0) {
                                             var show_change = tables[key].changes[0];
                                             console.log(key, show_change);
-                                            changed[i].push('<strong>取代變化（預覽一筆）</strong></br>欄位：' + show_change.column + '</br>改變前：<pre><code>' + escape(show_change.from) + '</code></pre></br>改變後：<pre><code>' + escape(show_change.to) + '</code></pre></br>\n');
+                                            changed[i].push(__('<strong>Replacement preview (one record)</strong></br>Field:', 'mxp-dev-tools') + show_change.column + __('</br>Before:<pre><code>', 'mxp-dev-tools') + escape(show_change.from) + __('</code></pre></br>After:<pre><code>', 'mxp-dev-tools') + escape(show_change.to) + '</code></pre></br>\n');
                                         }
                                     });
                                     if (changed[i][0] !== undefined) {
@@ -268,7 +269,7 @@
                                 str += changed_str;
                                 $('#replace_result').html('<font color="red">' + str + '</font>' + $('#replace_result').html());
                                 if ($('#' + _self.table).html() == '') {
-                                    $('#' + _self.table).html('<strong><font color="red">此資料表無法進行取代的作業。</font></strong>');
+                                    $('#' + _self.table).html(__('<strong><font color="red">Search and replace cannot be performed on this table.</font></strong>', 'mxp-dev-tools'));
                                 }
                             } else {
                                 console.log(res.data);

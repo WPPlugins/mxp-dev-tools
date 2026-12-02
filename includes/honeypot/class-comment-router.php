@@ -74,7 +74,7 @@ final class MDTHoneypotCommentRouter {
 		$context = $this->submitted_post_id();
 		$result = $this->honeypot->validate_submission('comment', $context);
 		if (is_wp_error($result)) {
-			wp_die($route['display_text'], '403 Forbidden', array('response' => 403));
+			wp_die($route['display_text'], 'Request blocked', array('response' => 403));
 		}
 	}
 

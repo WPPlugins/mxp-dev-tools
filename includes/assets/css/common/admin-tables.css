@@ -1,0 +1,172 @@
+/* Plugin-owned admin tables only. Never target WordPress or third-party tables globally. */
+.mxp-admin-table-scroll,
+.mxp-themeforest-results,
+#mxp #go_clean_options_result,
+#mxp #go_clean_postmeta_result,
+#mxp #go_clean_usermeta_result,
+.mxp-sm-wrap .dataTables_wrapper,
+.mxp-sm-wrap .mxp-sm-section,
+.mxp-sm-wrap .mxp-sm-plan,
+.mxp-sm-wrap .mxp-sm-output,
+.mxp-feedback-log-table-wrap,
+.mxp-domain-expiry-admin .mxp-domain-expiry-table-wrap {
+	max-width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+#mxp .mxp-admin-table,
+#mxp > table:not(.form-table),
+.mxp-themeforest-results table,
+#mxp #go_clean_options_result table,
+#mxp #go_clean_postmeta_result table,
+#mxp #go_clean_usermeta_result table {
+	width: 100%;
+	border: 1px solid #c3c4c7;
+	border-collapse: collapse;
+	border-spacing: 0;
+	background: #fff;
+}
+
+#mxp .mxp-admin-table th,
+#mxp .mxp-admin-table td,
+#mxp > table:not(.form-table) th,
+#mxp > table:not(.form-table) td,
+.mxp-themeforest-results th,
+.mxp-themeforest-results td,
+#mxp #go_clean_options_result th,
+#mxp #go_clean_options_result td,
+#mxp #go_clean_postmeta_result th,
+#mxp #go_clean_postmeta_result td,
+#mxp #go_clean_usermeta_result th,
+#mxp #go_clean_usermeta_result td {
+	padding: 10px 12px;
+	border-bottom: 1px solid #dcdcde;
+	vertical-align: top;
+	text-align: left;
+	overflow-wrap: anywhere;
+}
+
+#mxp .mxp-admin-table th,
+#mxp > table:not(.form-table) th,
+.mxp-themeforest-results th,
+#mxp #go_clean_options_result th,
+#mxp #go_clean_postmeta_result th,
+#mxp #go_clean_usermeta_result th {
+	background: #f6f7f7;
+	font-weight: 600;
+}
+
+#mxp .mxp-admin-table tbody tr:last-child td,
+#mxp > table:not(.form-table) tbody tr:last-child td,
+.mxp-themeforest-results tbody tr:last-child td,
+#mxp #go_clean_options_result tbody tr:last-child td,
+#mxp #go_clean_postmeta_result tbody tr:last-child td,
+#mxp #go_clean_usermeta_result tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+
+#mxp .mxp-plugins-list-table .wp-list-table {
+	min-width: 840px;
+	table-layout: auto;
+}
+
+#mxp .mxp-plugins-list-table .column-id {
+	width: 8ch;
+	min-width: 8ch;
+}
+
+#mxp .mxp-plugins-list-table .column-cb {
+	width: 3em;
+	min-width: 3em;
+}
+
+#mxp .mxp-plugins-list-table .column-name {
+	min-width: 14em;
+}
+
+#mxp .mxp-plugins-list-table .column-status {
+	min-width: 10em;
+}
+
+#mxp .mxp-plugins-list-table .column-description {
+	min-width: 26em;
+}
+
+.mxp-sm-wrap .widefat,
+.mxp-feedback-log-table,
+body.settings_page_mdt-two-factor-policy .widefat,
+.mxp-domain-expiry-admin .widefat {
+	table-layout: auto;
+}
+
+.mxp-sm-wrap .widefat th,
+.mxp-sm-wrap .widefat td,
+.mxp-feedback-log-table th,
+.mxp-feedback-log-table td,
+body.settings_page_mdt-two-factor-policy .widefat th,
+body.settings_page_mdt-two-factor-policy .widefat td,
+.mxp-domain-expiry-admin .widefat th,
+.mxp-domain-expiry-admin .widefat td {
+	vertical-align: top;
+	overflow-wrap: anywhere;
+	word-break: normal;
+}
+
+.mxp-sm-wrap .mxp-sm-sites,
+.mxp-sm-wrap .mxp-sm-change-table {
+	min-width: 900px;
+}
+
+.mxp-sm-wrap .mxp-sm-jobs,
+.mxp-sm-wrap .mxp-sm-result-table,
+.mxp-sm-wrap .mxp-sm-plan .widefat {
+	min-width: 640px;
+}
+
+.mxp-feedback-log-table {
+	min-width: 980px;
+}
+
+body.settings_page_mdt-two-factor-policy .widefat {
+	max-width: 900px;
+}
+
+.mxp-domain-expiry-admin .widefat {
+	min-width: 760px;
+}
+
+#mxp .mxp-admin-table code,
+.mxp-sm-wrap .widefat code,
+.mxp-feedback-log-table code,
+.mxp-feedback-log-table small,
+.mxp-domain-expiry-admin .widefat code {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+@media screen and (max-width: 782px) {
+	#mxp .mxp-admin-table th,
+	#mxp .mxp-admin-table td,
+	#mxp > table:not(.form-table) th,
+	#mxp > table:not(.form-table) td,
+	.mxp-themeforest-results th,
+	.mxp-themeforest-results td {
+		padding: 8px 10px;
+	}
+
+	#mxp .mxp-plugins-list-table .wp-list-table {
+		min-width: 0;
+	}
+
+	#mxp .mxp-plugins-list-table .column-id,
+	#mxp .mxp-plugins-list-table .column-cb,
+	#mxp .mxp-plugins-list-table .column-name,
+	#mxp .mxp-plugins-list-table .column-status,
+	#mxp .mxp-plugins-list-table .column-description {
+		width: auto;
+		min-width: 0;
+	}
+}

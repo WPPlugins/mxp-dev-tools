@@ -48,7 +48,7 @@ trait PluginsList {
         if ($path != '') {
             $mxp_download_action_link = admin_url('admin-ajax.php?action=mxp_current_plugin_download&path=' . base64_encode($path) . '&type=' . $type . '&context=' . $context);
             $mxp_download_action_link = add_query_arg('_wpnonce', wp_create_nonce('mxp-download-current-plugins-' . base64_encode($path)), $mxp_download_action_link);
-            $download_link            = '<a target="_blank" href="' . esc_url($mxp_download_action_link) . '" class="mxp_plugin_download_link">打包外掛</a>';
+            $download_link            = '<a target="_blank" href="' . esc_url($mxp_download_action_link) . __('" class="mxp_plugin_download_link">Package Plugin</a>', 'mxp-dev-tools');
 
             $new_actions['mxp-donwload-current-plugin'] = $download_link;
         }
@@ -58,7 +58,7 @@ trait PluginsList {
     public function mxp_ajax_install_plugin() {
         $nonce = sanitize_text_field(isset($_POST['nonce']) == true ? $_POST['nonce'] : "");
         if (!wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-plugin-list') && !wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-themeforest-list')) {
-            wp_send_json_error(array('errorCode' => 'invalid_nonce', 'errorMessage' => '錯誤的請求來源，請重新整理頁面後再試。'));
+            wp_send_json_error(array('errorCode' => 'invalid_nonce', 'errorMessage' => __('Invalid request source. Refresh the page and try again.', 'mxp-dev-tools')));
         }
         $activated = sanitize_text_field(isset($_POST['activated']) == true ? $_POST['activated'] : "");
         $file      = sanitize_text_field(isset($_POST['file']) == true ? $_POST['file'] : "");
@@ -68,13 +68,13 @@ trait PluginsList {
         $version   = sanitize_text_field(isset($_POST['version']) == true ? $_POST['version'] : "");
         $name      = sanitize_text_field(isset($_POST['name']) == true ? $_POST['name'] : "");
         if ($activated == "" || $dlink == "" || $slug == "" || $version == "" || $name == "") {
-            wp_send_json_error(array('errorCode' => 'missing_params', 'errorMessage' => '錯誤的請求資料，缺少必要欄位。'));
+            wp_send_json_error(array('errorCode' => 'missing_params', 'errorMessage' => __('Invalid request data. Required fields are missing.', 'mxp-dev-tools')));
         }
         if (empty($update) && ($activated === 'true' || $file != 'false')) {
-            wp_send_json_error(array('errorCode' => 'already_installed', 'errorMessage' => '此外掛已經安裝。'));
+            wp_send_json_error(array('errorCode' => 'already_installed', 'errorMessage' => __('This plugin is already installed.', 'mxp-dev-tools')));
         }
         if (!wp_is_file_mod_allowed('mxp_ajax_install_plugin')) {
-            wp_send_json_error(array('errorCode' => 'file_mod_disallowed', 'errorMessage' => '系統禁止檔案操作（目前登入的使用者不在允許清單中）。'));
+            wp_send_json_error(array('errorCode' => 'file_mod_disallowed', 'errorMessage' => __('File operations are disabled (the current user is not on the allowlist).', 'mxp-dev-tools')));
         }
         include_once ABSPATH . 'wp-admin/includes/file.php';
         include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
@@ -122,21 +122,21 @@ trait PluginsList {
 
     public function mxp_ajax_install_plugin_from_url() {
         if (!wp_is_file_mod_allowed('mxp_ajax_install_plugin_from_url')) {
-            wp_send_json_error(array('errorCode' => 'file_mod_disallowed', 'errorMessage' => '系統禁止檔案操作（目前登入的使用者不在允許清單中）。'));
+            wp_send_json_error(array('errorCode' => 'file_mod_disallowed', 'errorMessage' => __('File operations are disabled (the current user is not on the allowlist).', 'mxp-dev-tools')));
         }
         $nonce = sanitize_text_field(isset($_POST['nonce']) == true ? $_POST['nonce'] : "");
         if (!wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-search-plugins')) {
-            wp_send_json_error(array('errorCode' => 'invalid_nonce', 'errorMessage' => '錯誤的請求來源，請重新整理頁面後再試。'));
+            wp_send_json_error(array('errorCode' => 'invalid_nonce', 'errorMessage' => __('Invalid request source. Refresh the page and try again.', 'mxp-dev-tools')));
         }
 
         $dlink = isset($_POST['dlink']) == true ? esc_url_raw($_POST['dlink']) : "";
         if ($dlink == "") {
-            wp_send_json_error(array('errorCode' => 'missing_dlink', 'errorMessage' => '錯誤，無帶入下載連結。'));
+            wp_send_json_error(array('errorCode' => 'missing_dlink', 'errorMessage' => __('No download link was provided.', 'mxp-dev-tools')));
         }
         $slug = sanitize_text_field(isset($_POST['slug']) == true ? $_POST['slug'] : "");
         $name = sanitize_text_field(isset($_POST['name']) == true ? $_POST['name'] : "");
         if ($slug == "" || $name == "") {
-            wp_send_json_error(array('errorCode' => 'missing_params', 'errorMessage' => '錯誤的外掛資料，缺少 slug 或 name。'));
+            wp_send_json_error(array('errorCode' => 'missing_params', 'errorMessage' => __('Invalid plugin data. Missing slug or name.', 'mxp-dev-tools')));
         }
         include_once ABSPATH . 'wp-admin/includes/file.php';
         include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
@@ -176,7 +176,7 @@ trait PluginsList {
         if (isset($_POST['active']) && $_POST['active'] == 1) {
             $activate_result = activate_plugin($pluginInfo['file']);
             if (is_wp_error($activate_result)) {
-                $status['warning'] = trim(($status['warning'] ?? '') . ' 外掛已安裝，但啟用失敗：' . wp_strip_all_tags($activate_result->get_error_message()));
+                $status['warning'] = trim(($status['warning'] ?? '') . __(' Plugin installed, but activation failed: ', 'mxp-dev-tools') . wp_strip_all_tags($activate_result->get_error_message()));
             }
         }
         wp_send_json_success($status);
@@ -185,12 +185,13 @@ trait PluginsList {
     public function mxp_ajax_activate_plugin() {
         $nonce = sanitize_text_field(isset($_POST['nonce']) == true ? $_POST['nonce'] : "");
         if (!wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-plugin-list') && !wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-themeforest-list')) {
-            wp_send_json_error(array('activated' => false, 'errorCode' => 'invalid_nonce', 'errorMessage' => '錯誤的請求來源，請重新整理頁面後再試。'));
+            wp_send_json_error(array('activated' => false, 'errorCode' => 'invalid_nonce', 'errorMessage' => __('Invalid request source. Refresh the page and try again.', 'mxp-dev-tools')));
         }
         $name = sanitize_text_field(isset($_POST['name']) == true ? $_POST['name'] : "");
         $file = isset($_POST['file']) ? sanitize_text_field($_POST['file']) : $this->get_plugin_file($name);
         if (empty($file)) {
-            wp_send_json_error(array('activated' => false, 'errorCode' => 'plugin_not_found', 'errorMessage' => '找不到外掛檔案，無法啟用（name: ' . $name . '）。'));
+            /* translators: %s: plugin name. */
+            wp_send_json_error(array('activated' => false, 'errorCode' => 'plugin_not_found', 'errorMessage' => sprintf(__('Plugin file not found; cannot activate (name: %s).', 'mxp-dev-tools'), $name)));
         }
         $activate_result = activate_plugin($file);
         if (is_wp_error($activate_result)) {
@@ -199,18 +200,18 @@ trait PluginsList {
         if (is_plugin_active($file)) {
             wp_send_json_success(array('activated' => true));
         } else {
-            wp_send_json_error(array('activated' => false, 'errorCode' => 'activation_failed', 'errorMessage' => '外掛啟用失敗（file: ' . $file . '），可能有 fatal error 或相依性問題。'));
+            wp_send_json_error(array('activated' => false, 'errorCode' => 'activation_failed', 'errorMessage' => __('Plugin activation failed (file: ', 'mxp-dev-tools') . $file . __('), possibly due to a fatal error or dependency issue.', 'mxp-dev-tools')));
         }
     }
 
     public function mxp_ajax_install_theme() {
         if (!wp_is_file_mod_allowed('mxp_ajax_install_theme')) {
-            wp_send_json_error(array('errorCode' => 'file_mod_disallowed', 'errorMessage' => '系統禁止檔案操作（目前登入的使用者不在允許清單中）。'));
+            wp_send_json_error(array('errorCode' => 'file_mod_disallowed', 'errorMessage' => __('File operations are disabled (the current user is not on the allowlist).', 'mxp-dev-tools')));
         }
         $nonce = sanitize_text_field(isset($_POST['nonce']) == true ? $_POST['nonce'] : "");
         $dlink = isset($_POST['dlink']) == true ? esc_url_raw($_POST['dlink']) : "";
         if (!wp_verify_nonce($nonce, 'mxp-ajax-nonce-for-themeforest-list') || $dlink == "") {
-            wp_send_json_error(array('errorCode' => 'invalid_request', 'errorMessage' => '錯誤的請求（nonce 驗證失敗或缺少下載連結）。'));
+            wp_send_json_error(array('errorCode' => 'invalid_request', 'errorMessage' => __('Invalid request (nonce verification failed or the download link is missing).', 'mxp-dev-tools')));
         }
         include_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
         $skin     = new \WP_Ajax_Upgrader_Skin();
@@ -247,21 +248,21 @@ trait PluginsList {
     public function mxp_ajax_current_plugin_download_action() {
         $check_zip_module = (class_exists('ZipArchive') && method_exists('ZipArchive', 'open')) ? true : false;
         if (!$check_zip_module) {
-            die('未安裝/啟用 PHP ZIP 模組，無法呼叫 ZipArchive 方法打包。');
+            die(__('The PHP ZIP module is not installed or enabled, so ZipArchive cannot create the archive.', 'mxp-dev-tools'));
         }
         if (!is_super_admin()) {
-            exit('此功能僅限網站最高權限管理人員使用。');
+            exit(__('Only site super admins can use this feature.', 'mxp-dev-tools'));
         }
         $path         = sanitize_text_field($_GET['path'] ?? '');
         $type         = sanitize_text_field($_GET['type'] ?? '');
         $context      = sanitize_text_field($_GET['context'] ?? '');
         $exclude_path = isset($_GET['exclude_path']) ? sanitize_text_field($_GET['exclude_path']) : '';
         if (empty($path) || empty($type) || !in_array($type, array('file', 'folder'), true) || empty($context) || !wp_verify_nonce($_GET['_wpnonce'] ?? '', 'mxp-download-current-plugins-' . $path)) {
-            exit('驗證請求失敗，請再試一次。');
+            exit(__('Request verification failed. Please try again.', 'mxp-dev-tools'));
         }
         $path = base64_decode($path, true);
         if ($path == false) {
-            exit('路徑驗證請求失敗，請再試一次。');
+            exit(__('Path validation request failed. Please try again.', 'mxp-dev-tools'));
         }
         // 限制路徑必須在 ABSPATH 或其父目錄內（wp-config.php 可能在上一層）
         $check_path = $type == 'file' ? $path : dirname($path);
@@ -269,12 +270,12 @@ trait PluginsList {
         $abspath_real = realpath(ABSPATH);
         $abspath_parent = dirname($abspath_real);
         if ($real === false || (strpos($real, $abspath_real) !== 0 && strpos($real, $abspath_parent) !== 0)) {
-            exit('路徑超出允許範圍。');
+            exit(__('Path is outside the allowed range.', 'mxp-dev-tools'));
         }
         if (!empty($exclude_path)) {
             $exclude_path = base64_decode($exclude_path, true);
             if ($exclude_path == false) {
-                exit('排除路徑驗證請求失敗，請再試一次。');
+                exit(__('Exclusion path validation request failed. Please try again.', 'mxp-dev-tools'));
             }
         }
         $zip           = new \ZipArchive();
@@ -282,19 +283,19 @@ trait PluginsList {
         $zip_file_path = '';
         if ($type == 'file') {
             if (!file_exists($path)) {
-                exit($path . ' 檔案不存在。');
+                exit($path . __(' file does not exist.', 'mxp-dev-tools'));
             }
             $zip_file_name = basename($path) . '.zip';
             $tmp_dir       = $this->get_mxpdev_tmp_dir();
             $zip_file_path = $tmp_dir . DIRECTORY_SEPARATOR . $zip_file_name;
             $zip->open($zip_file_path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
             if (!$zip) {
-                exit('ZIP 壓縮程式執行錯誤');
+                exit(__('ZIP archiver error', 'mxp-dev-tools'));
             }
             $zip->addFromString(basename($path), file_get_contents($path));
         } else {
             if (!file_exists(dirname($path))) {
-                exit(dirname($path) . ' 路徑不存在。');
+                exit(dirname($path) . __(' path does not exist.', 'mxp-dev-tools'));
             }
             $split_path    = explode(DIRECTORY_SEPARATOR, $path);
             $zip_file_name = $split_path[count($split_path) - 2] . '.zip';
@@ -303,7 +304,7 @@ trait PluginsList {
             $zip_file_path = $tmp_dir . DIRECTORY_SEPARATOR . $zip_file_name;
             $zip->open($zip_file_path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
             if (!$zip) {
-                exit('ZIP 壓縮程式執行錯誤');
+                exit(__('ZIP archiver error', 'mxp-dev-tools'));
             }
             $files = new \RecursiveIteratorIterator(
                 new \RecursiveDirectoryIterator(dirname($path)),
@@ -358,9 +359,11 @@ trait PluginsList {
 
     public function themeforest_page_cb() {
 
-        $this->page_wraper('Themeforest <a href="https://goo.gl/Oh9cK5" target="_blank">授權碼</a>', function () {
-            echo '<form name="themeforest" method="get"><input type="hidden" name="page" value="mxp-themeforest-list"><input type="text" name="code" value="" size="40"/><input type="submit" value="送出" class="button action"/></form>';
+        $this->page_wraper(__('Themeforest <a href="https://goo.gl/Oh9cK5" target="_blank">License Code</a>', 'mxp-dev-tools'), function () {
+            echo __('<form name="themeforest" method="get"><input type="hidden" name="page" value="mxp-themeforest-list"><input type="text" name="code" value="" size="40"/><input type="submit" value="Submit" class="button action"/></form>', 'mxp-dev-tools');
         });
+
+        echo '<div class="wrap mxp-themeforest-results">';
 
         if (isset($_GET['code']) && !empty($_GET['code'])) {
             $auth_code = sanitize_text_field($_GET['code']);
@@ -392,11 +395,11 @@ trait PluginsList {
                             if (is_array($dobj) && !is_wp_error($dobj) && $dobj['response']['code'] == 200) {
                                 $dlinks = json_decode($dobj['body'], true);
                                 if (!$dlinks) {
-                                    echo '<br/>發生錯誤，請回報下列錯誤資訊至：im@mxp.tw<br/><br/><pre>' . esc_html(print_r($dobj, true)) . '</pre>';
+                                    echo __('<br/>An error occurred. Send the following error details to im@mxp.tw:<br/><br/><pre>', 'mxp-dev-tools') . esc_html(print_r($dobj, true)) . '</pre>';
                                     wp_die();
                                 }
                             } else {
-                                echo '<br/>發生錯誤，請回報下列錯誤資訊至：im@mxp.tw<br/><br/><pre>' . esc_html(print_r($dobj, true)) . '</pre>';
+                                echo __('<br/>An error occurred. Send the following error details to im@mxp.tw:<br/><br/><pre>', 'mxp-dev-tools') . esc_html(print_r($dobj, true)) . '</pre>';
                                 wp_die();
                             }
                         } else {
@@ -421,21 +424,21 @@ trait PluginsList {
                             $others[]                   = $datas[$i]['item'];
                         }
                     } //end for-loop
-                    echo '<h1>主題</h1><br/><table style="text-align:center;"><tr><th>操作</th><th>名稱</th><th>版本</th><th>購買序號</th></tr>';
+                    echo __('<h1>Themes</h1><br/><table style="text-align:center;"><tr><th>Actions</th><th>Name</th><th>Version</th><th>Purchase Code</th></tr>', 'mxp-dev-tools');
                     for ($i = 0; $i < count($themes); ++$i) {
-                        echo "<tr><td><button class='install_theme button' data-dlink='{$themes[$i]['dlink']}' data-id='{$themes[$i]['id']}'>下載＆安裝</button><button style='display:none;' class='activate_theme button' data-id='{$themes[$i]['id']}'>前往主題頁啟動</button></td><td>" . esc_html($themes[$i]['theme_name']) . "</td><td>" . esc_html($themes[$i]['version']) . "</td><td>" . esc_html($themes[$i]['code']) . "</td>";
+                        echo "<tr><td><button class='install_theme button' data-dlink='{$themes[$i]['dlink']}' data-id='{$themes[$i]['id']}'>" . esc_html__('Download & Install', 'mxp-dev-tools') . "</button><button style='display:none;' class='activate_theme button' data-id='{$themes[$i]['id']}'>" . esc_html__('Open Themes to Activate', 'mxp-dev-tools') . "</button></td><td>" . esc_html($themes[$i]['theme_name']) . "</td><td>" . esc_html($themes[$i]['version']) . "</td><td>" . esc_html($themes[$i]['code']) . "</td>";
                     }
                     echo '</table>';
-                    echo '<h1>外掛</h1><br/><table style="text-align:center;"><tr><th>操作</th><th>名稱</th><th>版本</th><th>購買序號</th></tr>';
+                    echo __('<h1>Plugins</h1><br/><table style="text-align:center;"><tr><th>Actions</th><th>Name</th><th>Version</th><th>Purchase Code</th></tr>', 'mxp-dev-tools');
                     for ($i = 0; $i < count($plugins); ++$i) {
                         $pname = esc_attr($plugins[$i]['plugin_name']);
-                        echo "<tr><td><button class='install_plugin button' data-name='{$pname}' data-dlink='{$plugins[$i]['dlink']}' data-id='{$plugins[$i]['id']}'>下載＆安裝</button><button style='display:none;' class='activate_plugin button' data-name='{$pname}' data-dlink='{$plugins[$i]['dlink']}' data-id='{$plugins[$i]['id']}'>啟動</button></td><td>" . esc_html($plugins[$i]['plugin_name']) . "</td><td>" . esc_html($plugins[$i]['version']) . "</td><td>" . esc_html($plugins[$i]['code']) . "</td>";
+                        echo "<tr><td><button class='install_plugin button' data-name='{$pname}' data-dlink='{$plugins[$i]['dlink']}' data-id='{$plugins[$i]['id']}'>" . esc_html__('Download & Install', 'mxp-dev-tools') . "</button><button style='display:none;' class='activate_plugin button' data-name='{$pname}' data-dlink='{$plugins[$i]['dlink']}' data-id='{$plugins[$i]['id']}'>" . esc_html__('Activate', 'mxp-dev-tools') . "</button></td><td>" . esc_html($plugins[$i]['plugin_name']) . "</td><td>" . esc_html($plugins[$i]['version']) . "</td><td>" . esc_html($plugins[$i]['code']) . "</td>";
                     }
                     echo '</table>';
-                    echo '<h1>其他（未分類）</h1><br/><table style="text-align:center;"><tr><th>操作</th><th>名稱</th><th>版本</th><th>購買序號</th></tr>';
+                    echo __('<h1>Other (Uncategorized)</h1><br/><table style="text-align:center;"><tr><th>Actions</th><th>Name</th><th>Version</th><th>Purchase Code</th></tr>', 'mxp-dev-tools');
                     for ($i = 0; $i < count($others); ++$i) {
                         $oname = esc_html($others[$i]['name']);
-                        echo "<tr><td><button class='install_other button' data-dlink='{$others[$i]['dlink']}' data-id='{$others[$i]['id']}'>下載手動安裝</button></td><td>{$oname}</td><td>NONE</td><td>" . $others[$i]['code'] . "</td>";
+                        echo "<tr><td><button class='install_other button' data-dlink='{$others[$i]['dlink']}' data-id='{$others[$i]['id']}'>" . esc_html__('Download for Manual Installation', 'mxp-dev-tools') . "</button></td><td>{$oname}</td><td>NONE</td><td>" . $others[$i]['code'] . "</td>";
                     }
                     echo '</table>';
                     wp_localize_script($this->plugin_slug . '-themeforest-list', 'Mxp_AJAX', array(
@@ -445,15 +448,16 @@ trait PluginsList {
                     ));
                     wp_enqueue_script($this->plugin_slug . '-themeforest-list');
                 } else {
-                    echo '<br/>若非無購買項目，請回報下列錯誤資訊至：im@mxp.tw<br/><br/><pre>' . esc_html(print_r($response, true)) . '</pre>';
+                    echo __('<br/>If you have purchased items, send the following error details to im@mxp.tw:<br/><br/><pre>', 'mxp-dev-tools') . esc_html(print_r($response, true)) . '</pre>';
                     wp_die();
                 }
             } else {
-                echo '<br/>若非授權碼錯誤或無購買項目，請回報下列錯誤資訊至：im@mxp.tw<br/><br/><pre>' . esc_html(print_r($response, true)) . '</pre>';
+                echo __('<br/>If the license code is valid and you have purchased items, send the following error details to im@mxp.tw:<br/><br/><pre>', 'mxp-dev-tools') . esc_html(print_r($response, true)) . '</pre>';
                 wp_die();
             }
         } else {
-            echo '<p>請輸入授權碼！</p>';
+            echo __('<p>Please enter a license key!</p>', 'mxp-dev-tools');
         }
+        echo '</div>';
     }
 }

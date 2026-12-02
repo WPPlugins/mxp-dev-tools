@@ -1,0 +1,24 @@
+{
+    "name": "mxp-tw/mxp-dev-tools",
+    "description": "Dependencies bundled with the MXP Dev Tools WordPress plugin.",
+    "type": "wordpress-plugin",
+    "license": "GPL-3.0-or-later",
+    "require": {
+        "php": ">=7.4",
+        "ifsnop/mysqldump-php": "^2.13",
+        "interconnectit/search-replace-db": "^4.1",
+        "maxmind-db/reader": "^1.14"
+    },
+    "scripts": {
+        "post-install-cmd": "@php tools/prune-search-replace-db.php",
+        "post-update-cmd": "@php tools/prune-search-replace-db.php"
+    },
+    "config": {
+        "platform": {
+            "php": "7.4.33"
+        },
+        "classmap-authoritative": true,
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

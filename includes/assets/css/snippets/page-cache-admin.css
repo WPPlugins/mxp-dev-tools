@@ -1,0 +1,17 @@
+/* Page cache administration. Every selector is scoped to this plugin-owned screen. */
+.mdt-page-cache-admin{max-width:1100px}
+.mdt-page-cache-admin__intro{max-width:780px;font-size:14px}
+.mdt-page-cache-admin__section{margin-top:24px}
+.mdt-page-cache-admin__table-wrap{max-width:900px;overflow-x:auto}
+.mdt-page-cache-admin__status,.mdt-page-cache-admin__section .widefat{table-layout:auto}
+.mdt-page-cache-admin__status th,.mdt-page-cache-admin__status td,.mdt-page-cache-admin__section .widefat th,.mdt-page-cache-admin__section .widefat td{padding:10px;vertical-align:top;overflow-wrap:anywhere}
+.mdt-page-cache-admin__actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;max-width:1000px}
+.mdt-page-cache-admin__action{display:flex;flex-direction:column;align-items:flex-start;min-height:210px;padding:16px;border:1px solid #c3c4c7;border-radius:8px;background:#fff;box-sizing:border-box}
+.mdt-page-cache-admin__action h3{margin:0 0 8px}
+.mdt-page-cache-admin__action p{margin:0 0 14px}
+.mdt-page-cache-admin__action .button{margin-top:auto}
+.mdt-page-cache-admin__action .large-text{width:100%;margin-bottom:14px}
+@media screen and (max-width:782px){
+	.mdt-page-cache-admin__actions{grid-template-columns:1fr}
+	.mdt-page-cache-admin__action{min-height:0}
+}

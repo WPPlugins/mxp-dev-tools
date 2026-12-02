@@ -1,4 +1,5 @@
 (function($) {
+    var __ = window.wp.i18n.__;
     function reload_status() {
         var list = $('.plugins_list[type="checkbox"]');
         for (var i = 0; i < list.length; ++i) {
@@ -16,11 +17,11 @@
     }
 
     function formatError(res) {
-        return window.MxpAjaxHelpers.formatErrorHtml(res, '安裝/更新失敗');
+        return window.MxpAjaxHelpers.formatErrorHtml(res, __('Installation/Update Failed', 'mxp-dev-tools'));
     }
 
     function formatSuccess(res, defaultMsg) {
-        return window.MxpAjaxHelpers.formatSuccess(res, defaultMsg, '安裝/更新');
+        return window.MxpAjaxHelpers.formatSuccess(res, defaultMsg, __('Install/Update', 'mxp-dev-tools'));
     }
 
     $(document).ajaxStop(function() {
@@ -30,7 +31,7 @@
         reload_status();
         $('.mxp-install').click(function() {
             var id = $(this).data('id');
-            $('div.' + id).html('<font color=red>安裝中...</font>');
+            $('div.' + id).html(__('<font color=red>Installing...</font>', 'mxp-dev-tools'));
             var info = JSON.parse($('#' + id).val());
             var data = {
                 'action': 'mxp_install_plugin',
@@ -50,7 +51,7 @@
                         var update_info = JSON.parse(res.data.info);
                         info.file = update_info.file;
                         info.status = update_info.status;
-                        $('div.' + id).html(formatSuccess(res, '安裝成功！'));
+                        $('div.' + id).html(formatSuccess(res, __('Installed successfully!', 'mxp-dev-tools')));
                         $('#' + id).val(JSON.stringify(info));
                     } else {
                         $('div.' + id).html('<font color=red>' + formatError(res) + '</font>');
@@ -62,7 +63,7 @@
         });
         $('.mxp-update').click(function() {
             var id = $(this).data('id');
-            $('div.' + id).html('<font color=red>更新中...</font>');
+            $('div.' + id).html(__('<font color=red>Updating...</font>', 'mxp-dev-tools'));
             var info = JSON.parse($('#' + id).val());
             var data = {
                 'action': 'mxp_install_plugin',
@@ -83,7 +84,7 @@
                         var update_info = JSON.parse(res.data.info);
                         info.file = update_info.file;
                         info.status = update_info.status;
-                        $('div.' + id).html(formatSuccess(res, '更新成功！'));
+                        $('div.' + id).html(formatSuccess(res, __('Updated successfully!', 'mxp-dev-tools')));
                         $('#' + id).val(JSON.stringify(info));
                     } else {
                         $('div.' + id).html('<font color=red>' + formatError(res) + '</font>');
@@ -95,7 +96,7 @@
         });
         $('.mxp-activate').click(function() {
             var id = $(this).data('id');
-            $('div.' + id).html('<font color=red>啟動中...</font>');
+            $('div.' + id).html(__('<font color=red>Activating...</font>', 'mxp-dev-tools'));
             var info = JSON.parse($('#' + id).val());
             var data = {
                 'action': 'mxp_activate_plugin',
@@ -114,14 +115,14 @@
                     if (res.success) {
                         var update_info = res.data;
                         info.activated = update_info.activated;
-                        $('div.' + id).html('<font color=blue>啟動成功！</br>(需重新整理畫面)</font>');
+                        $('div.' + id).html(__('<font color=blue>Activated successfully!</br>(Refresh the page)</font>', 'mxp-dev-tools'));
                         $('#' + id).val(JSON.stringify(info));
                     } else {
                         if (res.data && (res.data.msg || res.data.errorMessage)) {
                             var msg = res.data.errorMessage || res.data.msg;
                             $('div.' + id).html('<font color=red>' + window.MxpAjaxHelpers.escapeHtml(msg) + '</font>');
                         } else {
-                            $('div.' + id).html('<font color=red>外掛有設定回應（待全部安裝完成後重新整理頁面即可）</font>');
+                            $('div.' + id).html(__('<font color=red>The plugin returned a configuration response. Refresh the page after all installations finish.</font>', 'mxp-dev-tools'));
                         }
                         $(self).prop('disabled', true);
                     }

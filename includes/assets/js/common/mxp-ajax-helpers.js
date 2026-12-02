@@ -4,6 +4,7 @@
  */
 (function(window) {
     'use strict';
+    var __ = window.wp.i18n.__;
 
     function escapeHtml(value) {
         return String(value).replace(/[&<>"']/g, function(ch) {
@@ -17,9 +18,14 @@
         });
     }
 
+    function setControlDisabled($control, disabled) {
+        return $control.prop('disabled', !!disabled);
+    }
+
 
     window.MxpAjaxHelpers = {
         escapeHtml: escapeHtml,
+        setControlDisabled: setControlDisabled,
 
         /**
          * 格式化錯誤回應為使用者可讀的字串。
@@ -37,11 +43,11 @@
             } else if (res.data && res.data.data && res.data.data.msg) {
                 msg = res.data.data.msg;
             } else {
-                msg = '未知錯誤';
+                msg = __('Unknown error', 'mxp-dev-tools');
             }
             // 輸出完整 messages 到 console 方便 debug
             if (res.data && res.data.messages) {
-                var label = context ? '[MXP Dev Tools] ' + context + ' - messages:' : '[MXP Dev Tools] 操作失敗 - messages:';
+                var label = context ? '[MXP Dev Tools] ' + context + ' - messages:' : __('[MXP Dev Tools] Operation failed - messages:', 'mxp-dev-tools');
                 console.warn(label, res.data.messages);
             }
             return code ? '[' + code + '] ' + msg : msg;
@@ -64,10 +70,10 @@
             var html = '<font color="blue">' + escapeHtml(defaultMsg) + '</font>';
             if (res.data && res.data.warning) {
                 html += '<br/><font color="orange" style="font-size:12px;">' + escapeHtml('\u26a0 ' + res.data.warning) + '</font>';
-                var label = context ? '[MXP Dev Tools] ' + context + ' - 警告:' : '[MXP Dev Tools] 成功但有警告:';
+                var label = context ? '[MXP Dev Tools] ' + context + __(' - warnings:', 'mxp-dev-tools') : __('[MXP Dev Tools] Completed with warnings:', 'mxp-dev-tools');
                 console.warn(label, res.data.warning);
                 if (res.data.messages) {
-                    console.info('[MXP Dev Tools] 完整 messages:', res.data.messages);
+                    console.info(__('[MXP Dev Tools] Full messages:', 'mxp-dev-tools'), res.data.messages);
                 }
             }
             return html;
